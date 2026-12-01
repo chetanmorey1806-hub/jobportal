@@ -38,6 +38,10 @@ export default function Register() {
 
   return (
     <div className="auth">
+      <aside className="auth-side">
+        <h2>Start with {FREE_APPLICATIONS} free applications</h2>
+        <p>Track your applications and interviews in one place.</p>
+      </aside>
       <form className="card auth-card" onSubmit={submit} noValidate>
         <h1>Create your account</h1>
         <p className="muted-dark">Step {step} of 2: {step === 1 ? 'your details' : 'your education'}</p>

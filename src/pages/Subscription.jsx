@@ -31,14 +31,16 @@ export default function Subscription() {
   };
 
   return (
-    <div className="wrap narrow">
-      <h1 className="page-title">Subscription</h1>
+    <>
+    <div className="band"><div className="wrap narrow"><h1>Subscription</h1><p>Plans for direct applications</p></div></div>
+    <div className="wrap narrow lift">
+      <p className="note">This portal never charges for live jobs. You apply on the official listing. These plans are for direct applications through this portal.</p>
       <div className="plans">
         <div className="card plan">
           <h2>Free</h2>
           <p className="price">₹0</p>
           <ul>
-            <Item>Apply to {FREE_APPLICATIONS} openings</Item>
+            <Item>{FREE_APPLICATIONS} direct applications</Item>
             <Item>Search and save any job</Item>
             <Item>Today’s and next {UPCOMING_DAYS} days’ interviews</Item>
           </ul>
@@ -48,7 +50,7 @@ export default function Subscription() {
           <h2><Crown size={20} />Premium</h2>
           <p className="price">₹{SUBSCRIPTION_PRICE}<small> for {SUBSCRIPTION_DAYS} days</small></p>
           <ul>
-            <Item>Unlimited job applications</Item>
+            <Item>Unlimited direct applications</Item>
             <Item>Search and save any job</Item>
             <Item>Today’s and next {UPCOMING_DAYS} days’ interviews</Item>
           </ul>
@@ -71,5 +73,6 @@ export default function Subscription() {
         </Dialog>
       )}
     </div>
+    </>
   );
 }

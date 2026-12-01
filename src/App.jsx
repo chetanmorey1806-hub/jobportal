@@ -6,6 +6,9 @@ import Home from './pages/Home';
 import Jobs from './pages/Jobs';
 import JobPage from './pages/JobPage';
 import Interviews from './pages/Interviews';
+import InterviewPage from './pages/InterviewPage';
+import Prepare from './pages/Prepare';
+import PrepTopic from './pages/PrepTopic';
 import MyJobs from './pages/MyJobs';
 import Subscription from './pages/Subscription';
 import Profile from './pages/Profile';
@@ -36,6 +39,9 @@ export default function App() {
         <Route path="jobs" element={<Jobs />} />
         <Route path="jobs/:id" element={<JobPage />} />
         <Route path="interviews" element={<Interviews />} />
+        <Route path="interviews/:id" element={<Private><InterviewPage /></Private>} />
+        <Route path="prepare" element={<Prepare />} />
+        <Route path="prepare/:topic" element={<PrepTopic />} />
         <Route path="subscription" element={<Subscription />} />
         <Route path="my-jobs" element={<Private><MyJobs /></Private>} />
         <Route path="profile" element={<Private><Profile /></Private>} />

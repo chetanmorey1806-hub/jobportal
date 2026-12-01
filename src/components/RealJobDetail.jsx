@@ -1,0 +1,98 @@
+import { Fragment, useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { CircleCheck, ExternalLink, MapPin } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { postedLabel } from '../lib/dates';
+import CompanyLogo from './CompanyLogo';
+import SaveButton from './SaveButton';
+
+function Blocks({ blocks }) {
+  const out = [];
+  blocks.forEach((b, i) => {
+    if (b.t === 'li') {
+      const last = out[out.length - 1];
+      if (last?.list) last.list.push(b.text);
+      else out.push({ list: [b.text], i });
+    } else out.push({ ...b, i });
+  });
+  return out.map((b) => (
+    <Fragment key={b.i}>
+      {b.list ? <ul>{b.list.map((x, k) => <li key={k}>{x}</li>)}</ul> : b.t === 'h' ? <h4>{b.text}</h4> : <p className="para">{b.text}</p>}
+    </Fragment>
+  ));
+}
+
+// `summary` is the list entry (may be missing when a job link is opened directly).
+export default function RealJobDetail({ id, summary, as: Heading = 'h1' }) {
+  const { user, trackJob, notify } = useAuth();
+  const [full, setFull] = useState(null);
+  const [error, setError] = useState('');
+  const [clicked, setClicked] = useState(false);
+  const loc = useLocation();
+
+  useEffect(() => {
+    const stop = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch(`/api/job?id=${encodeURIComponent(id)}`, { signal: stop.signal });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error);
+        setFull(body);
+      } catch (e) {
+        if (!stop.signal.aborted) setError(e.message || 'Could not load this job.');
+      }
+    })();
+    return () => stop.abort();
+  }, [id]);
+
+  const job = summary || full;
+  if (!job) return error
+    ? <div className="empty"><h1>{error}</h1><Link className="btn" to="/jobs">See all jobs</Link></div>
+    : <p className="empty" role="status">Loading job…</p>;
+
+  const applied = user?.tracked?.some((t) => t.job.id === id);
+  const mark = () => {
+    try { trackJob(job); notify('Added to My jobs'); } catch (e) { notify(e.message); }
+  };
+
+  return (
+    <section className="detail" aria-label="Job details">
+      <div className="detail-head">
+        <div className="detail-id">
+          <CompanyLogo name={job.company} large />
+          <div>
+            <Heading className="detail-title">{job.title}</Heading>
+            <p className="detail-company">{job.company}</p>
+          </div>
+        </div>
+        <p className="job-line"><MapPin size={17} />{job.place}</p>
+        <div className="chips">
+          {job.salary && <span className="chip strong">{job.salary}</span>}
+          {[job.type, job.mode, job.category].filter((x) => x && x !== 'Other').map((x) => <span className="chip" key={x}>{x}</span>)}
+        </div>
+        <div className="actions apply-bar">
+          <a className="btn" href={job.applyUrl} target="_blank" rel="noopener" onClick={() => setClicked(true)}>
+            {job.source === 'Himalayas' ? 'Apply on Himalayas' : 'Apply on company site'}<ExternalLink size={17} />
+          </a>
+          <SaveButton job={job} />
+        </div>
+      </div>
+      <div className="detail-body">
+        <div className={`track ${clicked && !applied ? 'ask' : ''}`}>
+          {applied
+            ? <p className="green job-line"><CircleCheck size={18} />You applied. <Link to="/my-jobs">Add your interview date</Link></p>
+            : user
+              ? <><p>{clicked ? 'Did you finish applying?' : 'Already applied on their site?'}</p><button type="button" className="btn ghost" onClick={mark}>Mark as applied</button></>
+              : <p>You do not need an account here to apply. <Link to="/login" state={{ from: loc.pathname + loc.search }}>Log in</Link> only if you want to track it.</p>}
+        </div>
+        <p className="muted safe">Stay safe: never pay anyone to get a job or an interview.</p>
+        <h3>Full job description</h3>
+        {full ? <Blocks blocks={full.blocks} /> : error ? <p>{error} You can still open the original listing with the apply button.</p> : <p className="muted" role="status">Loading description…</p>}
+        <p className="muted src">
+          {job.postedAt && <>{postedLabel(Math.max(0, Math.floor((Date.now() - new Date(job.postedAt)) / 86400000)))}. </>}
+          Source: <a href={job.sourceUrl || job.applyUrl} target="_blank" rel="noopener">{job.source}</a>
+        </p>
+      </div>
+    </section>
+  );
+}

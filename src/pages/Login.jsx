@@ -18,6 +18,10 @@ export default function Login() {
 
   return (
     <div className="auth">
+      <aside className="auth-side">
+        <h2>Your next interview is waiting</h2>
+        <p>Track every application and interview in one place.</p>
+      </aside>
       <form className="card auth-card" onSubmit={submit} noValidate>
         <h1>Log in</h1>
         <p className="muted-dark">Log in to apply for jobs and track interviews.</p>

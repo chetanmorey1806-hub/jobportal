@@ -10,6 +10,11 @@ const isPremium = (u) => Boolean(u?.subscription && new Date(u.subscription.ends
 const freeUsed = (u) => u.applications.filter((a) => a.plan === 'free').length;
 const loadUser = () => readDb().users.find((u) => u.id === getSession()) || null;
 
+const KEEP = ['id', 'title', 'company', 'place', 'type', 'mode', 'category', 'salary', 'entry', 'source', 'sourceUrl', 'applyUrl', 'postedAt', 'real'];
+const snapshot = (job) => Object.fromEntries(KEEP.filter((k) => job[k] !== undefined).map((k) => [k, job[k]]));
+
+const flip = (list = [], key) => (list.includes(key) ? list.filter((x) => x !== key) : [...list, key]);
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(loadUser);
   const [toast, setToast] = useState(null);
@@ -93,6 +98,61 @@ export function AuthProvider({ children }) {
           ...u,
           saved: u.saved.includes(jobId) ? u.saved.filter((x) => x !== jobId) : [...u.saved, jobId],
         }));
+      },
+
+      // Real jobs can close any time, so a small copy is kept with the student.
+      toggleSaveReal(job) {
+        edit((u) => {
+          const list = u.savedReal || [];
+          const has = list.some((x) => x.id === job.id);
+          return { ...u, savedReal: has ? list.filter((x) => x.id !== job.id) : [snapshot(job), ...list] };
+        });
+      },
+
+      trackJob(job) {
+        edit((u) => {
+          const list = u.tracked || [];
+          if (list.some((t) => t.job.id === job.id)) return u;
+          return { ...u, tracked: [{ job: snapshot(job), appliedAt: new Date().toISOString() }, ...list] };
+        });
+      },
+
+      untrackJob(id) {
+        edit((u) => ({ ...u, tracked: (u.tracked || []).filter((t) => t.job.id !== id) }));
+      },
+
+      setInterview(id, interviewDate, interviewTime) {
+        edit((u) => ({ ...u, tracked: (u.tracked || []).map((t) => (t.job.id === id ? { ...t, interviewDate, interviewTime } : t)) }));
+      },
+
+      saveInterview(data) {
+        edit((u) => {
+          const list = u.interviews || [];
+          const { id = `int-${Date.now()}`, company, title, date, time, mode, place, topic } = data;
+          const entry = { id, company, title, date, time, mode, place, topic };
+          return { ...u, interviews: list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? entry : x)) : [...list, entry] };
+        });
+      },
+
+      removeInterview(id) {
+        edit((u) => {
+          const { [id]: _gone, ...checks } = u.prep?.checks || {};
+          return { ...u, interviews: (u.interviews || []).filter((x) => x.id !== id), prep: { ...u.prep, checks } };
+        });
+      },
+
+      // Interview preparation progress
+      toggleCheck(id, key) {
+        edit((u) => ({ ...u, prep: { ...u.prep, checks: { ...u.prep?.checks, [id]: flip(u.prep?.checks?.[id], key) } } }));
+      },
+      toggleDone(key) {
+        edit((u) => ({ ...u, prep: { ...u.prep, done: flip(u.prep?.done, key) } }));
+      },
+      saveScore(topic, score) {
+        edit((u) => ({ ...u, prep: { ...u.prep, scores: { ...u.prep?.scores, [topic]: Math.max(score, u.prep?.scores?.[topic] ?? 0) } } }));
+      },
+      saveMock(topic, good, total) {
+        edit((u) => ({ ...u, prep: { ...u.prep, mocks: [{ topic, good, total, at: new Date().toISOString() }, ...(u.prep?.mocks || [])].slice(0, 20) } }));
       },
 
       apply(jobId, details) {

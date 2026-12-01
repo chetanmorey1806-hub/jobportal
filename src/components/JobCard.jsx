@@ -3,6 +3,7 @@ import { CalendarDays, CircleCheck, SendHorizontal } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { friendlyDate, postedLabel } from '../lib/dates';
 import { experience, place, salary } from '../lib/format';
+import CompanyLogo from './CompanyLogo';
 import SaveButton from './SaveButton';
 
 export default function JobCard({ job, to, selected, replace }) {
@@ -11,12 +12,16 @@ export default function JobCard({ job, to, selected, replace }) {
   return (
     <article className={`card job-card ${selected ? 'selected' : ''}`}>
       <div className="job-card-head">
-        <h3><Link className="stretch" to={to || `/jobs/${job.id}`} replace={replace} preventScrollReset aria-current={selected || undefined}>{job.title}</Link></h3>
+        <CompanyLogo name={job.company} />
+        <div className="job-card-title">
+          <h3><Link className="stretch" to={to || `/jobs/${job.id}`} replace={replace} preventScrollReset aria-current={selected || undefined}>{job.title}</Link></h3>
+          <p className="muted-dark">{job.company}</p>
+          <p className="muted-dark">{place(job)}</p>
+        </div>
         <SaveButton job={job} />
       </div>
-      <p className="muted-dark">{job.company}</p>
-      <p className="muted-dark">{place(job)}</p>
       <div className="chips">
+        <span className="chip sample">Sample</span>
         <span className="chip strong">{salary(job)}</span>
         <span className="chip">{job.type}</span>
         <span className="chip">{experience(job)}</span>

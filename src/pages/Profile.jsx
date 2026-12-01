@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Crown, FileText, LogOut } from 'lucide-react';
 import Input from '../components/Input';
 import { FREE_APPLICATIONS } from '../config';
@@ -14,7 +14,6 @@ export default function Profile() {
   const [f, setF] = useState(() => Object.fromEntries(FIELDS.map((k) => [k, user[k] || ''])));
   const [errors, setErrors] = useState({});
   const [fail, setFail] = useState('');
-  const navigate = useNavigate();
 
   const bind = (name) => ({ name, value: f[name], error: errors[name], onChange: (e) => setF({ ...f, [name]: e.target.value }) });
 
@@ -40,8 +39,9 @@ export default function Profile() {
   };
 
   return (
-    <div className="wrap narrow">
-      <h1 className="page-title">My profile</h1>
+    <>
+    <div className="band"><div className="wrap narrow"><h1>My profile</h1><p>Your details and resume</p></div></div>
+    <div className="wrap narrow lift">
       <div className="card plan-row">
         <Crown size={22} />
         <p><b>{premium ? 'Premium plan' : 'Free plan'}</b><span>{premium ? 'Unlimited applications' : `${freeLeft} of ${FREE_APPLICATIONS} free applications left`}</span></p>
@@ -72,7 +72,8 @@ export default function Profile() {
         {fail && <p className="error" role="alert">{fail}</p>}
         <button className="btn">Save changes</button>
       </form>
-      <button type="button" className="btn ghost logout" onClick={() => { navigate('/'); logout(); }}><LogOut size={18} />Log out</button>
+      <button type="button" className="btn ghost logout" onClick={() => { logout(); window.location.assign('/'); }}><LogOut size={18} />Log out</button>
     </div>
+    </>
   );
 }

@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatTime, friendlyDate, postedLabel } from '../lib/dates';
 import { experience, place, salary } from '../lib/format';
 import ApplyDialog from './ApplyDialog';
+import CompanyLogo from './CompanyLogo';
 import SaveButton from './SaveButton';
 
 const Fact = ({ icon: Icon, label, children }) => (
@@ -31,8 +32,13 @@ export default function JobDetail({ job, as: Heading = 'h1' }) {
   return (
     <section className="detail" aria-label="Job details">
       <div className="detail-head">
-        <Heading className="detail-title">{job.title}</Heading>
-        <p className="detail-company">{job.company}</p>
+        <div className="detail-id">
+          <CompanyLogo name={job.company} large />
+          <div>
+            <Heading className="detail-title">{job.title}</Heading>
+            <p className="detail-company">{job.company}</p>
+          </div>
+        </div>
         <p>{place(job)}</p>
         <p>{salary(job)}, {job.type}</p>
         <div className="actions apply-bar">
@@ -45,6 +51,7 @@ export default function JobDetail({ job, as: Heading = 'h1' }) {
       </div>
 
       <div className="detail-body">
+        <p className="demo-note">Sample listing. This job and interview are not real.</p>
         <div className="interview-box">
           <h3><CalendarDays size={20} />Interview {friendlyDate(job.interview.date)}</h3>
           <p><Clock size={16} />{formatTime(job.interview.time)}, {job.interview.mode}</p>

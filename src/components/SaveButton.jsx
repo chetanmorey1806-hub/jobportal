@@ -3,15 +3,16 @@ import { Bookmark } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function SaveButton({ job }) {
-  const { user, toggleSave, notify } = useAuth();
+  const { user, toggleSave, toggleSaveReal, notify } = useAuth();
   const navigate = useNavigate();
   const loc = useLocation();
-  const saved = Boolean(user?.saved.includes(job.id));
+  const saved = Boolean(job.real ? user?.savedReal?.some((x) => x.id === job.id) : user?.saved.includes(job.id));
 
   const click = () => {
     if (!user) return navigate('/login', { state: { from: loc.pathname + loc.search } });
     try {
-      toggleSave(job.id);
+      if (job.real) toggleSaveReal(job);
+      else toggleSave(job.id);
       notify(saved ? 'Removed from saved jobs' : 'Job saved');
     } catch (e) { notify(e.message); }
   };

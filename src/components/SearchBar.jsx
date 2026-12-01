@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { MapPin, Search, X } from 'lucide-react';
-import { cities, titles } from '../data/jobs';
+
+const titles = ['Software Engineer', 'Data Analyst', 'Intern', 'Sales', 'Customer Support', 'Marketing', 'HR', 'Designer', 'Accounts', 'QA'];
+const cities = ['Pune', 'Mumbai', 'Bengaluru', 'Hyderabad', 'Chennai', 'Gurugram', 'Noida', 'Delhi', 'Remote'];
 
 function Field({ icon, label, value, onChange, placeholder, list, options }) {
   return (
@@ -38,7 +40,7 @@ export default function SearchBar() {
         placeholder="Job title, skill or company" />
       <Field icon={<MapPin size={20} />} label="where" value={l} onChange={setL} list="dl-cities" options={cities}
         placeholder="City or “remote”" />
-      <button className="btn">Find jobs</button>
+      <button className="btn"><Search size={20} className="go-icon" aria-hidden="true" /><span className="go-text">Find jobs</span></button>
     </form>
   );
 }

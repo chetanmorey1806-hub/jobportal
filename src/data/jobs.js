@@ -74,7 +74,7 @@ export const jobs = rows.map((row, i) => {
     duties: DUTIES[category],
     interview: {
       date: nextInterview(i),
-      time: TIMES[i % TIMES.length],
+      time: TIMES[(i + Math.floor(i / 10)) % TIMES.length],
       mode: mode === 'Remote' ? 'Online video call' : 'Walk-in',
       venue: mode === 'Remote' ? 'Link is shared before the interview' : `${company} office, ${city}`,
       bring: 'Resume, ID proof, mark sheets',
