@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { Banknote, BriefcaseBusiness, CalendarDays, CircleCheck, Clock, GraduationCap, MapPin, Share2, Users } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Banknote, BriefcaseBusiness, CalendarDays, CircleCheck, Clock, FileText, GraduationCap, MapPin, Share2, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { formatTime, friendlyDate, postedLabel } from '../lib/dates';
 import { experience, place, salary } from '../lib/format';
@@ -13,13 +13,21 @@ const Fact = ({ icon: Icon, label, children }) => (
 );
 
 export default function JobDetail({ job, as: Heading = 'h1' }) {
-  const { user, notify } = useAuth();
+  const { user, premium, freeLeft, apply, notify } = useAuth();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const loc = useLocation();
   const applied = user?.applications.some((a) => a.jobId === job.id);
 
-  const start = () => (user ? setOpen(true) : navigate('/login', { state: { from: loc.pathname + loc.search } }));
+  // With a resume on the profile, one tap applies. Otherwise ask for it (and the paywall shows when needed).
+  const start = () => {
+    if (!user) return navigate('/login', { state: { from: loc.pathname + loc.search } });
+    if (!user.resume || (!premium && freeLeft === 0)) return setOpen(true);
+    try {
+      apply(job.id, { mobile: user.mobile, note: '' });
+      notify(premium ? 'Application sent' : `Application sent. ${freeLeft - 1} free left`);
+    } catch (e) { notify(e.message === 'LIMIT' ? 'Your free applications are used' : e.message); }
+  };
 
   const share = async () => {
     const url = `${window.location.origin}/jobs/${job.id}`;
@@ -48,6 +56,7 @@ export default function JobDetail({ job, as: Heading = 'h1' }) {
           <SaveButton job={job} />
           <button type="button" className="icon-btn" aria-label="Share job" onClick={share}><Share2 size={20} /></button>
         </div>
+        {user?.resume && !applied && <p className="cv-line"><FileText size={16} />Applies with {user.resume.name}. <Link to="/profile">Change</Link></p>}
       </div>
 
       <div className="detail-body">

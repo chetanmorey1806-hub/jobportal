@@ -165,3 +165,6 @@
 }
 @media (min-width: 640px) and (max-width: 767px) { .swipe > * { flex-basis: 46%; } }
 @media (min-width: 768px) and (max-width: 899px) { .top { gap: 16px; } .top-nav { gap: 15px; } }
+.file-pick.has-file { border-style: solid; border-color: #169a5d; background: var(--green-soft); }
+.cv-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 14px; color: var(--mid); }
+.cv-line a { font-weight: 600; }

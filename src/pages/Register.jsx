@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { FileText } from 'lucide-react';
 import Input from '../components/Input';
 import { FREE_APPLICATIONS } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { cities } from '../data/jobs';
+import { readResume } from '../lib/resume';
 import { checkAccount, checkEducation, checkPassword, QUALIFICATIONS } from '../lib/validate';
 
-const EMPTY = { name: '', email: '', mobile: '', password: '', confirm: '', qualification: '', college: '', passoutYear: '', city: '', skills: '' };
+const EMPTY = { name: '', email: '', mobile: '', password: '', confirm: '', qualification: '', college: '', passoutYear: '', city: '', skills: '', resume: null };
 
 export default function Register() {
   const { register, notify } = useAuth();
@@ -23,6 +25,17 @@ export default function Register() {
       if (errors[name]) setErrors({ ...errors, [name]: '' });
     },
   });
+  const pickResume = async (e) => {
+    const input = e.target;
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      const resume = await readResume(file);
+      setF((old) => ({ ...old, resume }));
+      setErrors((old) => ({ ...old, resume: '' }));
+    } catch (err) { setErrors((old) => ({ ...old, resume: err.message })); }
+    input.value = '';
+  };
   const digits = (v) => v.replace(/\D/g, '');
 
   const submit = (e) => {
@@ -63,6 +76,13 @@ export default function Register() {
             <Input label="City" list="reg-cities" {...bind('city')} />
             <datalist id="reg-cities">{cities.filter((c) => c !== 'Remote').map((c) => <option key={c} value={c} />)}</datalist>
             <Input label="Skills (optional)" hint="Separate with commas, for example: Excel, Java" {...bind('skills')} />
+            <div className="field">Resume
+              <label className={`file-pick ${f.resume ? 'has-file' : ''}`}>
+                <FileText size={20} /><span>{f.resume ? f.resume.name : 'Upload PDF or Word file'}</span><b>{f.resume ? 'Change' : 'Choose'}</b>
+                <input type="file" accept=".pdf,.doc,.docx" onChange={pickResume} className="sr" aria-describedby="resume-hint" />
+              </label>
+              <small id="resume-hint" className={errors.resume ? 'error' : 'hint'}>{errors.resume || 'Add it once and apply to jobs in one tap. You can also add it later.'}</small>
+            </div>
             {fail && <p className="error" role="alert">{fail}</p>}
             <div className="actions two">
               <button type="button" className="btn ghost" onClick={() => { setStep(1); setFail(''); }}>Back</button>
