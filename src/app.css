@@ -168,3 +168,67 @@
 .file-pick.has-file { border-style: solid; border-color: #169a5d; background: var(--green-soft); }
 .cv-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 14px; color: var(--mid); }
 .cv-line a { font-weight: 600; }
+
+/* ---- Simpler, easier phone layout ---- */
+.co-name { color: var(--mid); font-size: 14px; }
+.job-card h3 { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.job-card .chips { margin: 8px 0 2px; }
+.job-foot { align-items: center; }
+.job-foot .muted { font-size: 13px; }
+.read-more { width: 100%; margin: 6px 0 4px; }
+.samples { margin-top: 24px; border-radius: 18px; background: #fff; border: 1px solid var(--line); }
+.samples summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 12px 18px; cursor: pointer; list-style: none; }
+.samples summary::-webkit-details-marker { display: none; }
+.samples summary > span { flex: 1; font-size: 14px; color: var(--mid); }
+.samples summary b { display: block; font-size: 16px; color: var(--ink); }
+.samples .chev { transition: transform .2s; color: var(--mid); }
+.samples[open] .chev { transform: rotate(180deg); }
+.samples > .grid { padding: 0 14px 14px; }
+
+@media (max-width: 767px) {
+  body { font-size: 16px; }
+  .muted { font-size: 14px; }
+  .chip { font-size: 13px; }
+
+  /* Home: one clear column, no sideways scrolling */
+  .wide-only { display: none; }
+  .hero h1 { font-size: 34px; }
+  .hero-sub { margin-bottom: 16px; }
+  .hero-note { margin-top: 14px; }
+  .grid.short > :nth-child(n + 4) { display: none; }
+  .banner { padding: 14px 16px; }
+  .banner b { font-size: 16px; }
+  .banner span { font-size: 14px; }
+  section > .sec-head { margin: 26px 0 12px; }
+  .sec-head h2 { font-size: 20px; }
+
+  /* Jobs list: smaller header, more jobs on screen */
+  .search-strip { padding-top: 10px; }
+  .search-strip .search-field { min-height: 46px; }
+  .search-strip .pills { padding-block: 10px; }
+  .jobs-tabs { margin-top: 12px; }
+  .jobs-tabs button { min-height: 40px; font-size: 14px; }
+  .job-card { padding: 14px; }
+  .job-card-head { gap: 11px; }
+  .job-card .co { width: 42px; height: 42px; border-radius: 12px; font-size: 15px; }
+  .job-card h3 { font-size: 16px; }
+  .job-card-head .icon-btn { margin: -10px -10px 0 0; }
+  .split-list { gap: 10px; }
+  .job-card .place { margin-top: 8px; font-size: 14px; }
+
+  /* Interview cards: compact ticket */
+  .int-card .datebox { width: 58px; }
+  .int-card .datebox b { font-size: 23px; }
+  .int-main { padding: 12px 14px; gap: 3px; }
+  .int-card h3 { font-size: 16px; }
+  .int-main .job-line { font-size: 14px; }
+
+  /* Job page */
+  .detail-title { font-size: 21px; }
+  .detail-id { gap: 12px; }
+  .detail-id .co.lg { width: 52px; height: 52px; font-size: 18px; }
+  .para, .detail-body li { font-size: 15px; line-height: 1.6; }
+  .samples > .grid { padding-inline: 10px; }
+
+  .bottom-nav a { font-size: 11.5px; }
+}

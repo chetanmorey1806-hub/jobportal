@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { CalendarPlus, Sparkles } from 'lucide-react';
+import { CalendarPlus, ChevronDown, Sparkles } from 'lucide-react';
 import InterviewCard from '../components/InterviewCard';
 import InterviewForm from '../components/InterviewForm';
 import MyInterviewCard from '../components/MyInterviewCard';
@@ -86,11 +86,10 @@ export default function Interviews() {
         <Link to="/prepare" className="prep-strip"><Sparkles size={22} /><span><b>Prepare for your interview</b>Questions, quizzes and mock interviews</span></Link>
 
         {shownSamples.length > 0 && (
-          <section>
-            <div className="sec-head"><h2>Sample walk-ins</h2></div>
-            <p className="muted note">These are examples and not real interviews.</p>
+          <details className="samples">
+            <summary><span><b>Sample walk-ins ({shownSamples.length})</b>Examples to see how it works, not real</span><ChevronDown size={20} className="chev" /></summary>
             <div className="grid">{shownSamples.map(({ job }) => <InterviewCard key={job.id} job={job} />)}</div>
-          </section>
+          </details>
         )}
       </div>
       {adding && <InterviewForm onClose={() => setAdding(false)} />}

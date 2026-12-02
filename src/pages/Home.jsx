@@ -49,7 +49,7 @@ export default function Home() {
         <h1>Find your <em>first job</em></h1>
         <p className="hero-sub">{live.length ? `${live.length.toLocaleString('en-IN')} live jobs in India from official listings` : 'Live jobs in India from official listings'}</p>
         <SearchBar />
-        <div className="popular">
+        <div className="popular wide-only">
           {POPULAR.map(([t, q]) => <Link key={t} to={`/jobs?${q}`}>{t}</Link>)}
         </div>
         {!user && <p className="hero-note"><Link to="/register">Create your account</Link> to save jobs and track interviews</p>}
@@ -88,7 +88,7 @@ export default function Home() {
             <h2>Today’s interviews <span className="count">{today.length + ownToday.length}</span></h2>
             <Link to="/interviews?tab=upcoming">Upcoming {UPCOMING_DAYS} days ({upcoming.length + ownUpcoming.length})<ArrowRight size={17} /></Link>
           </div>
-          <div className="grid swipe">{ownToday.map((i) => <MyInterviewCard key={i.id} item={i} />)}{today.map((j) => <InterviewCard key={j.id} job={j} />)}</div>
+          <div className="grid short">{ownToday.map((i) => <MyInterviewCard key={i.id} item={i} />)}{today.map((j) => <InterviewCard key={j.id} job={j} />)}</div>
           {!today.length && !ownToday.length && <p className="muted">No interviews today. Check the upcoming list.</p>}
         </section>
 
@@ -97,7 +97,7 @@ export default function Home() {
         {[['Fresher and internship jobs', fresher, '/jobs?exp=fresher'], ['Latest live jobs', latest, '/jobs']].map(([title, list, to]) => list.length > 0 && (
           <section key={to}>
             <div className="sec-head"><h2>{title}</h2><Link to={to}>See all<ArrowRight size={17} /></Link></div>
-            <div className="grid swipe">{list.map((j) => <RealJobCard key={j.id} job={j} />)}</div>
+            <div className="grid short">{list.map((j) => <RealJobCard key={j.id} job={j} />)}</div>
           </section>
         ))}
 

@@ -6,7 +6,11 @@ import { postedLabel } from '../lib/dates';
 import CompanyLogo from './CompanyLogo';
 import SaveButton from './SaveButton';
 
-function Blocks({ blocks }) {
+const SHORT = 8;
+
+function Blocks({ blocks: all }) {
+  const [more, setMore] = useState(false);
+  const blocks = more ? all : all.slice(0, SHORT);
   const out = [];
   blocks.forEach((b, i) => {
     if (b.t === 'li') {
@@ -15,11 +19,20 @@ function Blocks({ blocks }) {
       else out.push({ list: [b.text], i });
     } else out.push({ ...b, i });
   });
-  return out.map((b) => (
+  return (
+    <>
+      {out.map((b) => (
     <Fragment key={b.i}>
       {b.list ? <ul>{b.list.map((x, k) => <li key={k}>{x}</li>)}</ul> : b.t === 'h' ? <h4>{b.text}</h4> : <p className="para">{b.text}</p>}
     </Fragment>
-  ));
+      ))}
+      {all.length > SHORT && (
+        <button type="button" className="btn ghost read-more" aria-expanded={more} onClick={() => setMore(!more)}>
+          {more ? 'Show less' : 'Read full description'}
+        </button>
+      )}
+    </>
+  );
 }
 
 // `summary` is the list entry (may be missing when a job link is opened directly).
