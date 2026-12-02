@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Menu, Search, Sparkles, UserRoundPlus, X } from 'lucide-react';
+import { Bookmark, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Search, Sparkles, UserRoundPlus, X } from 'lucide-react';
 import { APP_NAME, SUBSCRIPTION_PRICE } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../i18n';
@@ -31,6 +31,7 @@ export default function MobileMenu({ from }) {
   const { t } = useLang();
   const app = useInstall();
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const ref = useRef(null);
   const loc = useLocation();
   const here = loc.pathname + loc.search;
@@ -40,6 +41,7 @@ export default function MobileMenu({ from }) {
     const d = ref.current;
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
+    if (!open) setClosing(false);
     document.documentElement.classList.toggle('menu-open', open);
     return () => document.documentElement.classList.remove('menu-open');
   }, [open]);
@@ -54,16 +56,22 @@ export default function MobileMenu({ from }) {
     return () => m.removeEventListener('change', on);
   }, []);
 
-  const close = () => setOpen(false);
+  // Slide out first, then close the dialog (instant when the student prefers less motion).
+  const close = () => {
+    if (!open || closing) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setOpen(false); return; }
+    setClosing(true);
+    setTimeout(() => setOpen(false), 200);
+  };
   const signOut = async () => { await logout(); window.location.assign('/'); };
 
   return (
     <>
       <button type="button" className="menu-btn" aria-label={t('menu.open')} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
-        <Menu size={24} strokeWidth={2} />
+        <span className="burger" aria-hidden="true"><i /><i /><i /></span>
       </button>
 
-      <dialog ref={ref} className="drawer" aria-label="Menu" onClose={close} onClick={(e) => e.target === ref.current && close()}>
+      <dialog ref={ref} className={`drawer ${closing ? 'closing' : ''}`} aria-label="Menu" onClose={() => setOpen(false)} onCancel={(e) => { e.preventDefault(); close(); }} onClick={(e) => e.target === ref.current && close()}>
         <div className="drawer-in">
           <div className="drawer-head">
             <div className="drawer-top">
@@ -88,8 +96,8 @@ export default function MobileMenu({ from }) {
             {GROUPS.map(([title, links]) => (
               <div className="drawer-group" key={title || 'main'}>
                 {title && <p>{t(title)}</p>}
-                {links.map(([to, Icon, label]) => (
-                  <Link key={to} to={to} className={here === to ? 'on' : ''} aria-current={here === to ? 'page' : undefined} onClick={close}>
+                {links.map(([to, Icon, label], i) => (
+                  <Link key={to} to={to} style={{ '--d': i }} className={here === to ? 'on' : ''} aria-current={here === to ? 'page' : undefined} onClick={close}>
                     <span className="drawer-ic"><Icon size={20} strokeWidth={1.9} /></span>
                     <span className="drawer-label">{t(label)}</span>
                     {to === '/subscription' && !premium && <span className="drawer-tag">₹{SUBSCRIPTION_PRICE}</span>}

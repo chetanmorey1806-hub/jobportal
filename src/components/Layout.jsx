@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { CalendarCheck2, ClipboardList, Crown, House, Search, Sparkles } from 'lucide-react';
 import { APP_NAME, SUBSCRIPTION_PRICE } from '../config';
@@ -5,6 +6,8 @@ import { useAuth } from '../context/AuthContext';
 import LangButton from './LangButton';
 import MobileMenu from './MobileMenu';
 import { useLang } from '../i18n';
+import { useScrollDir } from '../lib/useScrollDir';
+import './nav.css';
 
 const TABS = [
   ['/', House, 'tab.home'],
@@ -29,11 +32,17 @@ export default function Layout() {
   // Keep the return address when moving between login and register.
   const authPage = ['/login', '/register'].includes(loc.pathname);
   const from = loc.state?.from || (authPage ? '/' : loc.pathname + loc.search);
+  const scroll = useScrollDir();
+  // Which bottom tab is active, so the highlight can slide to it.
+  const active = TABS.findIndex(([to]) => (to === '/' ? loc.pathname === '/' : loc.pathname === to || loc.pathname.startsWith(`${to}/`)));
+  // Always show the bar again when the page changes.
+  useEffect(() => { document.documentElement.classList.remove('nav-tucked'); }, [loc.pathname]);
+  useEffect(() => { document.documentElement.classList.toggle('nav-tucked', scroll.dir === 'down'); }, [scroll.dir]);
 
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <header className="top">
+      <header className={`top ${scroll.top ? '' : 'scrolled'}`}>
         <MobileMenu from={from} />
         <Logo />
         <nav className="top-nav" aria-label="Main">
@@ -78,7 +87,8 @@ export default function Layout() {
       </footer>
 
       {!authPage && (
-        <nav className="bottom-nav" aria-label="Quick links">
+        <nav className="bottom-nav" aria-label="Quick links" style={{ '--i': Math.max(active, 0), '--n': TABS.length }} data-active={active >= 0 || undefined}>
+          <span className="tab-glider" aria-hidden="true" />
           {TABS.map(([to, Icon, label]) => (
             <NavLink key={to} to={to} end={to === '/'}><span className="tab-ic"><Icon size={21} strokeWidth={1.9} /></span>{t(label)}</NavLink>
           ))}

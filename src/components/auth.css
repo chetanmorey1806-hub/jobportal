@@ -1,7 +1,7 @@
 /* Log in and Register pages */
 .auth2 { display: grid; min-height: calc(100dvh - var(--top)); background: #fff; }
 .auth2-side { display: none; }
-.auth2-main { display: grid; justify-items: center; align-content: start; padding: 22px var(--pad) 36px; background: linear-gradient(#eef2fb 0, #fff 190px); }
+.auth2-main { display: grid; justify-items: center; align-content: start; padding: 22px var(--pad) 36px; background: var(--bg); }
 .auth2-panel { width: 100%; max-width: 440px; }
 
 .auth2-head { text-align: center; margin-bottom: 18px; }
@@ -73,7 +73,7 @@
   .auth2-demo-bar i { display: block; width: 75%; height: 100%; background: var(--blue); }
   .auth2-demo-ok { display: flex; align-items: center; gap: 5px; }
   .auth2-demo-ok svg { color: #0f6b3c; }
-  .auth2-main { align-content: center; padding: 48px 32px; background: #fafafa; }
+  .auth2-main { align-content: center; padding: 48px 32px; background: var(--bg); }
   .auth2-head { text-align: left; }
   .auth2-head .auth2-icon { display: none; }
   .auth2-perks { justify-content: flex-start; }
