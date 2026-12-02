@@ -311,7 +311,9 @@ section > .sec-head { display: flex; flex-wrap: wrap; justify-content: space-bet
 /* ---- Look and feel ---- */
 h1, h2, h3, .logo, .price, .datebox b, .week b { font-family: var(--display); letter-spacing: -.015em; }
 .logo { color: var(--navy); font-size: 22px; }
-.logo-mark { background: var(--navy); color: var(--gold-strong); border-radius: 10px; }
+.logo-img { height: 36px; width: auto; }
+.drawer-brand { display: flex; align-items: center; gap: 8px; }
+.drawer-brand img { height: 32px; width: auto; }
 .avatar { background: var(--navy); color: var(--gold-strong); }
 .btn { border-radius: 12px; transition: background-color .15s, transform .15s; }
 .btn:active { transform: scale(.98); }

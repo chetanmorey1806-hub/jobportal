@@ -67,7 +67,7 @@ export default function MobileMenu({ from }) {
         <div className="drawer-in">
           <div className="drawer-head">
             <div className="drawer-top">
-              <b>{APP_NAME}</b>
+              <b className="drawer-brand"><img src="/logo-white.png" alt="" width="26" height="32" />{APP_NAME}</b>
               <button type="button" className="drawer-x" aria-label={t('menu.close')} onClick={close}><X size={22} /></button>
             </div>
             {user ? (

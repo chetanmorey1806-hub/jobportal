@@ -1,5 +1,5 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BriefcaseBusiness, CalendarCheck2, ClipboardList, Crown, House, Search, Sparkles } from 'lucide-react';
+import { CalendarCheck2, ClipboardList, Crown, House, Search, Sparkles } from 'lucide-react';
 import { APP_NAME, SUBSCRIPTION_PRICE } from '../config';
 import { useAuth } from '../context/AuthContext';
 import LangButton from './LangButton';
@@ -17,7 +17,7 @@ const TABS = [
 function Logo() {
   return (
     <Link to="/" className="logo" aria-label={`${APP_NAME} home`}>
-      <span className="logo-mark"><BriefcaseBusiness size={18} /></span>{APP_NAME}
+      <img className="logo-img" src="/logo.png" alt="" width="29" height="36" />{APP_NAME}
     </Link>
   );
 }

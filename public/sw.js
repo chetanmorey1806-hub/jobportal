@@ -2,8 +2,8 @@
 // - Pages: network first, the saved copy when offline.
 // - /assets/*: file names change with every build, so the saved copy is always right.
 // - Job API and Supabase (accounts) are never cached: students must see live data.
-const CACHE = 'jobkatta-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/favicon.svg'];
+const CACHE = 'jobkatta-v2';
+const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/favicon.png', '/logo.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -86,7 +86,8 @@ export default function Interviews() {
         <Link to="/prepare" className="prep-strip"><Sparkles size={22} /><span><b>Prepare for your interview</b>Questions, quizzes and mock interviews</span></Link>
 
         {shownSamples.length > 0 && (
-          <details className="samples">
+          // Open when the student has none of their own in this period, so the counts above match what is listed.
+          <details className="samples" key={`${upcomingTab}-${day}`} open={!shown.length}>
             <summary><span><b>Sample walk-ins ({shownSamples.length})</b>Examples to see how it works, not real</span><ChevronDown size={20} className="chev" /></summary>
             <div className="grid">{shownSamples.map(({ job }) => <InterviewCard key={job.id} job={job} />)}</div>
           </details>

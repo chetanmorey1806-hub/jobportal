@@ -5,6 +5,7 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/noto-sans-devanagari';
 import './styles.css';
 import './app.css';
+import './theme.css';
 import App from './App';
 import { JobsProvider } from './context/JobsContext';
 import { AuthProvider } from './context/AuthContext';
