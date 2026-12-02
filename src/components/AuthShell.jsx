@@ -1,0 +1,47 @@
+import { BriefcaseBusiness, CalendarCheck2, CircleCheck, ShieldCheck, Sparkles } from 'lucide-react';
+import { APP_NAME } from '../config';
+import './auth.css';
+
+const POINTS = [
+  [BriefcaseBusiness, 'Live jobs from official company pages'],
+  [CalendarCheck2, 'Today’s and next 7 days’ interviews in one place'],
+  [Sparkles, 'Free interview practice: questions, quizzes, mock'],
+  [ShieldCheck, 'Your resume and details stay private'],
+];
+
+// Shared frame for Log in and Register: a benefits panel on wide screens, a friendly header on phones.
+export default function AuthShell({ icon: Icon, title, subtitle, children }) {
+  return (
+    <div className="auth2">
+      <aside className="auth2-side">
+        <p className="auth2-brand"><img src="/logo-white.png" alt="" width="29" height="36" />{APP_NAME}</p>
+        <h2>Find your first job, and get ready for the interview</h2>
+        <ul className="auth2-points">
+          {POINTS.map(([PIcon, text]) => <li key={text}><span><PIcon size={18} /></span>{text}</li>)}
+        </ul>
+        {/* A small example of the interview tracker, for decoration only */}
+        <div className="auth2-demo" aria-hidden="true">
+          <div className="auth2-demo-date"><small>Dec</small><b>4</b><small>Fri</small></div>
+          <div className="auth2-demo-main">
+            <span className="auth2-demo-tag">In 2 days</span>
+            <b>React Developer</b>
+            <small>11:00 AM · Walk-in</small>
+            <span className="auth2-demo-bar"><i /></span>
+            <small className="auth2-demo-ok"><CircleCheck size={14} />6 of 8 ready</small>
+          </div>
+        </div>
+      </aside>
+
+      <div className="auth2-main">
+        <div className="auth2-panel">
+          <div className="auth2-head">
+            <span className="auth2-icon"><Icon size={24} /></span>
+            <h1>{title}</h1>
+            <p>{subtitle}</p>
+          </div>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}

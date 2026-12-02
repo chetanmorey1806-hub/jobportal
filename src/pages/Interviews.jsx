@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { CalendarPlus, ChevronDown, Sparkles } from 'lucide-react';
+import { CalendarPlus, Sparkles } from 'lucide-react';
 import InterviewCard from '../components/InterviewCard';
 import InterviewForm from '../components/InterviewForm';
 import MyInterviewCard from '../components/MyInterviewCard';
@@ -83,15 +83,16 @@ export default function Interviews() {
           {upcomingTab && !day && later.length > 0 && <><h3 className="day-head">Later</h3><div className="grid">{later.map((i) => <MyInterviewCard key={i.id} item={i} />)}</div></>}
         </section>
 
-        <Link to="/prepare" className="prep-strip"><Sparkles size={22} /><span><b>Prepare for your interview</b>Questions, quizzes and mock interviews</span></Link>
-
         {shownSamples.length > 0 && (
-          // Open when the student has none of their own in this period, so the counts above match what is listed.
-          <details className="samples" key={`${upcomingTab}-${day}`} open={!shown.length}>
-            <summary><span><b>Sample walk-ins ({shownSamples.length})</b>Examples to see how it works, not real</span><ChevronDown size={20} className="chev" /></summary>
+          // Always listed (not collapsed) so the counts on the tabs and day pills match what the student sees.
+          <section>
+            <div className="sec-head"><h2>Walk-in interviews ({shownSamples.length})</h2></div>
+            <p className="muted">Sample examples to see how it works, not real vacancies.</p>
             <div className="grid">{shownSamples.map(({ job }) => <InterviewCard key={job.id} job={job} />)}</div>
-          </details>
+          </section>
         )}
+
+        <Link to="/prepare" className="prep-strip"><Sparkles size={22} /><span><b>Prepare for your interview</b>Questions, quizzes and mock interviews</span></Link>
       </div>
       {adding && <InterviewForm onClose={() => setAdding(false)} />}
     </>

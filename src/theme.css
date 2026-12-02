@@ -196,3 +196,24 @@ h1 { font-weight: 700; }
   .top .btn.small { padding-inline: 12px; }
   .logo { font-size: 19px; }
 }
+
+/* ==========================================================================
+   Original backgrounds kept: navy hero, navy page headers, navy menu top,
+   light grey page. Only colours here; the theme's layout stays.
+   ========================================================================== */
+:root { --bg: #f7f8fc; --brand-navy: #0d1b4c; }
+body { background: var(--bg); }
+.hero, .band { background: var(--brand-navy); color: #fff; border-bottom: 0; }
+.hero h1 em, .hello, .hero-note a { color: #ffb52e; }
+.hero-sub, .hero-note, .band p { color: #cfd7f5; }
+.hero .search-field { border-color: #fff; }
+.hero .search-field > svg { color: var(--blue); }
+.hero :focus-visible, .band :focus-visible { outline-color: #ffb52e; }
+.band-back { color: #cfd7f5; }
+.band .big-count { background: #ffb52e; color: var(--brand-navy); }
+.band .btn.ghost { border-color: #fff; }
+.drawer-head { background: var(--brand-navy); color: #fff; border-bottom: 0; }
+.drawer-top b, .drawer-x, .drawer-user { color: #fff; }
+.drawer-who span { color: #cfd7f5; }
+.drawer-x:active { background: #233372; }
+.drawer-head :focus-visible { outline-color: #ffb52e; }

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Lock, LogIn, Mail, ShieldCheck } from 'lucide-react';
+import AuthShell from '../components/AuthShell';
 import Input from '../components/Input';
 import NotSetUp from '../components/NotSetUp';
 import { useAuth } from '../context/AuthContext';
@@ -22,22 +24,21 @@ export default function Login() {
   };
 
   return (
-    <div className="auth">
-      <aside className="auth-side">
-        <h2>Your next interview is waiting</h2>
-        <p>Track every application and interview in one place.</p>
-      </aside>
-      <form className="card auth-card" onSubmit={submit} noValidate>
-        <h1>Log in</h1>
-        <p className="muted-dark">Log in to apply for jobs and track interviews.</p>
+    <AuthShell icon={LogIn} title="Welcome back" subtitle="Log in to apply for jobs and track your interviews.">
+      <form className="auth2-form" onSubmit={submit} noValidate>
         {!configured && <NotSetUp />}
-        <Input label="Email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Input label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <p className="forgot"><Link to="/reset-password">Forgot password?</Link></p>
+        <Input label="Email" icon={Mail} type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Input label="Password" icon={Lock} type="password" autoComplete="current-password" placeholder="Your password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <div className="auth2-row">
+          <span />
+          <Link to="/reset-password">Forgot password?</Link>
+        </div>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn block" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
-        <p className="center">New here? <Link to="/register" state={state}>Create an account</Link></p>
+        <p className="auth2-or">New to JobKatta?</p>
+        <Link className="btn ghost auth2-alt" to="/register" state={state}>Create a free account</Link>
       </form>
-    </div>
+      <p className="auth2-safe"><ShieldCheck size={16} />Your resume and details stay private.</p>
+    </AuthShell>
   );
 }

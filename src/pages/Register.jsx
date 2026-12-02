@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FileText } from 'lucide-react';
+import { BriefcaseBusiness, CalendarCheck2, Check, FileText, GraduationCap, Lock, Mail, MailCheck, MapPin, Phone, ShieldCheck, Sparkles, UserRound, UserRoundPlus } from 'lucide-react';
+import AuthShell from '../components/AuthShell';
 import Input from '../components/Input';
 import { FREE_APPLICATIONS } from '../config';
 import { useAuth } from '../context/AuthContext';
@@ -8,6 +9,15 @@ import { cities } from '../data/jobs';
 import { checkResume } from '../lib/api';
 import NotSetUp from '../components/NotSetUp';
 import { checkAccount, checkEducation, checkPassword, QUALIFICATIONS } from '../lib/validate';
+
+// 0 to 3: length plus a mix of letters, numbers and symbols.
+function strength(pw) {
+  if (!pw) return 0;
+  const kinds = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((re) => re.test(pw)).length;
+  if (pw.length < 6) return 1;
+  return pw.length >= 10 && kinds >= 3 ? 3 : kinds >= 2 ? 2 : 1;
+}
+const STRENGTH = ['', 'Weak', 'Okay', 'Strong'];
 
 const EMPTY = { name: '', email: '', mobile: '', password: '', confirm: '', qualification: '', college: '', passoutYear: '', city: '', skills: '', resume: null };
 
@@ -59,39 +69,53 @@ export default function Register() {
   };
 
   return (
-    <div className="auth">
-      <aside className="auth-side">
-        <h2>Start with {FREE_APPLICATIONS} free applications</h2>
-        <p>Track your applications and interviews in one place.</p>
-      </aside>
+    <AuthShell
+      icon={confirmFor ? MailCheck : UserRoundPlus}
+      title={confirmFor ? 'Check your email' : 'Create your free account'}
+      subtitle={confirmFor ? 'One last step to start applying.' : 'It takes 2 minutes. No fees for live jobs.'}
+    >
+      {!confirmFor && (
+        <p className="auth2-perks">
+          <span><BriefcaseBusiness size={14} />{FREE_APPLICATIONS} free applications</span>
+          <span><CalendarCheck2 size={14} />Interview tracker</span>
+          <span><Sparkles size={14} />Free practice</span>
+        </p>
+      )}
       {confirmFor ? (
-        <div className="card auth-card">
-          <h1>Check your email</h1>
+        <div className="auth2-form auth2-done">
           <p className="sent">We sent a link to <b>{confirmFor}</b>. Open it to confirm your account, then log in.</p>
           {f.resume && <p className="muted">Add your resume from your profile after you log in.</p>}
           <Link className="btn block" to="/login" state={state}>Go to log in</Link>
         </div>
       ) : (
-      <form className="card auth-card" onSubmit={submit} noValidate>
-        <h1>Create your account</h1>
+      <form className="auth2-form" onSubmit={submit} noValidate style={{ marginTop: 14 }}>
         {!configured && <NotSetUp />}
-        <p className="muted-dark">Step {step} of 2: {step === 1 ? 'your details' : 'your education'}</p>
-        <div className="steps" aria-hidden="true"><i className="on" /><i className={step === 2 ? 'on' : ''} /></div>
+        <ol className="auth2-steps" aria-label={`Step ${step} of 2`}>
+          <li className={step === 1 ? 'on' : 'done'} aria-current={step === 1 ? 'step' : undefined}><b>{step === 1 ? 1 : <Check size={15} />}</b><span>Your details</span></li>
+          <li className={step === 2 ? 'on' : ''} aria-current={step === 2 ? 'step' : undefined}><b>2</b><span>Education</span></li>
+        </ol>
         {step === 1 ? (
           <>
-            <Input label="Full name" autoComplete="name" {...bind('name')} />
-            <Input label="Email" type="email" autoComplete="email" {...bind('email')} />
-            <Input label="Mobile number" inputMode="numeric" maxLength={10} autoComplete="tel-national" {...bind('mobile', digits)} />
-            <Input label="Password" type="password" autoComplete="new-password" hint="At least 6 characters" {...bind('password')} />
-            <Input label="Confirm password" type="password" autoComplete="new-password" {...bind('confirm')} />
+            <Input label="Full name" icon={UserRound} autoComplete="name" placeholder="As on your marksheet" {...bind('name')} />
+            <Input label="Email" icon={Mail} type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" {...bind('email')} />
+            <Input label="Mobile number" icon={Phone} inputMode="numeric" maxLength={10} autoComplete="tel-national" placeholder="10-digit number" {...bind('mobile', digits)} />
+            <Input label="Password" icon={Lock} type="password" autoComplete="new-password" hint="At least 6 characters" {...bind('password')}>
+              {f.password && (
+                <>
+                  <div className={`pw-meter s${strength(f.password)}`} aria-hidden="true"><i /><i /><i /></div>
+                  <span className="pw-label" aria-live="polite">Password strength: {STRENGTH[strength(f.password)]}</span>
+                </>
+              )}
+            </Input>
+            <Input label="Confirm password" icon={Lock} type="password" autoComplete="new-password" {...bind('confirm')} />
             <button className="btn block" key="next">Continue</button>
           </>
         ) : (
           <>
             <Input label="Qualification" options={QUALIFICATIONS} {...bind('qualification')} />
             <Input label="College or school (optional)" {...bind('college')} />
-            <Input label="Passing year" inputMode="numeric" maxLength={4} {...bind('passoutYear', digits)} />
-            <Input label="City" list="reg-cities" {...bind('city')} />
+            <Input label="Passing year" icon={GraduationCap} inputMode="numeric" maxLength={4} placeholder="For example 2026" {...bind('passoutYear', digits)} />
+            <Input label="City" icon={MapPin} list="reg-cities" placeholder="For example Pune" {...bind('city')} />
             <datalist id="reg-cities">{cities.filter((c) => c !== 'Remote').map((c) => <option key={c} value={c} />)}</datalist>
             <Input label="Skills (optional)" hint="Separate with commas, for example: Excel, Java" {...bind('skills')} />
             <div className="field">Resume
@@ -108,9 +132,11 @@ export default function Register() {
             </div>
           </>
         )}
-        <p className="center">Already registered? <Link to="/login" state={state}>Log in</Link></p>
+        <p className="auth2-or">Already have an account?</p>
+        <Link className="btn ghost auth2-alt" to="/login" state={state}>Log in</Link>
       </form>
       )}
-    </div>
+      <p className="auth2-safe"><ShieldCheck size={16} />Your resume and details stay private.</p>
+    </AuthShell>
   );
 }

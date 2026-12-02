@@ -1,0 +1,89 @@
+/* Log in and Register pages */
+.auth2 { display: grid; min-height: calc(100dvh - var(--top)); background: #fff; }
+.auth2-side { display: none; }
+.auth2-main { display: grid; justify-items: center; align-content: start; padding: 22px var(--pad) 36px; background: linear-gradient(#eef2fb 0, #fff 190px); }
+.auth2-panel { width: 100%; max-width: 440px; }
+
+.auth2-head { text-align: center; margin-bottom: 18px; }
+.auth2-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; margin-bottom: 12px; border-radius: 16px; background: #fff; color: var(--blue); box-shadow: 0 4px 14px rgb(37 87 167 / .16); }
+.auth2-head h1 { font-size: 26px; line-height: 1.2; }
+.auth2-head p { margin-top: 6px; color: var(--mid); font-size: 15px; }
+
+.auth2-form { padding: 22px 18px; border: 1px solid #d4d2d0; border-radius: 14px; background: #fff; box-shadow: 0 6px 24px rgb(0 0 0 / .06); }
+.auth2-form .field:first-of-type { margin-top: 0; }
+.auth2-form > .btn { margin-top: 18px; min-height: 50px; font-size: 16px; }
+.auth2-form .error[role] { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: #fdeceb; }
+
+/* Inputs with an icon on the left */
+.input-box > .in-icon { position: absolute; left: 13px; top: 50%; translate: 0 -50%; margin-top: 3px; color: #767676; pointer-events: none; }
+.input-box:has(.in-icon) input { padding-left: 44px; }
+.input-box:focus-within > .in-icon { color: var(--blue); }
+
+.auth2-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+.auth2-row a { display: inline-block; padding: 8px 0; font-size: 14px; font-weight: 600; }
+.auth2-or { display: flex; align-items: center; gap: 12px; margin: 20px 0 12px; color: var(--mid); font-size: 14px; }
+.auth2-or::before, .auth2-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.auth2-alt { width: 100%; min-height: 48px; }
+.auth2-safe { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 16px; color: var(--mid); font-size: 13px; text-align: center; }
+.auth2-safe svg { color: #0f6b3c; flex: none; }
+
+/* Benefit chips on phones */
+.auth2-perks { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
+.auth2-perks span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 99px; background: #fff; border: 1px solid #d6e0f2; color: var(--ink); font-size: 13px; font-weight: 600; }
+.auth2-perks svg { color: var(--blue); }
+
+/* Register steps with names */
+.auth2-steps { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 0; list-style: none; }
+.auth2-steps li { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--mid); }
+.auth2-steps li + li::before { content: ''; width: 28px; height: 2px; margin-right: 2px; background: var(--line); }
+.auth2-steps li.done + li::before { background: var(--blue); }
+.auth2-steps b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #c9c7c5; font-size: 13px; }
+.auth2-steps .on { color: var(--ink); }
+.auth2-steps .on b { border-color: var(--blue); color: var(--blue); }
+.auth2-steps .done b { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+/* Password strength */
+.pw-meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; }
+.pw-meter i { height: 4px; border-radius: 9px; background: var(--line); }
+.pw-meter.s1 i:nth-child(-n + 1) { background: #c5221f; }
+.pw-meter.s2 i:nth-child(-n + 2) { background: #e8a200; }
+.pw-meter.s3 i { background: #0f6b3c; }
+.pw-label { display: block; margin-top: 4px; font-size: 13px; color: var(--mid); }
+
+.auth2-done { text-align: center; }
+.auth2-done .auth2-icon { color: #0f6b3c; }
+
+/* Wide screens: benefits panel on the left */
+@media (min-width: 900px) {
+  .auth2 { grid-template-columns: minmax(380px, 5fr) 7fr; }
+  .auth2-side { position: sticky; top: var(--top); align-self: start; height: calc(100dvh - var(--top)); overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 48px clamp(32px, 5vw, 72px); background: var(--blue); color: #fff; }
+  .auth2-brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; }
+  .auth2-brand img { height: 36px; width: auto; }
+  .auth2-side h2 { font-size: clamp(28px, 2.6vw, 38px); line-height: 1.15; font-weight: 700; max-width: 15ch; }
+  .auth2-points { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; color: #dfe8f8; font-size: 16px; }
+  .auth2-points li { display: flex; align-items: center; gap: 12px; }
+  .auth2-points span { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 9px; background: rgb(255 255 255 / .14); color: #fff; }
+  .auth2-demo { display: flex; max-width: 340px; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 18px 40px rgb(0 0 0 / .25); overflow: hidden; }
+  .auth2-demo-date { display: grid; place-content: center; justify-items: center; width: 70px; background: var(--blue-soft); color: var(--blue); line-height: 1.2; }
+  .auth2-demo-date b { font-size: 26px; }
+  .auth2-demo-main { display: grid; gap: 4px; padding: 14px 16px; flex: 1; }
+  .auth2-demo-main small { color: var(--mid); }
+  .auth2-demo-tag { justify-self: start; padding: 1px 8px; border-radius: 4px; background: #e4f7eb; color: #0f6b3c; font-size: 12px; font-weight: 700; }
+  .auth2-demo-bar { height: 6px; border-radius: 9px; background: var(--line); overflow: hidden; }
+  .auth2-demo-bar i { display: block; width: 75%; height: 100%; background: var(--blue); }
+  .auth2-demo-ok { display: flex; align-items: center; gap: 5px; }
+  .auth2-demo-ok svg { color: #0f6b3c; }
+  .auth2-main { align-content: center; padding: 48px 32px; background: #fafafa; }
+  .auth2-head { text-align: left; }
+  .auth2-head .auth2-icon { display: none; }
+  .auth2-perks { justify-content: flex-start; }
+  .auth2-form { padding: 28px; }
+}
+@media (max-width: 359px) {
+  .auth2-form { padding: 18px 14px; }
+  .auth2-steps li span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .auth2-panel { animation: auth-in .35s ease-out; }
+  @keyframes auth-in { from { opacity: 0; translate: 0 8px; } }
+}
