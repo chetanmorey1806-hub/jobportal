@@ -4,17 +4,18 @@ import { FileText } from 'lucide-react';
 import { FREE_APPLICATIONS, SUBSCRIPTION_DAYS, SUBSCRIPTION_PRICE } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { formatTime, friendlyDate } from '../lib/dates';
-import { readResume } from '../lib/resume';
 import { MOBILE_RE } from '../lib/validate';
 import Dialog from './Dialog';
 
-export default function ApplyDialog({ job, onClose }) {
-  const { user, premium, freeLeft, apply, updateProfile, notify } = useAuth();
+export default function ApplyDialog({ job, onClose, limitReached }) {
+  const { user, premium, freeLeft, apply, uploadResume, notify } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [limit, setLimit] = useState(limitReached);
   const [mobile, setMobile] = useState(user.mobile);
   const [note, setNote] = useState('');
   const [resume, setResume] = useState(user.resume);
   const [error, setError] = useState('');
-  const locked = !premium && freeLeft === 0;
+  const locked = limit || (!premium && freeLeft === 0);
 
   if (locked) {
     return (
@@ -31,20 +32,27 @@ export default function ApplyDialog({ job, onClose }) {
   const pick = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    try { setResume(await readResume(file)); setError(''); } catch (err) { setError(err.message); }
     e.target.value = '';
+    setBusy(true);
+    setError('');
+    try { setResume(await uploadResume(file)); } catch (err) { setError(err.message); }
+    setBusy(false);
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (!MOBILE_RE.test(mobile)) return setError('Enter a valid 10-digit mobile number.');
     if (!resume) return setError('Add your resume to apply.');
+    setBusy(true);
     try {
-      if (resume !== user.resume) updateProfile({ email: user.email, mobile: user.mobile, resume });
-      apply(job.id, { mobile, note: note.trim() });
+      await apply(job.id, { mobile, note: note.trim() });
       notify('Application sent');
       onClose();
-    } catch (err) { setError(err.message); }
+    } catch (err) {
+      if (err.message === 'LIMIT') setLimit(true);
+      else setError(err.message);
+      setBusy(false);
+    }
   };
 
   return (
@@ -57,7 +65,7 @@ export default function ApplyDialog({ job, onClose }) {
         </label>
         <div className="field">Resume
           <label className="file-pick">
-            <FileText size={20} /><span>{resume ? resume.name : 'Upload PDF or Word file'}</span><b>{resume ? 'Change' : 'Choose'}</b>
+            <FileText size={20} /><span>{busy && !resume ? 'Uploading…' : resume ? resume.name : 'Upload PDF or Word file'}</span><b>{resume ? 'Change' : 'Choose'}</b>
             <input type="file" accept=".pdf,.doc,.docx" onChange={pick} className="sr" />
           </label>
         </div>
@@ -67,7 +75,7 @@ export default function ApplyDialog({ job, onClose }) {
         <p className="hint">Interview: {friendlyDate(job.interview.date)}, {formatTime(job.interview.time)}.{' '}
           {premium ? 'Premium: unlimited applications.' : `This uses 1 of your ${freeLeft} remaining free applications.`}</p>
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn block">Submit application</button>
+        <button className="btn block" disabled={busy}>{busy ? 'Please wait…' : 'Submit application'}</button>
       </form>
     </Dialog>
   );

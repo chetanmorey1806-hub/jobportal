@@ -14,17 +14,22 @@ import Subscription from './pages/Subscription';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ResetPassword from './pages/ResetPassword';
+import GovtJobs from './pages/GovtJobs';
+import ResumeBuilder from './pages/ResumeBuilder';
 
 function Private({ children }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const loc = useLocation();
+  if (loading) return <p className="empty" role="status">Loading…</p>;
   return user ? children : <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
 }
 
 // Login/register pages: once signed in, go back to where the student came from.
 function Guest({ children }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const loc = useLocation();
+  if (loading) return <p className="empty" role="status">Loading…</p>;
   return user ? <Navigate to={loc.state?.from || '/'} replace /> : children;
 }
 
@@ -42,10 +47,13 @@ export default function App() {
         <Route path="interviews/:id" element={<Private><InterviewPage /></Private>} />
         <Route path="prepare" element={<Prepare />} />
         <Route path="prepare/:topic" element={<PrepTopic />} />
+        <Route path="govt-jobs" element={<GovtJobs />} />
+        <Route path="resume" element={<ResumeBuilder />} />
         <Route path="subscription" element={<Subscription />} />
         <Route path="my-jobs" element={<Private><MyJobs /></Private>} />
         <Route path="profile" element={<Private><Profile /></Private>} />
         <Route path="login" element={<Guest><Login /></Guest>} />
+        <Route path="reset-password" element={<ResetPassword />} />
         <Route path="register" element={<Guest><Register /></Guest>} />
         <Route path="*" element={
           <div className="wrap empty"><h1>Page not found</h1><Link className="btn" to="/">Go to home</Link></div>

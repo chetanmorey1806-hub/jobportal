@@ -5,13 +5,16 @@ import Input from '../components/Input';
 import { FREE_APPLICATIONS } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { cities } from '../data/jobs';
-import { readResume } from '../lib/resume';
+import { checkResume } from '../lib/api';
+import NotSetUp from '../components/NotSetUp';
 import { checkAccount, checkEducation, checkPassword, QUALIFICATIONS } from '../lib/validate';
 
 const EMPTY = { name: '', email: '', mobile: '', password: '', confirm: '', qualification: '', college: '', passoutYear: '', city: '', skills: '', resume: null };
 
 export default function Register() {
-  const { register, notify } = useAuth();
+  const { register, notify, configured } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [confirmFor, setConfirmFor] = useState('');
   const { state } = useLocation();
   const [step, setStep] = useState(1);
   const [f, setF] = useState(EMPTY);
@@ -25,20 +28,19 @@ export default function Register() {
       if (errors[name]) setErrors({ ...errors, [name]: '' });
     },
   });
-  const pickResume = async (e) => {
+  const pickResume = (e) => {
     const input = e.target;
     const file = input.files[0];
     if (!file) return;
     try {
-      const resume = await readResume(file);
-      setF((old) => ({ ...old, resume }));
+      setF((old) => ({ ...old, resume: checkResume(file) }));
       setErrors((old) => ({ ...old, resume: '' }));
     } catch (err) { setErrors((old) => ({ ...old, resume: err.message })); }
     input.value = '';
   };
   const digits = (v) => v.replace(/\D/g, '');
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const found = step === 1 ? { ...checkAccount(f), ...checkPassword(f) } : checkEducation(f);
     setErrors(found);
@@ -46,7 +48,14 @@ export default function Register() {
     const first = Object.keys(found)[0];
     if (first) return e.currentTarget.elements[first]?.focus();
     if (step === 1) return setStep(2);
-    try { register(f); notify(`Welcome! You have ${FREE_APPLICATIONS} free applications`); } catch (err) { setFail(err.message); }
+    setBusy(true);
+    try {
+      const { resume, ...form } = f;
+      const r = await register(form, resume);
+      if (r.needsConfirm) { setConfirmFor(f.email.trim()); return; }
+      notify(r.resumeError ? `Account created. Resume not saved: ${r.resumeError}` : `Welcome! You have ${FREE_APPLICATIONS} free applications`);
+    } catch (err) { setFail(err.message); }
+    setBusy(false);
   };
 
   return (
@@ -55,8 +64,17 @@ export default function Register() {
         <h2>Start with {FREE_APPLICATIONS} free applications</h2>
         <p>Track your applications and interviews in one place.</p>
       </aside>
+      {confirmFor ? (
+        <div className="card auth-card">
+          <h1>Check your email</h1>
+          <p className="sent">We sent a link to <b>{confirmFor}</b>. Open it to confirm your account, then log in.</p>
+          {f.resume && <p className="muted">Add your resume from your profile after you log in.</p>}
+          <Link className="btn block" to="/login" state={state}>Go to log in</Link>
+        </div>
+      ) : (
       <form className="card auth-card" onSubmit={submit} noValidate>
         <h1>Create your account</h1>
+        {!configured && <NotSetUp />}
         <p className="muted-dark">Step {step} of 2: {step === 1 ? 'your details' : 'your education'}</p>
         <div className="steps" aria-hidden="true"><i className="on" /><i className={step === 2 ? 'on' : ''} /></div>
         {step === 1 ? (
@@ -86,12 +104,13 @@ export default function Register() {
             {fail && <p className="error" role="alert">{fail}</p>}
             <div className="actions two">
               <button type="button" className="btn ghost" onClick={() => { setStep(1); setFail(''); }}>Back</button>
-              <button className="btn" key="create">Create account</button>
+              <button className="btn" key="create" disabled={busy}>{busy ? 'Creating…' : 'Create account'}</button>
             </div>
           </>
         )}
         <p className="center">Already registered? <Link to="/login" state={state}>Log in</Link></p>
       </form>
+      )}
     </div>
   );
 }

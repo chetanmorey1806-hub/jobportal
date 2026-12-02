@@ -2,14 +2,16 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BriefcaseBusiness, CalendarCheck2, ClipboardList, Crown, House, Search, Sparkles } from 'lucide-react';
 import { APP_NAME, SUBSCRIPTION_PRICE } from '../config';
 import { useAuth } from '../context/AuthContext';
+import LangButton from './LangButton';
 import MobileMenu from './MobileMenu';
+import { useLang } from '../i18n';
 
 const TABS = [
-  ['/', House, 'Home'],
-  ['/jobs', Search, 'Jobs'],
-  ['/interviews', CalendarCheck2, 'Interviews'],
-  ['/prepare', Sparkles, 'Prepare'],
-  ['/my-jobs', ClipboardList, 'My jobs'],
+  ['/', House, 'tab.home'],
+  ['/jobs', Search, 'tab.jobs'],
+  ['/interviews', CalendarCheck2, 'tab.interviews'],
+  ['/prepare', Sparkles, 'tab.prepare'],
+  ['/my-jobs', ClipboardList, 'tab.myJobs'],
 ];
 
 function Logo() {
@@ -21,7 +23,8 @@ function Logo() {
 }
 
 export default function Layout() {
-  const { user, premium, freeLeft, toast } = useAuth();
+  const { user, loading, premium, freeLeft, toast } = useAuth();
+  const { t } = useLang();
   const loc = useLocation();
   // Keep the return address when moving between login and register.
   const authPage = ['/login', '/register'].includes(loc.pathname);
@@ -34,26 +37,29 @@ export default function Layout() {
         <MobileMenu from={from} />
         <Logo />
         <nav className="top-nav" aria-label="Main">
-          <NavLink to="/" end>Home</NavLink>
-          <NavLink to="/jobs">Find jobs</NavLink>
-          <NavLink to="/interviews">Interviews</NavLink>
-          <NavLink to="/prepare">Prepare</NavLink>
-          <NavLink to="/my-jobs">My jobs</NavLink>
+          <NavLink to="/" end>{t('nav.home')}</NavLink>
+          <NavLink to="/jobs">{t('nav.jobs')}</NavLink>
+          <NavLink to="/govt-jobs" className="nav-lg">{t('nav.govt')}</NavLink>
+          <NavLink to="/interviews">{t('nav.interviews')}</NavLink>
+          <NavLink to="/prepare">{t('nav.prepare')}</NavLink>
+          <NavLink to="/resume" className="nav-xl">{t('nav.resume')}</NavLink>
+          <NavLink to="/my-jobs">{t('nav.myJobs')}</NavLink>
         </nav>
         <div className="top-right">
-          {(!user || !premium) && (
+          <LangButton />
+          {!loading && (!user || !premium) && (
             <Link to="/subscription" className={`plan-pill ${user ? '' : 'guest'}`}>
               <Crown size={16} />
-              {user ? `${freeLeft} free left` : `₹${SUBSCRIPTION_PRICE} plan`}
+              {user ? t('plan.left', { n: freeLeft }) : t('plan.price', { n: SUBSCRIPTION_PRICE })}
             </Link>
           )}
-          {user && premium && <Link to="/subscription" className="plan-pill gold"><Crown size={16} />Premium</Link>}
-          {user ? (
-            <Link to="/profile" className="avatar" aria-label="My profile">{user.name.trim()[0].toUpperCase()}</Link>
+          {user && premium && <Link to="/subscription" className="plan-pill gold"><Crown size={16} />{t('plan.premium')}</Link>}
+          {loading ? null : user ? (
+            <Link to="/profile" className="avatar" aria-label={t('nav.profile')}>{user.name.trim()[0].toUpperCase()}</Link>
           ) : (
             <>
-              <Link to="/login" state={{ from }} className="link-strong">Log in</Link>
-              <Link to="/register" state={{ from }} className="btn small">Register</Link>
+              <Link to="/login" state={{ from }} className="link-strong">{t('auth.login')}</Link>
+              <Link to="/register" state={{ from }} className="btn small">{t('auth.register')}</Link>
             </>
           )}
         </div>
@@ -63,16 +69,18 @@ export default function Layout() {
 
       <footer className="foot">
         <span>© {new Date().getFullYear()} {APP_NAME}</span>
-        <Link to="/jobs">Jobs</Link>
-        <Link to="/interviews">Interviews</Link>
-        <Link to="/prepare">Interview preparation</Link>
-        <Link to="/subscription">Subscription</Link>
+        <Link to="/jobs">{t('nav.jobs')}</Link>
+        <Link to="/govt-jobs">{t('nav.govt')}</Link>
+        <Link to="/interviews">{t('nav.interviews')}</Link>
+        <Link to="/prepare">{t('menu.prepare')}</Link>
+        <Link to="/resume">{t('nav.resume')}</Link>
+        <Link to="/subscription">{t('menu.subscription')}</Link>
       </footer>
 
       {!authPage && (
         <nav className="bottom-nav" aria-label="Quick links">
           {TABS.map(([to, Icon, label]) => (
-            <NavLink key={to} to={to} end={to === '/'}><span className="tab-ic"><Icon size={21} strokeWidth={1.9} /></span>{label}</NavLink>
+            <NavLink key={to} to={to} end={to === '/'}><span className="tab-ic"><Icon size={21} strokeWidth={1.9} /></span>{t(label)}</NavLink>
           ))}
         </nav>
       )}

@@ -13,20 +13,26 @@ const Fact = ({ icon: Icon, label, children }) => (
 );
 
 export default function JobDetail({ job, as: Heading = 'h1' }) {
-  const { user, premium, freeLeft, apply, notify } = useAuth();
+  const { user, loading, premium, freeLeft, apply, notify } = useAuth();
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
   const loc = useLocation();
   const applied = user?.applications.some((a) => a.jobId === job.id);
 
   // With a resume on the profile, one tap applies. Otherwise ask for it (and the paywall shows when needed).
-  const start = () => {
+  const start = async () => {
     if (!user) return navigate('/login', { state: { from: loc.pathname + loc.search } });
     if (!user.resume || (!premium && freeLeft === 0)) return setOpen(true);
+    setBusy(true);
     try {
-      apply(job.id, { mobile: user.mobile, note: '' });
+      await apply(job.id, { mobile: user.mobile, note: '' });
       notify(premium ? 'Application sent' : `Application sent. ${freeLeft - 1} free left`);
-    } catch (e) { notify(e.message === 'LIMIT' ? 'Your free applications are used' : e.message); }
+    } catch (e) {
+      if (e.message === 'LIMIT') setOpen('limit');
+      else notify(e.message);
+    }
+    setBusy(false);
   };
 
   const share = async () => {
@@ -52,7 +58,7 @@ export default function JobDetail({ job, as: Heading = 'h1' }) {
         <div className="actions apply-bar">
           {applied
             ? <span className="btn done"><CircleCheck size={18} />Applied</span>
-            : <button type="button" className="btn" onClick={start}>Apply now</button>}
+            : <button type="button" className="btn" onClick={start} disabled={busy || loading}>{busy ? 'Applying…' : 'Apply now'}</button>}
           <SaveButton job={job} />
           <button type="button" className="icon-btn" aria-label="Share job" onClick={share}><Share2 size={20} /></button>
         </div>
@@ -86,7 +92,7 @@ export default function JobDetail({ job, as: Heading = 'h1' }) {
         <ul>{job.duties.map((d) => <li key={d}>{d}</li>)}</ul>
         <p className="muted">{postedLabel(job.postedDaysAgo)}. Job ID {job.id}</p>
       </div>
-      {open && <ApplyDialog job={job} onClose={() => setOpen(false)} />}
+      {open && <ApplyDialog job={job} limitReached={open === 'limit'} onClose={() => setOpen(false)} />}
     </section>
   );
 }

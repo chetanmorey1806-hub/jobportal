@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BadgeIndianRupee, Calculator, Code, GraduationCap, HardHat, Headphones, HeartPulse, Megaphone, Palette, Truck, UsersRound, FolderOpen, BriefcaseBusiness, ChartColumn, Boxes, Settings2, CalendarCheck2, CalendarClock, Sparkles, LaptopMinimal } from 'lucide-react';
+import { ArrowRight, BadgeIndianRupee, Calculator, Code, GraduationCap, HardHat, Headphones, HeartPulse, Megaphone, Palette, Truck, UsersRound, FolderOpen, BriefcaseBusiness, ChartColumn, Boxes, Settings2, CalendarCheck2, CalendarClock, Sparkles, LaptopMinimal, Landmark, FileText, Download } from 'lucide-react';
 import MyInterviewCard from '../components/MyInterviewCard';
 import RealJobCard from '../components/RealJobCard';
 import { useJobs } from '../context/JobsContext';
@@ -12,6 +12,9 @@ import { useAuth } from '../context/AuthContext';
 import { jobs } from '../data/jobs';
 import { countdown, isToday, isUpcoming, myInterviews, startsAt } from '../lib/interviews';
 import { daysFromToday, formatTime, friendlyDate, postedLabel } from '../lib/dates';
+import ProfileProgress from '../components/ProfileProgress';
+import { useLang } from '../i18n';
+import { useInstall } from '../lib/useInstall';
 
 const ICONS = {
   'IT & Software': Code, 'Customer Support': Headphones, 'Office & Admin': FolderOpen, Marketing: Megaphone,
@@ -22,14 +25,18 @@ const ICONS = {
 const POPULAR = [['Fresher', 'exp=fresher'], ['Internship', 'type=Internship'], ['Work from home', 'mode=Remote'], ['Pune', 'l=Pune'], ['Mumbai', 'l=Mumbai'], ['Bengaluru', 'l=Bengaluru']];
 
 const QUICK = [
-  ['/jobs?exp=fresher', GraduationCap, 'Freshers', 'blue'],
-  ['/jobs?mode=Remote', LaptopMinimal, 'Remote', 'teal'],
-  ['/interviews?tab=upcoming', CalendarCheck2, 'Interviews', 'gold'],
-  ['/prepare', Sparkles, 'Prepare', 'plum'],
+  ['/jobs?exp=fresher', GraduationCap, 'quick.freshers', 'blue'],
+  ['/govt-jobs', Landmark, 'quick.govt', 'green'],
+  ['/resume', FileText, 'quick.resume', 'rose'],
+  ['/jobs?mode=Remote', LaptopMinimal, 'quick.remote', 'teal'],
+  ['/interviews?tab=upcoming', CalendarCheck2, 'quick.interviews', 'gold'],
+  ['/prepare', Sparkles, 'quick.prepare', 'plum'],
 ];
 
 export default function Home() {
   const { user, premium, freeLeft } = useAuth();
+  const { t } = useLang();
+  const app = useInstall();
   const today = jobs.filter((j) => daysFromToday(j.interview.date) === 0);
   const upcoming = jobs.filter((j) => { const n = daysFromToday(j.interview.date); return n > 0 && n <= UPCOMING_DAYS; });
   const { jobs: live, status, reload } = useJobs();
@@ -45,14 +52,14 @@ export default function Home() {
       <div className="hero">
         <div className="hero-in">
         <div className="hero-copy">
-        {user && <p className="hello">Hi {user.name.trim().split(/\s+/)[0]}</p>}
-        <h1>Find your <em>first job</em></h1>
-        <p className="hero-sub">{live.length ? `${live.length.toLocaleString('en-IN')} live jobs in India from official listings` : 'Live jobs in India from official listings'}</p>
+        {user && <p className="hello">{t('home.hi', { name: user.name.trim().split(/\s+/)[0] })}</p>}
+        <h1>{t('home.find')} <em>{t('home.firstJob')}</em>{t('home.findEnd')}</h1>
+        <p className="hero-sub">{live.length ? t('home.live', { n: live.length.toLocaleString('en-IN') }) : t('home.liveNone')}</p>
         <SearchBar />
         <div className="popular wide-only">
           {POPULAR.map(([t, q]) => <Link key={t} to={`/jobs?${q}`}>{t}</Link>)}
         </div>
-        {!user && <p className="hero-note"><Link to="/register">Create your account</Link> to save jobs and track interviews</p>}
+        {!user && <p className="hero-note"><Link to="/register">{t('home.create')}</Link> {t('home.createWhy')}</p>}
         </div>
         <div className="hero-tickets" aria-hidden="true">
           {fresher.slice(0, 3).map((j) => (
@@ -66,8 +73,27 @@ export default function Home() {
       </div>
       <div className="wrap">
         <nav className="quick" aria-label="Shortcuts">
-          {QUICK.map(([to, Icon, label, tone]) => <Link key={to} to={to}><span className={`qk ${tone}`}><Icon size={24} strokeWidth={1.9} /></span>{label}</Link>)}
+          {QUICK.map(([to, Icon, label, tone]) => <Link key={to} to={to}><span className={`qk ${tone}`}><Icon size={24} strokeWidth={1.9} /></span>{t(label)}</Link>)}
         </nav>
+        {user && <ProfileProgress user={user} compact />}
+        {(app.can || app.ios) && (
+          <div className="banner install-card">
+            <p><b>{t('pwa.title')}</b><span>{app.can ? t('pwa.why') : t('pwa.ios')}</span></p>
+            {app.can && <button type="button" className="btn ghost" onClick={app.install}><Download size={18} />{t('pwa.install')}</button>}
+          </div>
+        )}
+        <div className="feature-row">
+          <Link to="/govt-jobs" className="card next-int">
+            <span className="ic green"><Landmark size={24} /></span>
+            <span className="grow"><b>{t('home.govtTitle')}</b>{t('home.govtSub')}</span>
+            <ArrowRight size={20} />
+          </Link>
+          <Link to="/resume" className="card next-int">
+            <span className="ic rose"><FileText size={24} /></span>
+            <span className="grow"><b>{t('home.resumeTitle')}</b>{t('home.resumeSub')}</span>
+            <ArrowRight size={20} />
+          </Link>
+        </div>
         {next && (
           <Link to={`/interviews/${encodeURIComponent(next.id)}`} className="card next-int">
             <span className="ic"><CalendarClock size={24} /></span>
@@ -77,39 +103,39 @@ export default function Home() {
         )}
         {!premium && (
           <div className="banner">
-            <p><b>{user ? `${freeLeft} of ${FREE_APPLICATIONS} free direct applications left` : `First ${FREE_APPLICATIONS} direct applications are free`}</b>
-              <span>After that, ₹{SUBSCRIPTION_PRICE} for {SUBSCRIPTION_DAYS} days. This portal never charges for live jobs</span></p>
-            <Link className="btn ghost" to="/subscription">See plan</Link>
+            <p><b>{user ? t('home.freeLeft', { n: freeLeft, total: FREE_APPLICATIONS }) : t('home.freeFirst', { total: FREE_APPLICATIONS })}</b>
+              <span>{t('home.after', { price: SUBSCRIPTION_PRICE, days: SUBSCRIPTION_DAYS })}</span></p>
+            <Link className="btn ghost" to="/subscription">{t('home.seePlan')}</Link>
           </div>
         )}
 
         <section>
           <div className="sec-head">
-            <h2>Today’s interviews <span className="count">{today.length + ownToday.length}</span></h2>
-            <Link to="/interviews?tab=upcoming">Upcoming {UPCOMING_DAYS} days ({upcoming.length + ownUpcoming.length})<ArrowRight size={17} /></Link>
+            <h2>{t('home.today')} <span className="count">{today.length + ownToday.length}</span></h2>
+            <Link to="/interviews?tab=upcoming">{t('home.upcoming', { n: UPCOMING_DAYS })} ({upcoming.length + ownUpcoming.length})<ArrowRight size={17} /></Link>
           </div>
           <div className="grid short">{ownToday.map((i) => <MyInterviewCard key={i.id} item={i} />)}{today.map((j) => <InterviewCard key={j.id} job={j} />)}</div>
-          {!today.length && !ownToday.length && <p className="muted">No interviews today. Check the upcoming list.</p>}
+          {!today.length && !ownToday.length && <p className="muted">{t('home.noToday')}</p>}
         </section>
 
-        {status === 'loading' && !live.length && <p className="empty" role="status">Loading live jobs. The first load can take about 20 seconds.</p>}
-        {status === 'error' && !live.length && <div className="empty"><h2>Live jobs could not load</h2><button type="button" className="btn" onClick={reload}>Try again</button></div>}
-        {[['Fresher and internship jobs', fresher, '/jobs?exp=fresher'], ['Latest live jobs', latest, '/jobs']].map(([title, list, to]) => list.length > 0 && (
+        {status === 'loading' && !live.length && <p className="empty" role="status">{t('home.loading')}</p>}
+        {status === 'error' && !live.length && <div className="empty"><h2>{t('home.loadFail')}</h2><button type="button" className="btn" onClick={reload}>{t('home.retry')}</button></div>}
+        {[[t('home.fresherJobs'), fresher, '/jobs?exp=fresher'], [t('home.latest'), latest, '/jobs']].map(([title, list, to]) => list.length > 0 && (
           <section key={to}>
-            <div className="sec-head"><h2>{title}</h2><Link to={to}>See all<ArrowRight size={17} /></Link></div>
+            <div className="sec-head"><h2>{title}</h2><Link to={to}>{t('home.seeAll')}<ArrowRight size={17} /></Link></div>
             <div className="grid short">{list.map((j) => <RealJobCard key={j.id} job={j} />)}</div>
           </section>
         ))}
 
         {live.length > 0 && <section>
-          <div className="sec-head"><h2>Browse by category</h2></div>
+          <div className="sec-head"><h2>{t('home.byCategory')}</h2></div>
           <div className="cats">
             {uniqueValues(live, 'category').map((c) => {
               const Icon = ICONS[c] || BriefcaseBusiness;
               const n = live.filter((j) => j.category === c).length;
               return (
                 <Link className="cat" key={c} to={`/jobs?cat=${encodeURIComponent(c)}`}>
-                  <Icon size={22} /><b>{c}</b><span>{n} {n === 1 ? 'job' : 'jobs'}</span>
+                  <Icon size={22} /><b>{c}</b><span>{t(n === 1 ? 'home.job' : 'home.jobs', { n })}</span>
                 </Link>
               );
             })}

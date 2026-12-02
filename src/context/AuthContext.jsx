@@ -1,181 +1,184 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { FREE_APPLICATIONS, SUBSCRIPTION_DAYS } from '../config';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { FREE_APPLICATIONS } from '../config';
 import { jobById } from '../data/jobs';
-import { demoHash, getSession, readDb, setSession, writeDb } from '../lib/store';
+import * as api from '../lib/api';
 
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
 
 const isPremium = (u) => Boolean(u?.subscription && new Date(u.subscription.endsAt) > new Date());
 const freeUsed = (u) => u.applications.filter((a) => a.plan === 'free').length;
-const loadUser = () => readDb().users.find((u) => u.id === getSession()) || null;
 
 const KEEP = ['id', 'title', 'company', 'place', 'type', 'mode', 'category', 'salary', 'entry', 'source', 'sourceUrl', 'applyUrl', 'postedAt', 'real'];
 const snapshot = (job) => Object.fromEntries(KEEP.filter((k) => job[k] !== undefined).map((k) => [k, job[k]]));
-
 const flip = (list = [], key) => (list.includes(key) ? list.filter((x) => x !== key) : [...list, key]);
+// crypto.randomUUID needs https; this fallback keeps local testing over the network working.
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID()
+  : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(loadUser);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(api.configured);
   const [toast, setToast] = useState(null);
+  const userRef = useRef(null);
+  userRef.current = user;
 
-  useEffect(() => {
-    const sync = () => setUser(loadUser());
-    window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
-  }, []);
-
+  const notify = useCallback((text) => setToast({ text, at: Date.now() }), []);
   useEffect(() => {
     if (!toast) return undefined;
     const t = setTimeout(() => setToast(null), 3200);
     return () => clearTimeout(t);
   }, [toast]);
 
-  const notify = useCallback((text) => setToast({ text, at: Date.now() }), []);
+  const load = useCallback(async (authUser) => {
+    if (!authUser) { setUser(null); return null; }
+    const account = await api.loadAccount(authUser);
+    setUser(account);
+    return account;
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    api.getSessionUser().then((u) => alive && load(u)).catch((e) => alive && notify(e.message)).finally(() => alive && setLoading(false));
+    // Supabase calls this on login, logout, token refresh and email changes (also from other tabs).
+    const stop = api.onAuthChange((event, authUser) => {
+      if (event === 'SIGNED_OUT') setUser(null);
+      else if (event === 'USER_UPDATED' && authUser) setUser((u) => (u ? { ...u, email: authUser.email } : u));
+      else if (event === 'SIGNED_IN' && authUser && userRef.current?.id !== authUser.id) {
+        // Supabase asks not to await other Supabase calls inside this callback.
+        setTimeout(() => load(authUser).catch((e) => notify(e.message)), 0);
+      }
+    });
+    return () => { alive = false; stop(); };
+  }, [load, notify]);
 
   const value = useMemo(() => {
-    // Always edit the freshest stored copy, so two open tabs cannot overwrite each other.
-    const edit = (change) => {
-      const db = readDb();
-      const i = db.users.findIndex((u) => u.id === getSession());
-      if (i < 0) throw new Error('Please log in again.');
-      db.users[i] = change(db.users[i]);
-      writeDb(db);
-      setUser(db.users[i]);
+    const me = () => {
+      const u = userRef.current;
+      if (!u) throw new Error('Please log in again.');
+      return u;
     };
-
-    const checkUnique = (users, { email, mobile }, exceptId) => {
-      const others = users.filter((u) => u.id !== exceptId);
-      if (others.some((u) => u.email === email)) throw new Error('This email is already registered.');
-      if (others.some((u) => u.mobile === mobile)) throw new Error('This mobile number is already registered.');
+    // Show the change at once, save in the background, and undo it if saving fails.
+    const optimistic = (change, save) => {
+      const before = me();
+      const after = change(before);
+      setUser(after);
+      save(before.id, after).catch((e) => {
+        setUser((now) => (now?.id === before.id ? before : now));
+        notify(`Not saved: ${e.message}`);
+      });
     };
+    const savePrep = (change) => optimistic(
+      (u) => ({ ...u, prep: change(u.prep || {}) }),
+      (id, u) => api.savePrep(id, u.prep),
+    );
 
     return {
       user,
+      loading,
       toast,
       notify,
+      configured: api.configured,
       premium: isPremium(user),
       freeLeft: user ? Math.max(0, FREE_APPLICATIONS - freeUsed(user)) : FREE_APPLICATIONS,
 
-      register({ password, confirm, ...fields }) {
-        const db = readDb();
-        const data = { ...fields, email: fields.email.trim().toLowerCase() };
-        checkUnique(db.users, data);
-        const id = `u${Date.now()}${Math.random().toString(36).slice(2, 7)}`;
-        const created = {
-          ...data, id, passwordHash: demoHash(password, id),
-          saved: [], applications: [], subscription: null,
-        };
-        db.users.push(created);
-        writeDb(db);
-        setSession(id);
-        setUser(created);
+      // Returns { needsConfirm } when Supabase must first confirm the email.
+      async register(form, resumeFile) {
+        const { user: authUser, needsConfirm } = await api.signUp(form);
+        if (needsConfirm) return { needsConfirm: true };
+        let resumeError = null;
+        if (resumeFile) { try { await api.uploadResume(authUser.id, resumeFile); } catch (e) { resumeError = e.message; } }
+        await load(authUser);
+        return { needsConfirm: false, resumeError };
       },
+      async login(email, password) { await load(await api.signIn(email, password)); },
+      async logout() { await api.signOut(); setUser(null); },
+      sendReset: api.sendReset,
+      setPassword: api.setPassword,
+      resumeLink: api.resumeLink,
 
-      login(identifier, password) {
-        const key = identifier.trim().toLowerCase();
-        const found = readDb().users.find((u) => u.email === key || u.mobile === key);
-        if (!found || found.passwordHash !== demoHash(password, found.id)) {
-          throw new Error('Email/mobile or password is incorrect.');
-        }
-        setSession(found.id);
-        setUser(found);
+      // Returns true when a confirmation email was sent for a new address.
+      async updateProfile(fields) {
+        const u = me();
+        await api.saveProfile(u.id, fields);
+        const emailChanged = fields.email && fields.email.trim().toLowerCase() !== u.email;
+        if (emailChanged) await api.changeEmail(fields.email);
+        setUser((now) => ({ ...now, ...fields, email: now.email }));
+        return emailChanged;
       },
-
-      logout() {
-        setSession(null);
-        setUser(null);
-      },
-
-      updateProfile(fields) {
-        const data = { ...fields, email: fields.email.trim().toLowerCase() };
-        checkUnique(readDb().users, data, user.id);
-        edit((u) => ({ ...u, ...data }));
+      async uploadResume(file) {
+        const resume = await api.uploadResume(me().id, file);
+        setUser((now) => ({ ...now, resume }));
+        return resume;
       },
 
       toggleSave(jobId) {
-        edit((u) => ({
-          ...u,
-          saved: u.saved.includes(jobId) ? u.saved.filter((x) => x !== jobId) : [...u.saved, jobId],
-        }));
+        const on = me().saved.includes(jobId);
+        optimistic((u) => ({ ...u, saved: flip(u.saved, jobId) }), (id) => (on ? api.removeSaved(id, jobId) : api.addSaved(id, jobId)));
       },
-
-      // Real jobs can close any time, so a small copy is kept with the student.
       toggleSaveReal(job) {
-        edit((u) => {
-          const list = u.savedReal || [];
-          const has = list.some((x) => x.id === job.id);
-          return { ...u, savedReal: has ? list.filter((x) => x.id !== job.id) : [snapshot(job), ...list] };
-        });
+        const on = me().savedReal.some((x) => x.id === job.id);
+        const copy = snapshot(job);
+        optimistic(
+          (u) => ({ ...u, savedReal: on ? u.savedReal.filter((x) => x.id !== job.id) : [copy, ...u.savedReal] }),
+          (id) => (on ? api.removeSaved(id, job.id) : api.addSaved(id, job.id, copy)),
+        );
       },
-
       trackJob(job) {
-        edit((u) => {
-          const list = u.tracked || [];
-          if (list.some((t) => t.job.id === job.id)) return u;
-          return { ...u, tracked: [{ job: snapshot(job), appliedAt: new Date().toISOString() }, ...list] };
-        });
+        if (me().tracked.some((t) => t.job.id === job.id)) return;
+        const copy = snapshot(job);
+        optimistic((u) => ({ ...u, tracked: [{ job: copy, appliedAt: new Date().toISOString() }, ...u.tracked] }), (id) => api.addTracked(id, copy));
       },
-
-      untrackJob(id) {
-        edit((u) => ({ ...u, tracked: (u.tracked || []).filter((t) => t.job.id !== id) }));
+      untrackJob(jobId) {
+        optimistic((u) => ({ ...u, tracked: u.tracked.filter((t) => t.job.id !== jobId) }), (id) => api.removeTracked(id, jobId));
       },
-
-      setInterview(id, interviewDate, interviewTime) {
-        edit((u) => ({ ...u, tracked: (u.tracked || []).map((t) => (t.job.id === id ? { ...t, interviewDate, interviewTime } : t)) }));
+      setInterview(jobId, interviewDate, interviewTime) {
+        optimistic(
+          (u) => ({ ...u, tracked: u.tracked.map((t) => (t.job.id === jobId ? { ...t, interviewDate, interviewTime } : t)) }),
+          (id) => api.setTrackedInterview(id, jobId, interviewDate, interviewTime),
+        );
       },
 
       saveInterview(data) {
-        edit((u) => {
-          const list = u.interviews || [];
-          const { id = `int-${Date.now()}`, company, title, date, time, mode, place, topic } = data;
-          const entry = { id, company, title, date, time, mode, place, topic };
-          return { ...u, interviews: list.some((x) => x.id === id) ? list.map((x) => (x.id === id ? entry : x)) : [...list, entry] };
-        });
+        const entry = { id: data.id || uuid(), company: data.company, title: data.title, date: data.date, time: data.time, mode: data.mode, place: data.place, topic: data.topic };
+        optimistic(
+          (u) => {
+            const has = u.interviews.some((x) => x.id === entry.id);
+            const list = has ? u.interviews.map((x) => (x.id === entry.id ? entry : x)) : [...u.interviews, entry];
+            return { ...u, interviews: list.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)) };
+          },
+          (id) => api.upsertInterview(id, entry),
+        );
       },
-
-      removeInterview(id) {
-        edit((u) => {
-          const { [id]: _gone, ...checks } = u.prep?.checks || {};
-          return { ...u, interviews: (u.interviews || []).filter((x) => x.id !== id), prep: { ...u.prep, checks } };
-        });
+      removeInterview(rowId) {
+        optimistic(
+          (u) => {
+            const { [rowId]: _gone, ...checks } = u.prep?.checks || {};
+            return { ...u, interviews: u.interviews.filter((x) => x.id !== rowId), prep: { ...u.prep, checks } };
+          },
+          async (id, u) => { await api.deleteInterview(rowId); await api.savePrep(id, u.prep); },
+        );
       },
 
       // Interview preparation progress
-      toggleCheck(id, key) {
-        edit((u) => ({ ...u, prep: { ...u.prep, checks: { ...u.prep?.checks, [id]: flip(u.prep?.checks?.[id], key) } } }));
-      },
-      toggleDone(key) {
-        edit((u) => ({ ...u, prep: { ...u.prep, done: flip(u.prep?.done, key) } }));
-      },
-      saveScore(topic, score) {
-        edit((u) => ({ ...u, prep: { ...u.prep, scores: { ...u.prep?.scores, [topic]: Math.max(score, u.prep?.scores?.[topic] ?? 0) } } }));
-      },
-      saveMock(topic, good, total) {
-        edit((u) => ({ ...u, prep: { ...u.prep, mocks: [{ topic, good, total, at: new Date().toISOString() }, ...(u.prep?.mocks || [])].slice(0, 20) } }));
-      },
+      toggleCheck: (rowId, key) => savePrep((p) => ({ ...p, checks: { ...p.checks, [rowId]: flip(p.checks?.[rowId], key) } })),
+      toggleDone: (key) => savePrep((p) => ({ ...p, done: flip(p.done, key) })),
+      saveScore: (topic, score) => savePrep((p) => ({ ...p, scores: { ...p.scores, [topic]: Math.max(score, p.scores?.[topic] ?? 0) } })),
+      saveMock: (topic, good, total) => savePrep((p) => ({ ...p, mocks: [{ topic, good, total, at: new Date().toISOString() }, ...(p.mocks || [])].slice(0, 20) })),
 
-      apply(jobId, details) {
-        edit((u) => {
-          if (u.applications.some((a) => a.jobId === jobId)) throw new Error('You have already applied to this job.');
-          const premium = isPremium(u);
-          if (!premium && freeUsed(u) >= FREE_APPLICATIONS) throw new Error('LIMIT');
-          const { date, time } = jobById(jobId).interview;
-          const entry = {
-            ...details, jobId, plan: premium ? 'premium' : 'free',
-            appliedAt: new Date().toISOString(), interviewDate: date, interviewTime: time,
-          };
-          return { ...u, applications: [entry, ...u.applications] };
-        });
-      },
-
-      activateSubscription(payment) {
-        const endsAt = new Date();
-        endsAt.setDate(endsAt.getDate() + SUBSCRIPTION_DAYS);
-        edit((u) => ({ ...u, subscription: { paymentId: payment.id, endsAt: endsAt.toISOString() } }));
+      // The server checks the free limit; throws Error('LIMIT') when it is used up.
+      async apply(jobId, details) {
+        const u = me();
+        if (u.applications.some((a) => a.jobId === jobId)) throw new Error('You have already applied to this job.');
+        const { date, time } = jobById(jobId).interview;
+        const plan = await api.applyDirect(jobId, { ...details, interviewDate: date, interviewTime: time });
+        setUser((now) => ({
+          ...now,
+          applications: [{ jobId, plan, appliedAt: new Date().toISOString(), interviewDate: date, interviewTime: time }, ...now.applications],
+        }));
       },
     };
-  }, [user, toast, notify]);
+  }, [user, loading, toast, notify, load]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

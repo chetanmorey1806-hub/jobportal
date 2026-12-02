@@ -1,28 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, GraduationCap, House, LaptopMinimal, LogIn, LogOut, Menu, Search, Sparkles, UserRoundPlus, X } from 'lucide-react';
+import { Bookmark, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Menu, Search, Sparkles, UserRoundPlus, X } from 'lucide-react';
 import { APP_NAME, SUBSCRIPTION_PRICE } from '../config';
 import { useAuth } from '../context/AuthContext';
+import { useLang } from '../i18n';
+import { useInstall } from '../lib/useInstall';
+import LangButton from './LangButton';
 
 const GROUPS = [
   [null, [
-    ['/', House, 'Home'],
-    ['/jobs', Search, 'Find jobs'],
-    ['/jobs?exp=fresher', GraduationCap, 'Fresher jobs'],
-    ['/jobs?mode=Remote', LaptopMinimal, 'Work from home'],
-    ['/interviews', CalendarCheck2, 'Interviews'],
-    ['/prepare', Sparkles, 'Interview preparation'],
+    ['/', House, 'nav.home'],
+    ['/jobs', Search, 'nav.jobs'],
+    ['/govt-jobs', Landmark, 'nav.govt'],
+    ['/jobs?exp=fresher', GraduationCap, 'menu.fresher'],
+    ['/jobs?mode=Remote', LaptopMinimal, 'menu.remote'],
+    ['/interviews', CalendarCheck2, 'nav.interviews'],
+    ['/prepare', Sparkles, 'menu.prepare'],
+    ['/resume', FileText, 'nav.resume'],
   ]],
-  ['My account', [
-    ['/my-jobs', ClipboardList, 'Applied jobs'],
-    ['/my-jobs?tab=saved', Bookmark, 'Saved jobs'],
-    ['/profile', CircleUserRound, 'Profile and resume'],
-    ['/subscription', Crown, 'Subscription'],
+  ['menu.account', [
+    ['/my-jobs', ClipboardList, 'menu.applied'],
+    ['/my-jobs?tab=saved', Bookmark, 'menu.saved'],
+    ['/profile', CircleUserRound, 'menu.profile'],
+    ['/subscription', Crown, 'menu.subscription'],
   ]],
 ];
 
 export default function MobileMenu({ from }) {
-  const { user, premium, freeLeft, logout } = useAuth();
+  const { user, loading, premium, freeLeft, logout } = useAuth();
+  const { t } = useLang();
+  const app = useInstall();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const loc = useLocation();
@@ -48,11 +55,11 @@ export default function MobileMenu({ from }) {
   }, []);
 
   const close = () => setOpen(false);
-  const signOut = () => { logout(); window.location.assign('/'); };
+  const signOut = async () => { await logout(); window.location.assign('/'); };
 
   return (
     <>
-      <button type="button" className="menu-btn" aria-label="Open menu" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+      <button type="button" className="menu-btn" aria-label={t('menu.open')} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
         <Menu size={24} strokeWidth={2} />
       </button>
 
@@ -61,18 +68,18 @@ export default function MobileMenu({ from }) {
           <div className="drawer-head">
             <div className="drawer-top">
               <b>{APP_NAME}</b>
-              <button type="button" className="drawer-x" aria-label="Close menu" onClick={close}><X size={22} /></button>
+              <button type="button" className="drawer-x" aria-label={t('menu.close')} onClick={close}><X size={22} /></button>
             </div>
             {user ? (
               <Link to="/profile" className="drawer-user" onClick={close}>
                 <span className="drawer-avatar" aria-hidden="true">{user.name.trim()[0].toUpperCase()}</span>
-                <span className="drawer-who"><b>{user.name}</b><span>{premium ? 'Premium plan' : `${freeLeft} free direct applications left`}</span></span>
+                <span className="drawer-who"><b>{user.name}</b><span>{premium ? t('plan.premiumPlan') : t('plan.freeLeftLong', { n: freeLeft })}</span></span>
                 <ChevronRight size={20} />
               </Link>
-            ) : (
+            ) : loading ? null : (
               <div className="drawer-auth">
-                <Link to="/login" state={{ from }} className="btn line" onClick={close}><LogIn size={18} />Log in</Link>
-                <Link to="/register" state={{ from }} className="btn gold-btn" onClick={close}><UserRoundPlus size={18} />Register</Link>
+                <Link to="/login" state={{ from }} className="btn line" onClick={close}><LogIn size={18} />{t('auth.login')}</Link>
+                <Link to="/register" state={{ from }} className="btn gold-btn" onClick={close}><UserRoundPlus size={18} />{t('auth.register')}</Link>
               </div>
             )}
           </div>
@@ -80,11 +87,11 @@ export default function MobileMenu({ from }) {
           <nav className="drawer-nav" aria-label="Menu">
             {GROUPS.map(([title, links]) => (
               <div className="drawer-group" key={title || 'main'}>
-                {title && <p>{title}</p>}
+                {title && <p>{t(title)}</p>}
                 {links.map(([to, Icon, label]) => (
                   <Link key={to} to={to} className={here === to ? 'on' : ''} aria-current={here === to ? 'page' : undefined} onClick={close}>
                     <span className="drawer-ic"><Icon size={20} strokeWidth={1.9} /></span>
-                    <span className="drawer-label">{label}</span>
+                    <span className="drawer-label">{t(label)}</span>
                     {to === '/subscription' && !premium && <span className="drawer-tag">₹{SUBSCRIPTION_PRICE}</span>}
                     <ChevronRight size={18} className="drawer-go" />
                   </Link>
@@ -93,7 +100,12 @@ export default function MobileMenu({ from }) {
             ))}
           </nav>
 
-          {user && <button type="button" className="drawer-out" onClick={signOut}><LogOut size={19} />Log out</button>}
+          <div className="drawer-extra">
+            <LangButton className="btn line" />
+            {app.can && <button type="button" className="btn line" onClick={app.install}><Download size={18} />{t('pwa.install')}</button>}
+          </div>
+          {app.ios && <p className="drawer-hint">{t('pwa.ios')}</p>}
+          {user && <button type="button" className="drawer-out" onClick={signOut}><LogOut size={19} />{t('auth.logout')}</button>}
         </div>
       </dialog>
     </>

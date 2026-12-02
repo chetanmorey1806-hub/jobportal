@@ -2,16 +2,25 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import '@fontsource-variable/noto-sans';
 import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/noto-sans-devanagari';
 import './styles.css';
 import './app.css';
 import App from './App';
 import { JobsProvider } from './context/JobsContext';
 import { AuthProvider } from './context/AuthContext';
+import { LangProvider } from './i18n';
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
-    <AuthProvider>
-      <JobsProvider><App /></JobsProvider>
-    </AuthProvider>
+    <LangProvider>
+      <AuthProvider>
+        <JobsProvider><App /></JobsProvider>
+      </AuthProvider>
+    </LangProvider>
   </BrowserRouter>,
 );
+
+// Installable app (PWA). Only in the built site: in dev the worker would serve stale files.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}

@@ -6,7 +6,7 @@ import { handleApi } from './handler.js';
 import { listJobs } from './sources.js';
 
 const root = resolve(import.meta.dirname, '../dist');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 listJobs().catch(() => {}); // start loading before the first visitor
 const port = process.env.PORT || 3000;
 

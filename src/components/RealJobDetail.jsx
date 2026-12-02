@@ -37,7 +37,7 @@ function Blocks({ blocks: all }) {
 
 // `summary` is the list entry (may be missing when a job link is opened directly).
 export default function RealJobDetail({ id, summary, as: Heading = 'h1' }) {
-  const { user, trackJob, notify } = useAuth();
+  const { user, loading, trackJob, notify } = useAuth();
   const [full, setFull] = useState(null);
   const [error, setError] = useState('');
   const [clicked, setClicked] = useState(false);
@@ -91,13 +91,13 @@ export default function RealJobDetail({ id, summary, as: Heading = 'h1' }) {
         </div>
       </div>
       <div className="detail-body">
-        <div className={`track ${clicked && !applied ? 'ask' : ''}`}>
+        {!loading && <div className={`track ${clicked && !applied ? 'ask' : ''}`}>
           {applied
             ? <p className="green job-line"><CircleCheck size={18} />You applied. <Link to="/my-jobs">Add your interview date</Link></p>
             : user
               ? <><p>{clicked ? 'Did you finish applying?' : 'Already applied on their site?'}</p><button type="button" className="btn ghost" onClick={mark}>Mark as applied</button></>
               : <p>You do not need an account here to apply. <Link to="/login" state={{ from: loc.pathname + loc.search }}>Log in</Link> only if you want to track it.</p>}
-        </div>
+        </div>}
         <p className="muted safe">Stay safe: never pay anyone to get a job or an interview.</p>
         <h3>Full job description</h3>
         {full ? <Blocks blocks={full.blocks} /> : error ? <p>{error} You can still open the original listing with the apply button.</p> : <p className="muted" role="status">Loading description…</p>}
