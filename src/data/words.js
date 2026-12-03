@@ -5,7 +5,7 @@ const en = {
   // Header, bottom bar and footer
   'nav.home': 'Home', 'nav.jobs': 'Find jobs', 'nav.govt': 'Govt jobs', 'nav.interviews': 'Interviews', 'nav.prepare': 'Prepare',
   'nav.resume': 'Resume builder', 'nav.myJobs': 'My jobs', 'nav.profile': 'My profile',
-  'tab.home': 'Home', 'tab.jobs': 'Jobs', 'tab.interviews': 'Interviews', 'tab.prepare': 'Prepare', 'tab.myJobs': 'My jobs',
+  'tab.home': 'Home', 'tab.jobs': 'Jobs', 'tab.interviews': 'Interviews', 'tab.prepare': 'Prepare', 'tab.myJobs': 'My jobs', 'tab.govt': 'Govt jobs', 'nav.backHome': 'Back to home',
   'plan.left': '{n} free left', 'plan.price': '₹{n} plan', 'plan.premium': 'Premium', 'plan.premiumPlan': 'Premium plan',
   'plan.freeLeftLong': '{n} free direct applications left',
   'auth.login': 'Log in', 'auth.register': 'Register', 'auth.logout': 'Log out',
@@ -23,7 +23,7 @@ const en = {
   // Home
   'home.hi': 'Hi {name}', 'home.find': 'Find your', 'home.firstJob': 'first job', 'home.findEnd': '',
   'home.live': '{n} live jobs in India from official listings', 'home.liveNone': 'Live jobs in India from official listings',
-  'home.create': 'Create your account', 'home.createWhy': 'to save jobs and track interviews',
+  'home.create': 'Create your free account', 'home.createWhy': 'Save jobs, track interviews and apply faster',
   'quick.freshers': 'Freshers', 'quick.govt': 'Govt jobs', 'quick.resume': 'Resume', 'quick.remote': 'Remote', 'quick.interviews': 'Interviews', 'quick.prepare': 'Prepare',
   'home.govtTitle': 'Government jobs and exams', 'home.govtSub': 'MPSC, Police Bharti, SSC, Bank, Railway and more',
   'home.resumeTitle': 'Make your resume for free', 'home.resumeSub': 'Fill a form, download a clean PDF in minutes',

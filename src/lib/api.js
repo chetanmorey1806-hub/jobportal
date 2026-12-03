@@ -60,6 +60,10 @@ export async function signOut() {
 }
 
 export async function sendReset(email) {
+  // Tell the student when the email has no account (supabase/schema.sql: email_registered).
+  // If that function is not installed yet, skip the check and send as before.
+  const { data: known, error } = await db().rpc('email_registered', { p_email: email.trim().toLowerCase() });
+  if (!error && known === false) throw new Error('This email is not registered. Check the spelling or create a new account.');
   check(await db().auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: `${window.location.origin}/reset-password?step=new` }));
 }
 

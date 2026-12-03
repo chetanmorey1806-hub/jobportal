@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { CalendarCheck2, ClipboardList, Crown, House, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, CalendarCheck2, Crown, House, Landmark, Search, Sparkles } from 'lucide-react';
 import { APP_NAME, SUBSCRIPTION_PRICE, TAGLINE } from '../config';
 import { useAuth } from '../context/AuthContext';
 import BrandName from './BrandName';
@@ -12,9 +12,9 @@ import './nav.css';
 const TABS = [
   ['/', House, 'tab.home'],
   ['/jobs', Search, 'tab.jobs'],
+  ['/govt-jobs', Landmark, 'tab.govt'],
   ['/interviews', CalendarCheck2, 'tab.interviews'],
   ['/prepare', Sparkles, 'tab.prepare'],
-  ['/my-jobs', ClipboardList, 'tab.myJobs'],
 ];
 
 function Logo() {
@@ -31,6 +31,8 @@ export default function Layout() {
   const loc = useLocation();
   // Keep the return address when moving between login and register.
   const authPage = ['/login', '/register'].includes(loc.pathname);
+  // Log in, register and password pages get a simple header with only the logo: nothing to distract.
+  const focusPage = authPage || loc.pathname === '/reset-password';
   const from = loc.state?.from || (authPage ? '/' : loc.pathname + loc.search);
   const scroll = useScrollDir();
   // Which bottom tab is active, so the highlight can slide to it.
@@ -42,6 +44,12 @@ export default function Layout() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
+      {focusPage ? (
+        <header className="top top-simple">
+          <Logo />
+          <Link to="/" className="back-home"><ArrowLeft size={18} />{t('nav.backHome')}</Link>
+        </header>
+      ) : (
       <header className={`top ${scroll.top ? '' : 'scrolled'}`}>
         <MobileMenu from={from} />
         <Logo />
@@ -52,7 +60,6 @@ export default function Layout() {
           <NavLink to="/interviews">{t('nav.interviews')}</NavLink>
           <NavLink to="/prepare">{t('nav.prepare')}</NavLink>
           <NavLink to="/resume" className="nav-xl">{t('nav.resume')}</NavLink>
-          <NavLink to="/my-jobs">{t('nav.myJobs')}</NavLink>
         </nav>
         <div className="top-right">
           {!loading && (!user || !premium) && (
@@ -72,10 +79,11 @@ export default function Layout() {
           )}
         </div>
       </header>
+      )}
 
-      <main id="main"><Outlet /></main>
+      <main id="main" className={focusPage ? 'main-focus' : undefined}><Outlet /></main>
 
-      <footer className="foot">
+      {!focusPage && <footer className="foot">
         <span>© {new Date().getFullYear()} {APP_NAME}. {TAGLINE}</span>
         <Link to="/jobs">{t('nav.jobs')}</Link>
         <Link to="/govt-jobs">{t('nav.govt')}</Link>
@@ -83,9 +91,9 @@ export default function Layout() {
         <Link to="/prepare">{t('menu.prepare')}</Link>
         <Link to="/resume">{t('nav.resume')}</Link>
         <Link to="/subscription">{t('menu.subscription')}</Link>
-      </footer>
+      </footer>}
 
-      {!authPage && (
+      {!focusPage && (
         <nav className="bottom-nav" aria-label="Quick links" style={{ '--i': Math.max(active, 0), '--n': TABS.length }} data-active={active >= 0 || undefined}>
           <span className="tab-glider" aria-hidden="true" />
           {TABS.map(([to, Icon, label]) => (

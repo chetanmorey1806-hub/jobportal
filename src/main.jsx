@@ -9,6 +9,8 @@ import App from './App';
 import { JobsProvider } from './context/JobsContext';
 import { AuthProvider } from './context/AuthContext';
 import { LangProvider } from './i18n';
+// After App so it also wins over component styles (auth.css, nav.css).
+import './polish.css';
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>

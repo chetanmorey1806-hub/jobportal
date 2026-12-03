@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Polish pass (loaded last): softer rounded boxes, hover effects, calmer font
+   sizes, a header that stays visible while scrolling, focused auth pages.
+   ========================================================================== */
+:root {
+  --r-box: 16px;      /* cards and panels */
+  --r-ctl: 10px;      /* buttons and inputs */
+  --brand-navy: #0d1b4c;
+  --shadow-soft: 0 1px 2px rgb(13 27 76 / .04), 0 4px 14px rgb(13 27 76 / .06);
+  --shadow-hover: 0 4px 8px rgb(13 27 76 / .06), 0 14px 32px rgb(13 27 76 / .14);
+  --ease: cubic-bezier(.2, .7, .3, 1);
+}
+
+/* ---- Font sizes: smaller and calmer ---- */
+body { font-size: 15px; }
+.hero h1 { font-size: clamp(30px, 4.2vw, 48px); line-height: 1.1; letter-spacing: -.02em; }
+.hero-sub { font-size: 16px; }
+.band h1 { font-size: clamp(24px, 2.8vw, 32px); }
+.band p { font-size: 15px; }
+.sec-head h2, section > .sec-head h2 { font-size: 19px; }
+.page-title { font-size: 24px; }
+.pad h2, .govt-head h2 { font-size: 17px; }
+.next-int b, .pp.compact b, .banner b { font-size: 16px; }
+.topic b { font-size: 16px; }
+.auth2-head h1 { font-size: 24px; }
+.auth2-side h2 { font-size: clamp(24px, 2.2vw, 30px) !important; }
+.detail-title { font-size: clamp(20px, 2.2vw, 24px); }
+@media (max-width: 767px) {
+  body { font-size: 15px; }
+  .hero h1 { font-size: 28px; }
+  .band h1 { font-size: 23px; }
+  .sec-head h2, section > .sec-head h2 { font-size: 18px; }
+}
+
+/* ---- Rounder corners everywhere ---- */
+.card, .detail, .cat, .samples, .topic, .nudge, .banner, .govt-card, .notice-link, .pp, .auth2-form,
+.hero-tickets .mini, .govt-note, .lift > .note:first-child, .plan, .prep-strip, .cv-paper { border-radius: var(--r-box); }
+.stretch::after { border-radius: var(--r-box); }
+.int-card .datebox { border-radius: calc(var(--r-box) - 1px) 0 0 calc(var(--r-box) - 1px); }
+.btn, .btn.gold-btn, .hero .search .btn { border-radius: var(--r-ctl); }
+.field input:not(.sr), .field select, .field textarea, .govt-filter select, .hero .search-field, .file-pick, .int-form input { border-radius: var(--r-ctl); }
+.chip, .govt-stages li { border-radius: 8px; }
+.co, .topic-ic, .govt-ic, .next-int .ic, .qk, .cat svg, .drawer-ic { border-radius: 12px; }
+@media (max-width: 767px) {
+  .card, .nudge, .samples, .topic, .cat, .banner, .quick { border-radius: var(--r-box); }
+  .detail { border-radius: 0; }
+}
+
+/* ---- Page edges: navy hero and page headers end in a soft curve ---- */
+.hero, .band { border-radius: 0 0 28px 28px; }
+@media (max-width: 767px) { .hero, .band { border-radius: 0 0 22px 22px; } }
+
+/* ---- Less flat: soft depth on boxes and buttons ---- */
+.card, .cat, .topic, .banner, .govt-card, .notice-link { box-shadow: var(--shadow-soft); border-color: #e3e6ef; }
+.banner { background: linear-gradient(135deg, #eef3ff, #f7f9ff); border: 1px solid #dfe6f7; }
+.hero { background: radial-gradient(1200px 400px at 85% -10%, #1f3a8a 0%, transparent 60%), var(--brand-navy) !important; }
+.band { background: radial-gradient(900px 260px at 90% -20%, #1f3a8a 0%, transparent 60%), var(--brand-navy) !important; }
+.btn { transition: background-color .18s, box-shadow .18s, transform .18s var(--ease); }
+.btn:not(.ghost):not(.line):not(:disabled) { box-shadow: 0 2px 6px rgb(37 87 167 / .25); }
+.btn:not(:disabled):hover { transform: translateY(-1px); }
+.btn:not(:disabled):active { transform: translateY(0); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 0; border-color: var(--blue); box-shadow: 0 0 0 4px rgb(37 87 167 / .15); }
+
+/* ---- Mouse-over effects on boxes ---- */
+a.card, .job-card, .int-card, .row-card, .topic, .cat, .next-int, .notice-link, .govt-card, .pp.compact, .hero-tickets .mini {
+  transition: transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s;
+}
+@media (hover: hover) {
+  a.card:hover, .job-card:hover, .int-card:hover, .row-card:hover, .topic:hover, .next-int:hover, .notice-link:hover, .govt-card:hover, .pp.compact:hover {
+    transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: #b8c7ea;
+  }
+  .next-int:hover > svg:last-child, .notice-link:hover > svg, .pp.compact:hover > svg { transform: translateX(4px); color: var(--blue); }
+  .hero-tickets .mini:hover { transform: translateY(-3px) !important; box-shadow: 0 18px 40px rgb(0 0 0 / .3); }
+}
+.next-int > svg:last-child, .notice-link > svg, .pp.compact > svg { transition: transform .22s var(--ease), color .22s; }
+
+/* ---- Browse by category ---- */
+.cat { position: relative; overflow: hidden; background: #fff; transition: transform .22s var(--ease), box-shadow .22s var(--ease), border-color .22s, background-color .22s; }
+.cat svg { transition: background-color .22s, color .22s, transform .22s var(--ease); }
+.cat::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: var(--blue); transform: scaleX(0); transform-origin: left; transition: transform .28s var(--ease); }
+@media (hover: hover) {
+  .cat:hover { background: #fff !important; transform: translateY(-4px); box-shadow: var(--shadow-hover); border-color: #b8c7ea !important; }
+  .cat:hover svg { background: var(--blue) !important; color: #fff !important; transform: scale(1.08) rotate(-4deg); }
+  .cat:hover b { color: var(--blue); }
+  .cat:hover::after { transform: scaleX(1); }
+}
+.cat:active { transform: scale(.98); }
+
+/* ---- Header stays easy to spot after scrolling ---- */
+.top { transition: box-shadow .2s, background-color .2s; }
+.top.scrolled { background: rgb(255 255 255 / .96); backdrop-filter: saturate(1.4) blur(8px); border-bottom-color: transparent; box-shadow: 0 1px 0 #e3e6ef, 0 8px 24px rgb(13 27 76 / .12); }
+.top.scrolled::after { content: ''; position: absolute; inset: auto 0 -3px 0; height: 3px; background: linear-gradient(90deg, var(--brand-navy), #3d7be0); }
+.top-nav a { transition: color .18s; }
+
+/* ---- "Create your account" stands out ---- */
+.hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 20px; }
+.hero-cta .btn { min-height: 46px; padding-inline: 20px; background: #ffb52e !important; border-color: #ffb52e !important; color: var(--brand-navy) !important; box-shadow: 0 6px 18px rgb(255 181 46 / .35); }
+.hero-cta .btn:hover { background: #ffc65c !important; }
+.hero-cta span { color: #cfd7f5; font-size: 14px; }
+@media (max-width: 767px) { .hero-cta { justify-content: center; } .hero-cta .btn { width: 100%; } }
+
+/* ---- Footer links change colour on mouse-over ---- */
+.foot a { text-decoration: none; transition: color .18s; position: relative; }
+.foot a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; background: currentColor; transform: scaleX(0); transition: transform .2s var(--ease); }
+.foot a:hover, .foot a:focus-visible { color: var(--blue); }
+.foot a:hover::after { transform: scaleX(1); }
+
+/* ---- Log in, register and forgot password: only the logo on top, no page scrollbar ---- */
+.top-simple { justify-content: space-between; }
+.back-home { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--mid); font-weight: 600; font-size: 14px; text-decoration: none; transition: color .18s; }
+.back-home:hover { color: var(--blue); }
+.main-focus { min-height: 0; }
+.main-focus .auth2 { min-height: calc(100dvh - var(--top)); }
+.auth2-side { position: static !important; height: auto !important; overflow: visible !important; align-self: stretch !important; background: radial-gradient(700px 400px at 0% 0%, #1f3a8a 0%, transparent 60%), var(--brand-navy) !important; }
+.auth2-form { border-color: #e3e6ef; box-shadow: 0 10px 30px rgb(13 27 76 / .08); }
+.back-login { justify-content: center; width: 100%; margin-top: 10px; }
+.auth2-done .sent { margin-top: 0; text-align: left; }
+.auth2-done .btn { margin-top: 4px; }
+.auth2-form .field small.error { padding: 8px 10px; border-radius: 8px; background: #fdeceb; color: #b3261e; font-weight: 600; }
+.auth2-safe a { font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+  .cat:hover, a.card:hover, .job-card:hover, .topic:hover, .next-int:hover { transform: none !important; }
+}

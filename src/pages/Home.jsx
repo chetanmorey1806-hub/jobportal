@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BadgeIndianRupee, Calculator, Code, GraduationCap, HardHat, Headphones, HeartPulse, Megaphone, Palette, Truck, UsersRound, FolderOpen, BriefcaseBusiness, ChartColumn, Boxes, Settings2, CalendarCheck2, CalendarClock, Sparkles, LaptopMinimal, Landmark, FileText, Download } from 'lucide-react';
+import { UserRoundPlus, ArrowRight, BadgeIndianRupee, Calculator, Code, GraduationCap, HardHat, Headphones, HeartPulse, Megaphone, Palette, Truck, UsersRound, FolderOpen, BriefcaseBusiness, ChartColumn, Boxes, Settings2, CalendarCheck2, CalendarClock, Sparkles, LaptopMinimal, Landmark, FileText, Download } from 'lucide-react';
 import MyInterviewCard from '../components/MyInterviewCard';
 import RealJobCard from '../components/RealJobCard';
 import { useJobs } from '../context/JobsContext';
@@ -59,7 +59,12 @@ export default function Home() {
         <div className="popular wide-only">
           {POPULAR.map(([t, q]) => <Link key={t} to={`/jobs?${q}`}>{t}</Link>)}
         </div>
-        {!user && <p className="hero-note"><Link to="/register">{t('home.create')}</Link> {t('home.createWhy')}</p>}
+        {!user && (
+          <div className="hero-cta">
+            <Link to="/register" className="btn gold-btn"><UserRoundPlus size={18} />{t('home.create')}</Link>
+            <span>{t('home.createWhy')}</span>
+          </div>
+        )}
         </div>
         <div className="hero-tickets" aria-hidden="true">
           {fresher.slice(0, 3).map((j) => (
