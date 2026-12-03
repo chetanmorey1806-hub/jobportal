@@ -2,7 +2,6 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import '@fontsource-variable/noto-sans';
 import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource-variable/noto-sans-devanagari';
 import './styles.css';
 import './app.css';
 import './theme.css';

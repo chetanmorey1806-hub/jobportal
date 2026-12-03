@@ -1,5 +1,5 @@
 import { BriefcaseBusiness, CalendarCheck2, CircleCheck, ShieldCheck, Sparkles } from 'lucide-react';
-import { APP_NAME } from '../config';
+import BrandName from './BrandName';
 import './auth.css';
 
 const POINTS = [
@@ -14,7 +14,7 @@ export default function AuthShell({ icon: Icon, title, subtitle, children }) {
   return (
     <div className="auth2">
       <aside className="auth2-side">
-        <p className="auth2-brand"><img src="/logo-white.png" alt="" width="29" height="36" />{APP_NAME}</p>
+        <p className="auth2-brand"><img src="/logo-white.png" alt="" width="29" height="36" /><BrandName /></p>
         <h2>Find your first job, and get ready for the interview</h2>
         <ul className="auth2-points">
           {POINTS.map(([PIcon, text]) => <li key={text}><span><PIcon size={18} /></span>{text}</li>)}

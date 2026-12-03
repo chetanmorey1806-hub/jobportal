@@ -1,4 +1,4 @@
-# JobKatta setup
+# JobNexa24 setup
 
 ## 1. Supabase (accounts and data)
 

@@ -32,7 +32,7 @@ export function downloadIcs(i) {
   const stamp = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
   const esc = (s) => String(s || '').replace(/([\;,])/g, '\\$1').replace(/\r?\n/g, '\\n');
   const alarm = (t) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Interview reminder', `TRIGGER:-${t}`, 'END:VALARM'];
-  const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JobKatta//EN', 'BEGIN:VEVENT', `UID:${i.id}@jobkatta`, `DTSTAMP:${stamp(new Date())}`,
+  const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JobNexa24//EN', 'BEGIN:VEVENT', `UID:${i.id}@jobnexa24`, `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(start)}`, `DTEND:${stamp(new Date(+start + 3600000))}`, `SUMMARY:${esc(`Interview: ${i.title}, ${i.company}`)}`, `LOCATION:${esc(i.place)}`,
     ...alarm('P1D'), ...alarm('PT1H'), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
   const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));

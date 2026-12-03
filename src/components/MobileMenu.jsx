@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Search, Sparkles, UserRoundPlus, X } from 'lucide-react';
-import { APP_NAME, SUBSCRIPTION_PRICE } from '../config';
+import { SUBSCRIPTION_PRICE } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../i18n';
 import { useInstall } from '../lib/useInstall';
-import LangButton from './LangButton';
+import BrandName from './BrandName';
 
 const GROUPS = [
   [null, [
@@ -75,7 +75,7 @@ export default function MobileMenu({ from }) {
         <div className="drawer-in">
           <div className="drawer-head">
             <div className="drawer-top">
-              <b className="drawer-brand"><img src="/logo-white.png" alt="" width="26" height="32" />{APP_NAME}</b>
+              <b className="drawer-brand"><img src="/logo-white.png" alt="" width="26" height="32" /><BrandName /></b>
               <button type="button" className="drawer-x" aria-label={t('menu.close')} onClick={close}><X size={22} /></button>
             </div>
             {user ? (
@@ -108,10 +108,11 @@ export default function MobileMenu({ from }) {
             ))}
           </nav>
 
-          <div className="drawer-extra">
-            <LangButton className="btn line" />
-            {app.can && <button type="button" className="btn line" onClick={app.install}><Download size={18} />{t('pwa.install')}</button>}
-          </div>
+          {app.can && (
+            <div className="drawer-extra">
+              <button type="button" className="btn line" onClick={app.install}><Download size={18} />{t('pwa.install')}</button>
+            </div>
+          )}
           {app.ios && <p className="drawer-hint">{t('pwa.ios')}</p>}
           {user && <button type="button" className="drawer-out" onClick={signOut}><LogOut size={19} />{t('auth.logout')}</button>}
         </div>

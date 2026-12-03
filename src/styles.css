@@ -3,13 +3,13 @@
   --navy: #0d1b4c; --gold-strong: #ffb52e;
   --ink: #151b33; --mid: #565d78; --line: #dfe3ef; --soft: #f0f2f9; --bg: #f7f8fc;
   --green: #0c6b40; --green-soft: #dff5e9; --red: #b3261e; --gold: #fff0cf;
-  --display: 'Bricolage Grotesque Variable', 'Noto Sans Variable', 'Noto Sans Devanagari Variable', sans-serif;
+  --display: 'Bricolage Grotesque Variable', 'Noto Sans Variable', sans-serif;
   --lift: 0 1px 2px rgb(13 27 76 / .05), 0 10px 28px rgb(13 27 76 / .08);
   --top: 64px; --pad: 16px;
 }
 * { box-sizing: border-box; }
 html { scroll-padding: calc(var(--top) + 12px) 0 calc(76px + env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-body { margin: 0; font: 15px/1.5 'Noto Sans Variable', 'Noto Sans Devanagari Variable', system-ui, sans-serif; color: var(--ink); background: var(--bg); overflow-wrap: anywhere; }
+body { margin: 0; font: 15px/1.5 'Noto Sans Variable', system-ui, sans-serif; color: var(--ink); background: var(--bg); overflow-wrap: anywhere; }
 h1, h2, h3, h4, p, ul { margin: 0; }
 h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
 a { color: var(--blue); }

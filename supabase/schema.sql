@@ -1,4 +1,4 @@
--- JobKatta database. Run this once in Supabase: Dashboard → SQL Editor → New query → paste → Run.
+-- JobNexa24 database. Run this once in Supabase: Dashboard → SQL Editor → New query → paste → Run.
 -- Every table has Row Level Security: a student can only read and change their own rows.
 
 -- ---------- Profiles (one row per account, created automatically at sign-up) ----------

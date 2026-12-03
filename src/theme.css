@@ -217,3 +217,5 @@ body { background: var(--bg); }
 .drawer-who span { color: #cfd7f5; }
 .drawer-x:active { background: #233372; }
 .drawer-head :focus-visible { outline-color: #ffb52e; }
+.brand-num { color: #3d7be0; }
+.drawer-brand .brand-num, .auth2-brand .brand-num { color: #8fb6ff; }

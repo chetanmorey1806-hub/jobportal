@@ -238,16 +238,10 @@
 .soon { margin-top: 10px; text-align: center; color: #cfd7f5; font-size: 14px; }
 .btn:disabled { cursor: default; }
 
-/* ---- Language switch ---- */
-.lang-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 99px; background: #fff; color: var(--navy); font-size: 13px; font-weight: 700; }
-.lang-btn:hover { background: var(--soft); }
+/* ---- Header links that need room ---- */
 .nav-lg, .nav-xl { display: none !important; }
 @media (min-width: 1100px) { .nav-lg { display: flex !important; } }
 @media (min-width: 1280px) { .nav-xl { display: flex !important; } }
-@media (max-width: 767px) {
-  .lang-btn { min-height: 38px; padding: 4px 10px; }
-  .lang-btn svg { display: none; }
-}
 @media (max-width: 400px) { .top .plan-pill { display: none; } }
 .drawer-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 18px 12px; }
 .drawer-extra .btn.line { border-color: var(--line); color: var(--navy); padding-inline: 8px; }

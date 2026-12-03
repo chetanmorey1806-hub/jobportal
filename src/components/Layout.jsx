@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { CalendarCheck2, ClipboardList, Crown, House, Search, Sparkles } from 'lucide-react';
-import { APP_NAME, SUBSCRIPTION_PRICE } from '../config';
+import { APP_NAME, SUBSCRIPTION_PRICE, TAGLINE } from '../config';
 import { useAuth } from '../context/AuthContext';
-import LangButton from './LangButton';
+import BrandName from './BrandName';
 import MobileMenu from './MobileMenu';
 import { useLang } from '../i18n';
 import { useScrollDir } from '../lib/useScrollDir';
@@ -20,7 +20,7 @@ const TABS = [
 function Logo() {
   return (
     <Link to="/" className="logo" aria-label={`${APP_NAME} home`}>
-      <img className="logo-img" src="/logo.png" alt="" width="29" height="36" />{APP_NAME}
+      <img className="logo-img" src="/logo.png" alt="" width="29" height="36" /><BrandName />
     </Link>
   );
 }
@@ -55,7 +55,6 @@ export default function Layout() {
           <NavLink to="/my-jobs">{t('nav.myJobs')}</NavLink>
         </nav>
         <div className="top-right">
-          <LangButton />
           {!loading && (!user || !premium) && (
             <Link to="/subscription" className={`plan-pill ${user ? '' : 'guest'}`}>
               <Crown size={16} />
@@ -77,7 +76,7 @@ export default function Layout() {
       <main id="main"><Outlet /></main>
 
       <footer className="foot">
-        <span>© {new Date().getFullYear()} {APP_NAME}</span>
+        <span>© {new Date().getFullYear()} {APP_NAME}. {TAGLINE}</span>
         <Link to="/jobs">{t('nav.jobs')}</Link>
         <Link to="/govt-jobs">{t('nav.govt')}</Link>
         <Link to="/interviews">{t('nav.interviews')}</Link>

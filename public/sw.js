@@ -1,8 +1,8 @@
-// JobKatta service worker: makes the site installable and opens it even on a weak connection.
+// JobNexa24 service worker: makes the site installable and opens it even on a weak connection.
 // - Pages: network first, the saved copy when offline.
 // - /assets/*: file names change with every build, so the saved copy is always right.
 // - Job API and Supabase (accounts) are never cached: students must see live data.
-const CACHE = 'jobkatta-v2';
+const CACHE = 'jobnexa24-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/favicon.png', '/logo.png'];
 
 self.addEventListener('install', (e) => {

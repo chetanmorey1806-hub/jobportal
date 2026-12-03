@@ -1,3 +1,4 @@
+import { APP_NAME } from '../config';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Lock, LogIn, Mail, ShieldCheck } from 'lucide-react';
@@ -35,7 +36,7 @@ export default function Login() {
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn block" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
-        <p className="auth2-or">New to JobKatta?</p>
+        <p className="auth2-or">New to {APP_NAME}?</p>
         <Link className="btn ghost auth2-alt" to="/register" state={state}>Create a free account</Link>
       </form>
       <p className="auth2-safe"><ShieldCheck size={16} />Your resume and details stay private.</p>
