@@ -13,8 +13,8 @@ import './nav.css';
 const TABS = [
   ['/', House, 'tab.home'],
   ['/jobs', Search, 'tab.jobs'],
-  ['/govt-jobs', Landmark, 'tab.govt'],
   ['/interviews', CalendarCheck2, 'tab.interviews'],
+  ['/govt-jobs', Landmark, 'tab.govt'],
   ['/prepare', Sparkles, 'tab.prepare'],
 ];
 

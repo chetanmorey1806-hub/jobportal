@@ -23,22 +23,27 @@
     <title>JobNexa24: Find, Apply, Grow. Jobs and interviews for students</title>
   </head>
   <body>
-    <!-- Splash: shown for 2 seconds when the app opens (once per visit), before the app appears. -->
+    <!-- Splash: the JobNexa24 poster, shown for 2 seconds every time the app opens. -->
     <div id="splash" aria-hidden="true">
       <img src="/splash.jpg" alt="JobNexa24: Smart Job Portal for a Better Tomorrow" class="splash-img" />
     </div>
     <script>
+      // Every time the app opens: the poster shows for 2 full seconds, then the app.
+      // The 2 seconds start once the poster has loaded, so a slow connection never skips it.
       (function () {
         var el = document.getElementById('splash');
-        var seen = false;
-        try { seen = sessionStorage.getItem('jn-splash') === '1'; sessionStorage.setItem('jn-splash', '1'); } catch (e) {}
-        if (seen) { el.remove(); return; }
+        var img = el.querySelector('img');
+        var done = false;
         document.documentElement.classList.add('splash-on');
-        setTimeout(function () {
+        function hide() {
+          if (done) return; done = true;
           el.classList.add('splash-out');
           document.documentElement.classList.remove('splash-on');
           setTimeout(function () { el.remove(); }, 450);
-        }, 2000);
+        }
+        function start() { setTimeout(hide, 2000); }
+        if (img.complete && img.naturalWidth) start(); else { img.onload = start; img.onerror = hide; }
+        setTimeout(hide, 6000); // never keep the student waiting longer than this
       })();
     </script>
     <div id="root"></div>
