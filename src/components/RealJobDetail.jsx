@@ -93,7 +93,7 @@ export default function RealJobDetail({ id, summary, as: Heading = 'h1' }) {
       <div className="detail-body">
         {!loading && <div className={`track ${clicked && !applied ? 'ask' : ''}`}>
           {applied
-            ? <p className="green job-line"><CircleCheck size={18} />You applied. <Link to="/my-jobs">Add your interview date</Link></p>
+            ? <p className="green job-line"><CircleCheck size={18} />You applied. <Link to="/applied-jobs">Add your interview date</Link></p>
             : user
               ? <><p>{clicked ? 'Did you finish applying?' : 'Already applied on their site?'}</p><button type="button" className="btn ghost" onClick={mark}>Mark as applied</button></>
               : <p>You do not need an account here to apply. <Link to="/login" state={{ from: loc.pathname + loc.search }}>Log in</Link> only if you want to track it.</p>}

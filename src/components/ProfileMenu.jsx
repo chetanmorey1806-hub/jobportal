@@ -1,0 +1,48 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Bookmark, ChevronDown, CircleUserRound, ClipboardList, Crown, LogOut } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+
+// Avatar in the header: opens a small menu with the account pages and Log out.
+export default function ProfileMenu() {
+  const { user, premium, freeLeft, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  const loc = useLocation();
+
+  useEffect(() => { setOpen(false); }, [loc.key]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') { setOpen(false); box.current?.querySelector('button')?.focus(); } };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('keydown', esc); };
+  }, [open]);
+
+  const signOut = async () => { await logout(); window.location.assign('/'); };
+  const first = user.name.trim().split(/\s+/)[0];
+
+  return (
+    <div className="pmenu" ref={box}>
+      <button type="button" className="pmenu-btn" aria-haspopup="menu" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen(!open)}>
+        <span className="avatar" aria-hidden="true">{user.name.trim()[0].toUpperCase()}</span>
+        <ChevronDown size={16} className="pmenu-chev" />
+      </button>
+      {open && (
+        <div className="pmenu-pop" role="menu">
+          <div className="pmenu-head">
+            <b>{first}</b>
+            <span>{user.email}</span>
+            <small>{premium ? 'Premium plan' : `${freeLeft} free applications left`}</small>
+          </div>
+          <Link role="menuitem" to="/profile"><CircleUserRound size={18} />My profile</Link>
+          <Link role="menuitem" to="/applied-jobs"><ClipboardList size={18} />Applied jobs</Link>
+          <Link role="menuitem" to="/saved-jobs"><Bookmark size={18} />Saved jobs</Link>
+          <Link role="menuitem" to="/subscription"><Crown size={18} />Subscription</Link>
+          <button type="button" role="menuitem" className="pmenu-out" onClick={signOut}><LogOut size={18} />Log out</button>
+        </div>
+      )}
+    </div>
+  );
+}

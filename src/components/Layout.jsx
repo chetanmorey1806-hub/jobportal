@@ -5,6 +5,7 @@ import { APP_NAME, SUBSCRIPTION_PRICE, TAGLINE } from '../config';
 import { useAuth } from '../context/AuthContext';
 import BrandName from './BrandName';
 import MobileMenu from './MobileMenu';
+import ProfileMenu from './ProfileMenu';
 import { useLang } from '../i18n';
 import { useScrollDir } from '../lib/useScrollDir';
 import './nav.css';
@@ -70,7 +71,7 @@ export default function Layout() {
           )}
           {user && premium && <Link to="/subscription" className="plan-pill gold"><Crown size={16} />{t('plan.premium')}</Link>}
           {loading ? null : user ? (
-            <Link to="/profile" className="avatar" aria-label={t('nav.profile')}>{user.name.trim()[0].toUpperCase()}</Link>
+            <ProfileMenu />
           ) : (
             <>
               <Link to="/login" state={{ from }} className="link-strong">{t('auth.login')}</Link>

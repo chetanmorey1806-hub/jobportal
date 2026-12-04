@@ -123,3 +123,29 @@ a.card, .job-card, .int-card, .row-card, .topic, .cat, .next-int, .notice-link, 
   *, *::before, *::after { transition: none !important; }
   .cat:hover, a.card:hover, .job-card:hover, .topic:hover, .next-int:hover { transform: none !important; }
 }
+
+/* ---- Brand name in the logo's own navy (white beside the white logo on dark panels) ---- */
+.logo, .logo .brand-name, .logo .brand-num { color: #021f6b !important; }
+.drawer-brand .brand-num, .auth2-brand .brand-num { color: inherit !important; }
+
+/* ---- Header account menu ---- */
+.pmenu { position: relative; }
+.pmenu-btn { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px 0 0; border: 0; border-radius: 99px; background: none; color: var(--mid); }
+.pmenu-btn:hover .avatar { box-shadow: 0 0 0 3px var(--blue-soft); }
+.pmenu-chev { transition: transform .2s; }
+.pmenu-btn[aria-expanded='true'] .pmenu-chev { transform: rotate(180deg); }
+.pmenu-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; width: 250px; padding: 6px; border: 1px solid #e3e6ef; border-radius: 14px; background: #fff; box-shadow: 0 16px 40px rgb(13 27 76 / .18); animation: pmenu-in .16s var(--ease); }
+@keyframes pmenu-in { from { opacity: 0; transform: translateY(-6px); } }
+.pmenu-head { display: grid; padding: 10px 12px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--line); line-height: 1.35; }
+.pmenu-head span { color: var(--mid); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pmenu-head small { margin-top: 4px; color: var(--blue); font-weight: 600; }
+.pmenu-pop a, .pmenu-pop button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; text-align: left; }
+.pmenu-pop a:hover, .pmenu-pop a:focus-visible { background: var(--blue-soft); color: var(--blue); }
+.pmenu-pop .pmenu-out { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: #b3261e; }
+.pmenu-pop .pmenu-out:hover { background: #fdeceb; }
+@media (max-width: 767px) { .pmenu-chev { display: none; } .pmenu-pop { right: -6px; } }
+.empty-ic { color: #9aa6c7; margin-bottom: 8px; }
+.taken-login { margin-top: 10px; }
+.int-err { flex-basis: 100%; margin: 2px 0 0; padding: 8px 10px; border-radius: 8px; background: #fdeceb; font-weight: 600; }
+.int-form input[aria-invalid='true'] { border-color: #b3261e; }
+.int-form > .int-err { grid-column: 1 / -1; width: 100%; max-width: 460px; }

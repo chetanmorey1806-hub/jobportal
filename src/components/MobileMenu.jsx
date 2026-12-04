@@ -19,8 +19,8 @@ const GROUPS = [
     ['/resume', FileText, 'nav.resume'],
   ]],
   ['menu.account', [
-    ['/my-jobs', ClipboardList, 'menu.applied'],
-    ['/my-jobs?tab=saved', Bookmark, 'menu.saved'],
+    ['/applied-jobs', ClipboardList, 'menu.applied'],
+    ['/saved-jobs', Bookmark, 'menu.saved'],
     ['/profile', CircleUserRound, 'menu.profile'],
     ['/subscription', Crown, 'menu.subscription'],
   ]],

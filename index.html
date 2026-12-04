@@ -12,9 +12,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="Search jobs and government exams, build your resume, and track today's and upcoming interviews." />
+    <link rel="preload" as="image" href="/splash.jpg" />
+    <style>
+      #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 60% at 50% 100%, #0050e0 0%, transparent 60%), linear-gradient(#01206f, #012a8f 55%, #0040c4); transition: opacity .45s ease; }
+      #splash.splash-out { opacity: 0; pointer-events: none; }
+      #splash .splash-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+      @media (max-aspect-ratio: 10/16) { #splash .splash-img { object-fit: cover; } }
+      html.splash-on, html.splash-on body { overflow: hidden; }
+    </style>
     <title>JobNexa24: Find, Apply, Grow. Jobs and interviews for students</title>
   </head>
   <body>
+    <!-- Splash: shown for 2 seconds when the app opens (once per visit), before the app appears. -->
+    <div id="splash" aria-hidden="true">
+      <img src="/splash.jpg" alt="JobNexa24: Smart Job Portal for a Better Tomorrow" class="splash-img" />
+    </div>
+    <script>
+      (function () {
+        var el = document.getElementById('splash');
+        var seen = false;
+        try { seen = sessionStorage.getItem('jn-splash') === '1'; sessionStorage.setItem('jn-splash', '1'); } catch (e) {}
+        if (seen) { el.remove(); return; }
+        document.documentElement.classList.add('splash-on');
+        setTimeout(function () {
+          el.classList.add('splash-out');
+          document.documentElement.classList.remove('splash-on');
+          setTimeout(function () { el.remove(); }, 450);
+        }, 2000);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

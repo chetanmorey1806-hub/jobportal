@@ -6,7 +6,7 @@ import ProfileProgress from '../components/ProfileProgress';
 import { useLang } from '../i18n';
 import { FREE_APPLICATIONS } from '../config';
 import { useAuth } from '../context/AuthContext';
-import { checkAccount, checkEducation, QUALIFICATIONS } from '../lib/validate';
+import { checkAccount, checkEducation, PASSING_YEARS, QUALIFICATIONS } from '../lib/validate';
 
 const FIELDS = ['name', 'email', 'mobile', 'qualification', 'college', 'passoutYear', 'city', 'skills'];
 
@@ -80,7 +80,7 @@ export default function Profile() {
           <Input label={t('pp.f.mobile')} inputMode="numeric" maxLength={10} {...bind('mobile')} />
           <Input label={t('pp.f.city')} {...bind('city')} />
           <Input label={t('pp.f.qualification')} options={QUALIFICATIONS} {...bind('qualification')} />
-          <Input label={t('pp.f.passoutYear')} inputMode="numeric" maxLength={4} {...bind('passoutYear')} />
+          <Input label={t('pp.f.passoutYear')} options={PASSING_YEARS} {...bind('passoutYear')} />
           <Input label={t('pp.f.college')} {...bind('college')} />
           <Input label={t('pp.f.skills')} {...bind('skills')} />
         </div>

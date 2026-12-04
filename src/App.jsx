@@ -9,7 +9,7 @@ import Interviews from './pages/Interviews';
 import InterviewPage from './pages/InterviewPage';
 import Prepare from './pages/Prepare';
 import PrepTopic from './pages/PrepTopic';
-import MyJobs from './pages/MyJobs';
+import { AppliedJobs, SavedJobs } from './pages/MyJobs';
 import Subscription from './pages/Subscription';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
@@ -33,6 +33,11 @@ function Guest({ children }) {
   return user ? <Navigate to={loc.state?.from || '/'} replace /> : children;
 }
 
+function OldMyJobs() {
+  const { search } = useLocation();
+  return <Navigate to={new URLSearchParams(search).get('tab') === 'saved' ? '/saved-jobs' : '/applied-jobs'} replace />;
+}
+
 export default function App() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
@@ -50,7 +55,10 @@ export default function App() {
         <Route path="govt-jobs" element={<GovtJobs />} />
         <Route path="resume" element={<ResumeBuilder />} />
         <Route path="subscription" element={<Subscription />} />
-        <Route path="my-jobs" element={<Private><MyJobs /></Private>} />
+        <Route path="applied-jobs" element={<Private><AppliedJobs /></Private>} />
+        <Route path="saved-jobs" element={<Private><SavedJobs /></Private>} />
+        {/* Old address: send ?tab=saved to Saved jobs, everything else to Applied jobs */}
+        <Route path="my-jobs" element={<OldMyJobs />} />
         <Route path="profile" element={<Private><Profile /></Private>} />
         <Route path="login" element={<Guest><Login /></Guest>} />
         <Route path="reset-password" element={<ResetPassword />} />

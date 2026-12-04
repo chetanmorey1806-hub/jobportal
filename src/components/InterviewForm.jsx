@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { TOPICS, topicFor } from '../data/prep';
 import { toKey } from '../lib/dates';
+import { checkWhen } from '../lib/interviews';
 import Dialog from './Dialog';
 import Input from './Input';
 
@@ -12,16 +13,14 @@ export default function InterviewForm({ item, onClose }) {
   const [f, setF] = useState(item ? { ...EMPTY, ...item, topic: TOPICS.find((t) => t.id === item.topic)?.name || '' } : EMPTY);
   const [errors, setErrors] = useState({});
   const [fail, setFail] = useState('');
-  const bind = (name) => ({ name, value: f[name], error: errors[name], onChange: (e) => setF({ ...f, [name]: e.target.value }) });
+  const bind = (name) => ({ name, value: f[name], error: errors[name], onChange: (e) => { setF({ ...f, [name]: e.target.value }); if (errors[name]) setErrors({ ...errors, [name]: '' }); } });
 
   const submit = (e) => {
     e.preventDefault();
     const found = {};
     if (!f.company.trim()) found.company = 'Enter the company name.';
     if (!f.title.trim()) found.title = 'Enter the job role.';
-    if (!f.date) found.date = 'Choose a date.';
-    else if (f.date < toKey(new Date())) found.date = 'Choose today or a later date.';
-    if (!f.time) found.time = 'Choose a time.';
+    Object.assign(found, checkWhen(f.date, f.time));
     setErrors(found);
     if (Object.keys(found).length) return;
     const topic = TOPICS.find((t) => t.name === f.topic)?.id || topicFor(f.title);
@@ -39,7 +38,7 @@ export default function InterviewForm({ item, onClose }) {
         <Input label="Job role" {...bind('title')} />
         <div className="two-col">
           <Input label="Date" type="date" min={toKey(new Date())} {...bind('date')} />
-          <Input label="Time" type="time" {...bind('time')} />
+          <Input label="Time" type="time" min="06:00" max="22:00" {...bind('time')} />
         </div>
         <Input label="Interview type" options={['In person', 'Video call', 'Phone call']} {...bind('mode')} />
         <Input label="Address or meeting link (optional)" {...bind('place')} />

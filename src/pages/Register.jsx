@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BriefcaseBusiness, CalendarCheck2, Check, FileText, GraduationCap, Lock, Mail, MailCheck, MapPin, Phone, ShieldCheck, Sparkles, UserRound, UserRoundPlus } from 'lucide-react';
+import { BriefcaseBusiness, CalendarCheck2, Check, FileText, Lock, Mail, MailCheck, MapPin, Phone, ShieldCheck, Sparkles, UserRound, UserRoundPlus } from 'lucide-react';
 import AuthShell from '../components/AuthShell';
 import Input from '../components/Input';
 import { FREE_APPLICATIONS } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { cities } from '../data/jobs';
-import { checkResume } from '../lib/api';
+import { checkResume, emailRegistered } from '../lib/api';
 import NotSetUp from '../components/NotSetUp';
-import { checkAccount, checkEducation, checkPassword, QUALIFICATIONS } from '../lib/validate';
+import { checkAccount, checkEducation, checkPassword, PASSING_YEARS, QUALIFICATIONS } from '../lib/validate';
 
 // 0 to 3: length plus a mix of letters, numbers and symbols.
 function strength(pw) {
@@ -55,9 +55,20 @@ export default function Register() {
     const found = step === 1 ? { ...checkAccount(f), ...checkPassword(f) } : checkEducation(f);
     setErrors(found);
     setFail('');
+    const form = e.currentTarget;
     const first = Object.keys(found)[0];
-    if (first) return e.currentTarget.elements[first]?.focus();
-    if (step === 1) return setStep(2);
+    if (first) return form.elements[first]?.focus();
+    if (step === 1) {
+      // Stop here if the email already has an account, instead of failing at the very end.
+      setBusy(true);
+      const taken = await emailRegistered(f.email);
+      setBusy(false);
+      if (taken) {
+        setErrors({ email: 'This email is already registered. Please log in, or use “Forgot password” if you do not remember it.' });
+        return form.elements.email?.focus();
+      }
+      return setStep(2);
+    }
     setBusy(true);
     try {
       const { resume, ...form } = f;
@@ -108,13 +119,16 @@ export default function Register() {
               )}
             </Input>
             <Input label="Confirm password" icon={Lock} type="password" autoComplete="new-password" {...bind('confirm')} />
-            <button className="btn block" key="next">Continue</button>
+            <button className="btn block" key="next" disabled={busy}>{busy ? 'Checking…' : 'Continue'}</button>
+            {errors.email?.startsWith('This email is already registered') && (
+              <Link className="btn ghost block taken-login" to="/login" state={state}>Log in instead</Link>
+            )}
           </>
         ) : (
           <>
             <Input label="Qualification" options={QUALIFICATIONS} {...bind('qualification')} />
             <Input label="College or school (optional)" {...bind('college')} />
-            <Input label="Passing year" icon={GraduationCap} inputMode="numeric" maxLength={4} placeholder="For example 2026" {...bind('passoutYear', digits)} />
+            <Input label="Passing year" options={PASSING_YEARS} {...bind('passoutYear')} />
             <Input label="City" icon={MapPin} list="reg-cities" placeholder="For example Pune" {...bind('city')} />
             <datalist id="reg-cities">{cities.filter((c) => c !== 'Remote').map((c) => <option key={c} value={c} />)}</datalist>
             <Input label="Skills (optional)" hint="Separate with commas, for example: Excel, Java" {...bind('skills')} />

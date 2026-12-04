@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CalendarPlus, Clock, MapPin, Pencil, Phone, Trash2, Users, Video } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarPlus, Clock, Download, MapPin, Pencil, Phone, Trash2, Users, Video } from 'lucide-react';
 import InterviewForm from '../components/InterviewForm';
 import { useAuth } from '../context/AuthContext';
 import { CHECKLIST, topicById } from '../data/prep';
 import { daysFromToday, formatTime, friendlyDate } from '../lib/dates';
-import { countdown, downloadIcs, myInterviews } from '../lib/interviews';
+import { countdown, downloadIcs, googleCalendarUrl, myInterviews } from '../lib/interviews';
 
 export default function InterviewPage() {
   const { id } = useParams();
@@ -40,9 +40,14 @@ export default function InterviewPage() {
           {item.mode && <p className="job-line"><ModeIcon size={18} />{item.mode}</p>}
           {item.place && <p className="job-line"><MapPin size={18} />{link ? <a href={link} target="_blank" rel="noopener noreferrer">{link}</a> : item.place}</p>}
           <div className="actions">
-            <button type="button" className="btn ghost" onClick={() => downloadIcs(item)}><CalendarPlus size={18} />Add to calendar</button>
+            {left >= 0 && (
+              <>
+                <a className="btn" href={googleCalendarUrl(item)} target="_blank" rel="noopener noreferrer"><CalendarPlus size={18} />Add to Google Calendar</a>
+                <button type="button" className="btn ghost" onClick={() => { downloadIcs(item); notify('Calendar file downloaded. Open it to add the interview.'); }}><Download size={18} />Phone / Outlook calendar</button>
+              </>
+            )}
             {item.jobId
-              ? <Link className="btn ghost" to="/my-jobs"><Pencil size={17} />Change in My jobs</Link>
+              ? <Link className="btn ghost" to="/applied-jobs"><Pencil size={17} />Change in Applied jobs</Link>
               : <>
                 <button type="button" className="btn ghost" onClick={() => setEdit(true)}><Pencil size={17} />Edit</button>
                 {confirm

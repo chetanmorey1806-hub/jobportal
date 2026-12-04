@@ -49,7 +49,7 @@ const en = {
   'prof.emailSent': 'Saved. Open the link sent to your new email to change it.',
 
   // Resume builder
-  'rb.title': 'Resume builder', 'rb.sub': 'Fill the form, see your resume, download a PDF', 'rb.download': 'Download PDF',
+  'rb.title': 'Resume builder', 'rb.sub': 'Fill the form, see your resume, download a PDF', 'rb.download': 'Download resume (PDF)', 'rb.making': 'Making your PDF…',
   'rb.edit': 'Edit', 'rb.preview': 'Preview', 'rb.personal': 'Personal details', 'rb.name': 'Full name', 'rb.headline': 'Title (for example “B.Com fresher”)',
   'rb.phone': 'Mobile number', 'rb.email': 'Email', 'rb.city': 'City', 'rb.links': 'LinkedIn or GitHub (optional, separate with commas)',
   'rb.objective': 'Career objective', 'rb.objectiveLabel': '2 or 3 lines about the job you want', 'rb.sample': 'Write one for me',
@@ -59,7 +59,7 @@ const en = {
   'rb.experience': 'Internships and work (optional)', 'rb.role': 'Role', 'rb.company': 'Company', 'rb.period': 'When (for example Jun–Aug 2025)',
   'rb.more': 'More', 'rb.certs': 'Certificates and courses', 'rb.languages': 'Languages you know',
   'rb.add': 'Add', 'rb.remove': 'Remove', 'rb.reset': 'Start again', 'rb.resetAsk': 'Clear this resume and start again from your profile?',
-  'rb.tip': 'Your resume is saved in this browser. In the print window, choose “Save as PDF”.', 'rb.upload': 'Then upload it to your profile.',
+  'rb.tip': 'Your resume is saved in this browser. The PDF downloads straight to your Downloads folder.', 'rb.upload': 'Then upload it to your profile.',
 
   // Government jobs
   'govt.title': 'Government jobs and exams', 'govt.sub': 'Maharashtra and central government recruitment, with official links',

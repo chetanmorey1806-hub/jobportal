@@ -1,6 +1,6 @@
 import { UPCOMING_DAYS } from '../config';
 import { topicFor } from '../data/prep';
-import { daysFromToday, fromKey } from './dates';
+import { daysFromToday, fromKey, toKey } from './dates';
 
 // Every interview the student entered: added directly, or on a live job they applied to.
 export function myInterviews(user) {
@@ -41,4 +41,37 @@ export function downloadIcs(i) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// Checks an interview date and time: both needed, not in the past, at a sensible hour.
+export function checkWhen(date, time) {
+  const e = {};
+  const today = toKey(new Date());
+  if (!date) e.date = 'Choose the interview date.';
+  else if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) e.date = 'Enter a valid date.';
+  else if (date < today) e.date = 'This date has passed. Choose today or a later date.';
+  else if (daysFromToday(date) > 365) e.date = 'Choose a date within the next year.';
+  if (!time) e.time = 'Choose the interview time.';
+  else if (!/^\d{2}:\d{2}/.test(time)) e.time = 'Enter a valid time.';
+  else if (time < '06:00' || time > '22:00') e.time = 'Choose a time between 6:00 AM and 10:00 PM.';
+  else if (date === today) {
+    const now = new Date();
+    const [h, m] = time.split(':').map(Number);
+    if (h * 60 + m <= now.getHours() * 60 + now.getMinutes()) e.time = 'This time has already passed today. Choose a later time.';
+  }
+  return e;
+}
+
+// Opens Google Calendar with the interview filled in (works on any phone or computer).
+export function googleCalendarUrl(i) {
+  const start = startsAt(i);
+  const stamp = (d) => d.toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const q = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `Interview: ${i.title}, ${i.company}`,
+    dates: `${stamp(start)}/${stamp(new Date(+start + 3600000))}`,
+    details: `${i.mode ? `${i.mode}. ` : ''}Added from JobNexa24. All the best!`,
+    location: i.place || '',
+  });
+  return `https://calendar.google.com/calendar/render?${q}`;
 }

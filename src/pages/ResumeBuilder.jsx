@@ -5,8 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLang } from '../i18n';
 
 // The resume itself is always in English: that is what employers and ATS software expect.
-// The draft stays in this browser (localStorage). "Download PDF" uses the browser's print → Save as PDF,
-// which keeps real text in the PDF, so job sites can read it.
+// The draft stays in this browser (localStorage). "Download PDF" builds a real-text PDF (lib/resumePdf.js)
 
 const ROWS = {
   education: ['degree', 'college', 'year', 'score'],
@@ -52,6 +51,7 @@ export default function ResumeBuilder() {
 }
 
 function Builder({ user }) {
+  const { notify } = useAuth();
   const { t } = useLang();
   const key = `jk-resume-${user?.id || 'guest'}`;
   const [cv, setCv] = useState(() => {
@@ -71,11 +71,18 @@ function Builder({ user }) {
   const dropRow = (kind, i) => setCv({ ...cv, [kind]: cv[kind].filter((_, j) => j !== i) });
 
   const reset = () => { if (window.confirm(t('rb.resetAsk'))) setCv(fromProfile(user)); };
-  const download = () => {
-    const before = document.title;
-    document.title = `${cv.name.trim() || 'My'} Resume`; // becomes the PDF file name
-    window.addEventListener('afterprint', () => { document.title = before; }, { once: true });
-    window.print();
+  const [making, setMaking] = useState(false);
+  // Builds the PDF in the browser and downloads it. The PDF code loads only on first use.
+  const download = async () => {
+    setMaking(true);
+    try {
+      const { resumePdf } = await import('../lib/resumePdf');
+      const file = resumePdf(cv);
+      notify(`Downloaded ${file}`);
+    } catch {
+      notify('Could not make the PDF. Check your internet and try again.');
+    }
+    setMaking(false);
   };
 
   const rows = (kind, title, labels) => (
@@ -106,7 +113,7 @@ function Builder({ user }) {
       <div className="band no-print">
         <div className="wrap band-in">
           <div><h1>{t('rb.title')}</h1><p>{t('rb.sub')}</p></div>
-          <button type="button" className="btn gold-btn" onClick={download}><Download size={18} />{t('rb.download')}</button>
+          <button type="button" className="btn gold-btn" onClick={download} disabled={making}><Download size={18} />{making ? t('rb.making') : t('rb.download')}</button>
         </div>
       </div>
 
@@ -155,7 +162,7 @@ function Builder({ user }) {
             </fieldset>
 
             <div className="actions">
-              <button type="button" className="btn" onClick={download}><Download size={18} />{t('rb.download')}</button>
+              <button type="button" className="btn" onClick={download} disabled={making}><Download size={18} />{making ? t('rb.making') : t('rb.download')}</button>
               <button type="button" className="btn ghost" onClick={reset}><RotateCcw size={18} />{t('rb.reset')}</button>
             </div>
             <p className="hint rb-tip">{t('rb.tip')} {user && <Link to="/profile">{t('rb.upload')}</Link>}</p>

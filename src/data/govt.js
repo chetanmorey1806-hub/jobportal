@@ -1,4 +1,5 @@
 // Major government recruitment exams for students in Maharashtra and India.
+// Every link was checked to open on 4 Dec 2026 (rrbmumbai.gov.in, agnipathvayu.cdac.in and employmentnews.gov.in did not).
 // Only facts that stay the same every year: who conducts it, minimum education, usual age, stages, official site.
 // Dates, vacancies and exact age limits change with each notification, so the page always sends students to the official site.
 //
@@ -81,12 +82,12 @@ export const EXAMS = [
   {
     id: 'sbi-po', group: 'bank', name: 'SBI PO', body: 'State Bank of India', need: 'graduate', age: '21–30',
     posts: { en: 'Probationary Officer, State Bank of India', mr: 'स्टेट बँक ऑफ इंडिया मध्ये प्रोबेशनरी ऑफिसर' },
-    stages: ['prelims', 'mains', 'interview'], site: 'https://sbi.co.in/web/careers',
+    stages: ['prelims', 'mains', 'interview'], site: 'https://sbi.bank.in/web/careers',
   },
   {
     id: 'sbi-clerk', group: 'bank', name: 'SBI Clerk (Junior Associate)', body: 'State Bank of India', need: 'graduate', age: '20–28',
     posts: { en: 'Junior Associate (customer support and sales)', mr: 'ज्युनियर असोसिएट (ग्राहक सेवा आणि विक्री)' },
-    stages: ['prelims', 'mains', 'language'], site: 'https://sbi.co.in/web/careers',
+    stages: ['prelims', 'mains', 'language'], site: 'https://sbi.bank.in/web/careers',
   },
   {
     id: 'rbi-assistant', group: 'bank', name: 'RBI Assistant', body: 'Reserve Bank of India', need: 'graduate', age: '20–28',
@@ -98,22 +99,22 @@ export const EXAMS = [
   {
     id: 'rrb-ntpc-grad', group: 'railway', name: 'RRB NTPC (Graduate)', body: 'Railway Recruitment Board', need: 'graduate', age: '18–36',
     posts: { en: 'Station Master, Goods Train Manager, Senior Clerk', mr: 'स्टेशन मास्तर, गुड्स ट्रेन मॅनेजर, वरिष्ठ लिपिक' },
-    stages: ['computer', 'mains', 'skill', 'medical'], site: 'https://www.rrbmumbai.gov.in',
+    stages: ['computer', 'mains', 'skill', 'medical'], site: 'https://www.rrbapply.gov.in',
   },
   {
     id: 'rrb-ntpc-12', group: 'railway', name: 'RRB NTPC (12th)', body: 'Railway Recruitment Board', need: '12th', age: '18–33',
     posts: { en: 'Ticket Clerk, Accounts Clerk, Junior Clerk-Typist', mr: 'तिकीट लिपिक, लेखा लिपिक, कनिष्ठ लिपिक-टंकलेखक' },
-    stages: ['computer', 'mains', 'skill', 'medical'], site: 'https://www.rrbmumbai.gov.in',
+    stages: ['computer', 'mains', 'skill', 'medical'], site: 'https://www.rrbapply.gov.in',
   },
   {
     id: 'rrb-group-d', group: 'railway', name: 'RRB Group D', body: 'Railway Recruitment Board', need: '10th', age: '18–36',
     posts: { en: 'Track Maintainer, Helper, Pointsman', mr: 'ट्रॅक मेंटेनर, हेल्पर, पॉइंट्समन' },
-    stages: ['computer', 'physical', 'medical'], site: 'https://www.rrbmumbai.gov.in',
+    stages: ['computer', 'physical', 'medical'], site: 'https://www.rrbapply.gov.in',
   },
   {
     id: 'rrb-alp', group: 'railway', name: 'RRB ALP (Loco Pilot)', body: 'Railway Recruitment Board', need: 'iti', age: '18–30',
     posts: { en: 'Assistant Loco Pilot', mr: 'सहायक लोको पायलट' },
-    stages: ['computer', 'mains', 'aptitude', 'medical'], site: 'https://www.rrbmumbai.gov.in',
+    stages: ['computer', 'mains', 'aptitude', 'medical'], site: 'https://www.rrbapply.gov.in',
   },
 
   // ---------- Defence ----------
@@ -125,7 +126,7 @@ export const EXAMS = [
   {
     id: 'agniveer-vayu', group: 'defence', name: 'Agniveer Vayu (Air Force)', body: 'Indian Air Force', need: '12th', age: '17.5–21',
     posts: { en: 'Agniveer Vayu', mr: 'अग्निवीर वायू' },
-    stages: ['computer', 'physical', 'medical'], site: 'https://agnipathvayu.cdac.in',
+    stages: ['computer', 'physical', 'medical'], site: 'https://iafrecruitment.edcil.co.in',
   },
   {
     id: 'nda', group: 'defence', name: 'NDA', body: 'Union Public Service Commission', need: '12th', age: '16.5–19.5',
@@ -169,7 +170,7 @@ export function levelFor(qualification = '') {
 
 // Where to see every new notification in one place.
 export const NOTICE_SITES = [
-  { name: 'Employment News', site: 'https://www.employmentnews.gov.in', about: { en: 'Weekly list of all central government jobs', mr: 'सर्व केंद्र सरकारी नोकऱ्यांची साप्ताहिक यादी' } },
+  { name: 'Staff Selection Commission', site: 'https://ssc.gov.in', about: { en: 'Notices for all SSC central government exams', mr: 'सर्व SSC केंद्र सरकारी परीक्षांच्या सूचना' } },
   { name: 'National Career Service', site: 'https://www.ncs.gov.in', about: { en: 'Government job portal with free registration', mr: 'मोफत नोंदणीसह सरकारी नोकरी पोर्टल' } },
   { name: 'MPSC', site: 'https://mpsc.gov.in', about: { en: 'All Maharashtra state exam notices', mr: 'महाराष्ट्र राज्य परीक्षांच्या सर्व सूचना' } },
 ];
