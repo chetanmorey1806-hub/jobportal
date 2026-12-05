@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Search, Sparkles, UserRoundPlus, X } from 'lucide-react';
-import { SUBSCRIPTION_PRICE } from '../config';
+import { Bookmark, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Mail, Search, Sparkles, UserRoundPlus, X } from 'lucide-react';
+import { SUBSCRIPTION_PRICE, SUPPORT_EMAIL } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../i18n';
 import { useInstall } from '../lib/useInstall';
@@ -113,6 +113,7 @@ export default function MobileMenu({ from }) {
               <button type="button" className="btn line" onClick={app.install}><Download size={18} />{t('pwa.install')}</button>
             </div>
           )}
+          <a className="drawer-hint" href={`mailto:${SUPPORT_EMAIL}`}><Mail size={15} /> Support: {SUPPORT_EMAIL}</a>
           {app.ios && <p className="drawer-hint">{t('pwa.ios')}</p>}
           {user && <button type="button" className="drawer-out" onClick={signOut}><LogOut size={19} />{t('auth.logout')}</button>}
         </div>

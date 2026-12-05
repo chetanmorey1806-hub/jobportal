@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck2, Crown, House, Landmark, Search, Sparkles } from 'lucide-react';
-import { APP_NAME, SUBSCRIPTION_PRICE, TAGLINE } from '../config';
+import { APP_NAME, SUBSCRIPTION_PRICE, SUPPORT_EMAIL, TAGLINE } from '../config';
 import { useAuth } from '../context/AuthContext';
 import BrandName from './BrandName';
 import MobileMenu from './MobileMenu';
@@ -92,6 +92,7 @@ export default function Layout() {
         <Link to="/prepare">{t('menu.prepare')}</Link>
         <Link to="/resume">{t('nav.resume')}</Link>
         <Link to="/subscription">{t('menu.subscription')}</Link>
+        <a href={`mailto:${SUPPORT_EMAIL}`}>Support: {SUPPORT_EMAIL}</a>
       </footer>}
 
       {!focusPage && (
