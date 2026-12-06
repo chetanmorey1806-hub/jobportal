@@ -2,6 +2,9 @@
 export const APP_NAME = 'JobNexa24';
 export const SUPPORT_EMAIL = 'info@jobnexa24.com';
 export const TAGLINE = 'Find • Apply • Grow';
+// false: every student applies to unlimited jobs for free, and all plan / price screens are hidden.
+// To bring the paid plan back: set true here AND run the "turn the limit back on" line in supabase/free-access.sql.
+export const SUBSCRIPTION_ENABLED = false;
 export const FREE_APPLICATIONS = 5;
 export const SUBSCRIPTION_PRICE = 199;
 export const SUBSCRIPTION_DAYS = 30;

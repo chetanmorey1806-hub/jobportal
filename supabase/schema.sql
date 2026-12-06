@@ -202,3 +202,6 @@ returns boolean language sql stable security definer set search_path = '' as $$
 $$;
 revoke all on function public.email_registered(text) from public;
 grant execute on function public.email_registered(text) to anon, authenticated;
+
+-- ---------- Free unlimited applications + registration numbers ----------
+-- See supabase/free-access.sql (run it after this file on a new project).

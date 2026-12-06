@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, ChevronDown, CircleUserRound, ClipboardList, Crown, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { SUBSCRIPTION_ENABLED } from '../config';
 
 // Avatar in the header: opens a small menu with the account pages and Log out.
 export default function ProfileMenu() {
@@ -34,12 +35,13 @@ export default function ProfileMenu() {
           <div className="pmenu-head">
             <b>{first}</b>
             <span>{user.email}</span>
-            <small>{premium ? 'Premium plan' : `${freeLeft} free applications left`}</small>
+            {user.regNo && <small className="pmenu-reg">Reg. no. <b>{user.regNo}</b></small>}
+            {SUBSCRIPTION_ENABLED && <small>{premium ? 'Premium plan' : `${freeLeft} free applications left`}</small>}
           </div>
           <Link role="menuitem" to="/profile"><CircleUserRound size={18} />My profile</Link>
           <Link role="menuitem" to="/applied-jobs"><ClipboardList size={18} />Applied jobs</Link>
           <Link role="menuitem" to="/saved-jobs"><Bookmark size={18} />Saved jobs</Link>
-          <Link role="menuitem" to="/subscription"><Crown size={18} />Subscription</Link>
+          {SUBSCRIPTION_ENABLED && <Link role="menuitem" to="/subscription"><Crown size={18} />Subscription</Link>}
           <button type="button" role="menuitem" className="pmenu-out" onClick={signOut}><LogOut size={18} />Log out</button>
         </div>
       )}

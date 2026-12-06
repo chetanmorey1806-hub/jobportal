@@ -7,7 +7,7 @@ import { mixCompanies, uniqueValues } from '../lib/realSearch';
 import InterviewCard from '../components/InterviewCard';
 import CompanyLogo from '../components/CompanyLogo';
 import SearchBar from '../components/SearchBar';
-import { FREE_APPLICATIONS, SUBSCRIPTION_DAYS, SUBSCRIPTION_PRICE, UPCOMING_DAYS } from '../config';
+import { FREE_APPLICATIONS, SUBSCRIPTION_DAYS, SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, UPCOMING_DAYS } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { jobs } from '../data/jobs';
 import { countdown, isToday, isUpcoming, myInterviews, startsAt } from '../lib/interviews';
@@ -106,7 +106,7 @@ export default function Home() {
             <ArrowRight size={20} />
           </Link>
         )}
-        {!premium && (
+        {SUBSCRIPTION_ENABLED && !premium && (
           <div className="banner">
             <p><b>{user ? t('home.freeLeft', { n: freeLeft, total: FREE_APPLICATIONS }) : t('home.freeFirst', { total: FREE_APPLICATIONS })}</b>
               <span>{t('home.after', { price: SUBSCRIPTION_PRICE, days: SUBSCRIPTION_DAYS })}</span></p>

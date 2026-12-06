@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Crown, FileText, LogOut, WandSparkles } from 'lucide-react';
+import { BadgeCheck, Crown, FileText, LogOut, WandSparkles } from 'lucide-react';
 import Input from '../components/Input';
 import ProfileProgress from '../components/ProfileProgress';
 import { useLang } from '../i18n';
-import { FREE_APPLICATIONS } from '../config';
+import { FREE_APPLICATIONS, SUBSCRIPTION_ENABLED } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { checkAccount, checkEducation, PASSING_YEARS, QUALIFICATIONS } from '../lib/validate';
 
@@ -56,11 +56,18 @@ export default function Profile() {
     <div className="band"><div className="wrap narrow"><h1>{t('prof.title')}</h1><p>{t('prof.sub')}</p></div></div>
     <div className="wrap narrow lift">
       <ProfileProgress user={user} />
-      <div className="card plan-row">
+      {user.regNo && (
+        <div className="card reg-card">
+          <span className="reg-ic"><BadgeCheck size={22} /></span>
+          <p><span>Registration number</span><b>{user.regNo}</b></p>
+          <span className="reg-free">Free account · Unlimited applications</span>
+        </div>
+      )}
+      {SUBSCRIPTION_ENABLED && <div className="card plan-row">
         <Crown size={22} />
         <p><b>{premium ? t('plan.premiumPlan') : t('prof.freePlan')}</b><span>{premium ? t('prof.unlimited') : t('prof.freeLeft', { n: freeLeft, total: FREE_APPLICATIONS })}</span></p>
         <Link to="/subscription">{premium ? t('prof.view') : t('prof.upgrade')}</Link>
-      </div>
+      </div>}
 
       <div className="card pad">
         <h2>{t('prof.resume')}</h2>

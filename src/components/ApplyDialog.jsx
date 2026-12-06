@@ -8,14 +8,14 @@ import { MOBILE_RE } from '../lib/validate';
 import Dialog from './Dialog';
 
 export default function ApplyDialog({ job, onClose, limitReached }) {
-  const { user, premium, freeLeft, apply, uploadResume, notify } = useAuth();
+  const { user, premium, unlimited, freeLeft, apply, uploadResume, notify } = useAuth();
   const [busy, setBusy] = useState(false);
   const [limit, setLimit] = useState(limitReached);
   const [mobile, setMobile] = useState(user.mobile);
   const [note, setNote] = useState('');
   const [resume, setResume] = useState(user.resume);
   const [error, setError] = useState('');
-  const locked = limit || (!premium && freeLeft === 0);
+  const locked = !unlimited && (limit || freeLeft === 0);
 
   if (locked) {
     return (
@@ -73,7 +73,7 @@ export default function ApplyDialog({ job, onClose, limitReached }) {
           <textarea rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
         <p className="hint">Interview: {friendlyDate(job.interview.date)}, {formatTime(job.interview.time)}.{' '}
-          {premium ? 'Premium: unlimited applications.' : `This uses 1 of your ${freeLeft} remaining free applications.`}</p>
+          {unlimited ? (premium ? 'Premium: unlimited applications.' : 'Free for every student. Apply to as many jobs as you like.') : `This uses 1 of your ${freeLeft} remaining free applications.`}</p>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn block" disabled={busy}>{busy ? 'Please wait…' : 'Submit application'}</button>
       </form>

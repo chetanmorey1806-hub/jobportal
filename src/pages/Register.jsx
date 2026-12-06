@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { BriefcaseBusiness, CalendarCheck2, Check, FileText, Lock, Mail, MailCheck, MapPin, Phone, ShieldCheck, Sparkles, UserRound, UserRoundPlus } from 'lucide-react';
 import AuthShell from '../components/AuthShell';
 import Input from '../components/Input';
-import { FREE_APPLICATIONS } from '../config';
+import { FREE_APPLICATIONS, SUBSCRIPTION_ENABLED } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { cities } from '../data/jobs';
 import { checkResume, emailRegistered } from '../lib/api';
@@ -74,7 +74,7 @@ export default function Register() {
       const { resume, ...form } = f;
       const r = await register(form, resume);
       if (r.needsConfirm) { setConfirmFor(f.email.trim()); return; }
-      notify(r.resumeError ? `Account created. Resume not saved: ${r.resumeError}` : `Welcome! You have ${FREE_APPLICATIONS} free applications`);
+      notify(r.resumeError ? `Account created. Resume not saved: ${r.resumeError}` : (SUBSCRIPTION_ENABLED ? `Welcome! You have ${FREE_APPLICATIONS} free applications` : 'Welcome! Apply to as many jobs as you like, free'));
     } catch (err) { setFail(err.message); }
     setBusy(false);
   };
@@ -87,7 +87,7 @@ export default function Register() {
     >
       {!confirmFor && (
         <p className="auth2-perks">
-          <span><BriefcaseBusiness size={14} />{FREE_APPLICATIONS} free applications</span>
+          <span><BriefcaseBusiness size={14} />{SUBSCRIPTION_ENABLED ? `${FREE_APPLICATIONS} free applications` : 'Unlimited free applications'}</span>
           <span><CalendarCheck2 size={14} />Interview tracker</span>
           <span><Sparkles size={14} />Free practice</span>
         </p>

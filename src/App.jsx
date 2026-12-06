@@ -11,6 +11,7 @@ import Prepare from './pages/Prepare';
 import PrepTopic from './pages/PrepTopic';
 import { AppliedJobs, SavedJobs } from './pages/MyJobs';
 import Subscription from './pages/Subscription';
+import { SUBSCRIPTION_ENABLED } from './config';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -54,7 +55,7 @@ export default function App() {
         <Route path="prepare/:topic" element={<PrepTopic />} />
         <Route path="govt-jobs" element={<GovtJobs />} />
         <Route path="resume" element={<ResumeBuilder />} />
-        <Route path="subscription" element={<Subscription />} />
+        <Route path="subscription" element={SUBSCRIPTION_ENABLED ? <Subscription /> : <Navigate to="/" replace />} />
         <Route path="applied-jobs" element={<Private><AppliedJobs /></Private>} />
         <Route path="saved-jobs" element={<Private><SavedJobs /></Private>} />
         {/* Old address: send ?tab=saved to Saved jobs, everything else to Applied jobs */}

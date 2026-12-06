@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Bookmark, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Mail, Search, Sparkles, UserRoundPlus, X } from 'lucide-react';
-import { SUBSCRIPTION_PRICE, SUPPORT_EMAIL } from '../config';
+import { SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, SUPPORT_EMAIL } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../i18n';
 import { useInstall } from '../lib/useInstall';
@@ -22,7 +22,7 @@ const GROUPS = [
     ['/applied-jobs', ClipboardList, 'menu.applied'],
     ['/saved-jobs', Bookmark, 'menu.saved'],
     ['/profile', CircleUserRound, 'menu.profile'],
-    ['/subscription', Crown, 'menu.subscription'],
+    ...(SUBSCRIPTION_ENABLED ? [['/subscription', Crown, 'menu.subscription']] : []),
   ]],
 ];
 
@@ -81,7 +81,7 @@ export default function MobileMenu({ from }) {
             {user ? (
               <Link to="/profile" className="drawer-user" onClick={close}>
                 <span className="drawer-avatar" aria-hidden="true">{user.name.trim()[0].toUpperCase()}</span>
-                <span className="drawer-who"><b>{user.name}</b><span>{premium ? t('plan.premiumPlan') : t('plan.freeLeftLong', { n: freeLeft })}</span></span>
+                <span className="drawer-who"><b>{user.name}</b><span>{user.regNo ? `Reg. no. ${user.regNo}` : SUBSCRIPTION_ENABLED ? (premium ? t('plan.premiumPlan') : t('plan.freeLeftLong', { n: freeLeft })) : 'Free account'}</span></span>
                 <ChevronRight size={20} />
               </Link>
             ) : loading ? null : (

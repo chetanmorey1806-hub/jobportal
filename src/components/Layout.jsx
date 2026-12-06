@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck2, Crown, House, Landmark, Search, Sparkles } from 'lucide-react';
-import { APP_NAME, SUBSCRIPTION_PRICE, SUPPORT_EMAIL, TAGLINE } from '../config';
+import { APP_NAME, SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, SUPPORT_EMAIL, TAGLINE } from '../config';
 import { useAuth } from '../context/AuthContext';
 import BrandName from './BrandName';
 import MobileMenu from './MobileMenu';
@@ -63,13 +63,13 @@ export default function Layout() {
           <NavLink to="/resume" className="nav-xl">{t('nav.resume')}</NavLink>
         </nav>
         <div className="top-right">
-          {!loading && (!user || !premium) && (
+          {SUBSCRIPTION_ENABLED && !loading && (!user || !premium) && (
             <Link to="/subscription" className={`plan-pill ${user ? '' : 'guest'}`}>
               <Crown size={16} />
               {user ? t('plan.left', { n: freeLeft }) : t('plan.price', { n: SUBSCRIPTION_PRICE })}
             </Link>
           )}
-          {user && premium && <Link to="/subscription" className="plan-pill gold"><Crown size={16} />{t('plan.premium')}</Link>}
+          {SUBSCRIPTION_ENABLED && user && premium && <Link to="/subscription" className="plan-pill gold"><Crown size={16} />{t('plan.premium')}</Link>}
           {loading ? null : user ? (
             <ProfileMenu />
           ) : (
@@ -91,7 +91,7 @@ export default function Layout() {
         <Link to="/interviews">{t('nav.interviews')}</Link>
         <Link to="/prepare">{t('menu.prepare')}</Link>
         <Link to="/resume">{t('nav.resume')}</Link>
-        <Link to="/subscription">{t('menu.subscription')}</Link>
+        {SUBSCRIPTION_ENABLED && <Link to="/subscription">{t('menu.subscription')}</Link>}
         <a href={`mailto:${SUPPORT_EMAIL}`}>Support: {SUPPORT_EMAIL}</a>
       </footer>}
 

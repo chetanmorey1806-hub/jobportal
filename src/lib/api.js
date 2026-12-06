@@ -104,6 +104,7 @@ export async function loadAccount(authUser) {
     passoutYear: profile.passout_year || '',
     city: profile.city || '',
     skills: profile.skills || '',
+    regNo: profile.reg_no || '',
     resume: profile.resume_path ? { name: profile.resume_name, path: profile.resume_path } : null,
     subscription: sub ? { endsAt: sub.ends_at } : null,
     applications: apps.map((a) => ({ jobId: a.job_id, plan: a.plan, appliedAt: a.applied_at, interviewDate: a.interview_date, interviewTime: hhmm(a.interview_time) })),

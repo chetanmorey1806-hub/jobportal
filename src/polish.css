@@ -149,3 +149,13 @@ a.card, .job-card, .int-card, .row-card, .topic, .cat, .next-int, .notice-link, 
 .int-err { flex-basis: 100%; margin: 2px 0 0; padding: 8px 10px; border-radius: 8px; background: #fdeceb; font-weight: 600; }
 .int-form input[aria-invalid='true'] { border-color: #b3261e; }
 .int-form > .int-err { grid-column: 1 / -1; width: 100%; max-width: 460px; }
+
+/* ---- Registration number ---- */
+.reg-card { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; padding: 16px 18px; margin-bottom: 16px; }
+.reg-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--blue-soft); color: var(--blue); }
+.reg-card p { flex: 1; display: grid; line-height: 1.25; }
+.reg-card p span { font-size: 13px; color: var(--mid); }
+.reg-card p b { font-size: 22px; letter-spacing: .04em; color: #021f6b; }
+.reg-free { padding: 4px 12px; border-radius: 99px; background: #e4f7eb; color: #0f6b3c; font-size: 13px; font-weight: 700; }
+.pmenu-head .pmenu-reg { color: var(--mid); font-weight: 400; }
+.pmenu-head .pmenu-reg b { color: #021f6b; letter-spacing: .03em; }

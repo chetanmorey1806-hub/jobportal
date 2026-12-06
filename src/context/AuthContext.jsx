@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { FREE_APPLICATIONS } from '../config';
+import { FREE_APPLICATIONS, SUBSCRIPTION_ENABLED } from '../config';
 import { jobById } from '../data/jobs';
 import * as api from '../lib/api';
 
@@ -80,6 +80,8 @@ export function AuthProvider({ children }) {
       notify,
       configured: api.configured,
       premium: isPremium(user),
+      // With subscriptions off there is no limit, so nothing ever counts down to zero.
+      unlimited: !SUBSCRIPTION_ENABLED || isPremium(user),
       freeLeft: user ? Math.max(0, FREE_APPLICATIONS - freeUsed(user)) : FREE_APPLICATIONS,
 
       // Returns { needsConfirm } when Supabase must first confirm the email.

@@ -13,7 +13,7 @@ const Fact = ({ icon: Icon, label, children }) => (
 );
 
 export default function JobDetail({ job, as: Heading = 'h1' }) {
-  const { user, loading, premium, freeLeft, apply, notify } = useAuth();
+  const { user, loading, unlimited, freeLeft, apply, notify } = useAuth();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
@@ -23,11 +23,11 @@ export default function JobDetail({ job, as: Heading = 'h1' }) {
   // With a resume on the profile, one tap applies. Otherwise ask for it (and the paywall shows when needed).
   const start = async () => {
     if (!user) return navigate('/login', { state: { from: loc.pathname + loc.search } });
-    if (!user.resume || (!premium && freeLeft === 0)) return setOpen(true);
+    if (!user.resume || (!unlimited && freeLeft === 0)) return setOpen(true);
     setBusy(true);
     try {
       await apply(job.id, { mobile: user.mobile, note: '' });
-      notify(premium ? 'Application sent' : `Application sent. ${freeLeft - 1} free left`);
+      notify(unlimited ? 'Application sent' : `Application sent. ${freeLeft - 1} free left`);
     } catch (e) {
       if (e.message === 'LIMIT') setOpen('limit');
       else notify(e.message);
