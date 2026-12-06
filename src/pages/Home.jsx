@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { UserRoundPlus, ArrowRight, BadgeIndianRupee, Calculator, Code, GraduationCap, HardHat, Headphones, HeartPulse, Megaphone, Palette, Truck, UsersRound, FolderOpen, BriefcaseBusiness, ChartColumn, Boxes, Settings2, CalendarCheck2, CalendarClock, Sparkles, LaptopMinimal, Landmark, FileText, Download } from 'lucide-react';
+import { useState } from 'react';
+import { UserRoundPlus, ArrowRight, BadgeIndianRupee, Calculator, Code, GraduationCap, HardHat, Headphones, HeartPulse, Megaphone, Palette, Truck, UsersRound, FolderOpen, BriefcaseBusiness, ChartColumn, Boxes, Settings2, CalendarCheck2, CalendarClock, Sparkles, LaptopMinimal, Landmark, FileText, Download , BookOpen,Flame,TrendingUp,CalendarDays} from 'lucide-react';
 import MyInterviewCard from '../components/MyInterviewCard';
 import RealJobCard from '../components/RealJobCard';
 import { useJobs } from '../context/JobsContext';
@@ -16,6 +17,7 @@ import ProfileProgress from '../components/ProfileProgress';
 import { useLang } from '../i18n';
 import { useInstall } from '../lib/useInstall';
 
+
 const ICONS = {
   'IT & Software': Code, 'Customer Support': Headphones, 'Office & Admin': FolderOpen, Marketing: Megaphone,
   Engineering: HardHat, 'Accounts & Finance': Calculator, Sales: BadgeIndianRupee, HR: UsersRound,
@@ -23,14 +25,17 @@ const ICONS = {
   'Data & Analytics': ChartColumn, Product: Boxes, Operations: Settings2,
 };
 const POPULAR = [['Fresher', 'exp=fresher'], ['Internship', 'type=Internship'], ['Work from home', 'mode=Remote'], ['Pune', 'l=Pune'], ['Mumbai', 'l=Mumbai'], ['Bengaluru', 'l=Bengaluru']];
-
 const QUICK = [
+  [
   ['/jobs?exp=fresher', GraduationCap, 'quick.freshers', 'blue'],
   ['/govt-jobs', Landmark, 'quick.govt', 'green'],
-  ['/resume', FileText, 'quick.resume', 'rose'],
   ['/jobs?mode=Remote', LaptopMinimal, 'quick.remote', 'teal'],
+  ],
+  [
+  ['/resume', FileText, 'Resume Builder', 'rose'],
   ['/interviews?tab=upcoming', CalendarCheck2, 'quick.interviews', 'gold'],
-  ['/prepare', Sparkles, 'quick.prepare', 'plum'],
+  ['/prepare', BookOpen, 'quick.prepare', 'plum'],
+  ]
 ];
 
 export default function Home() {
@@ -46,6 +51,7 @@ export default function Home() {
   const next = own.find((i) => startsAt(i) > new Date());
   const fresher = mixCompanies(live.filter((j) => j.entry), 6);
   const latest = mixCompanies(live, 9, 1);
+  const [activeInterviewTab, setActiveInterviewTab] = useState('today');
 
   return (
     <>
@@ -77,14 +83,26 @@ export default function Home() {
         </div>
       </div>
       <div className="wrap">
-        <nav className="quick" aria-label="Shortcuts">
-          {QUICK.map(([to, Icon, label, tone]) => <Link key={to} to={to}><span className={`qk ${tone}`}><Icon size={24} strokeWidth={1.9} /></span>{t(label)}</Link>)}
-        </nav>
+        <div className="quick-groups">
+  {QUICK.map((group, index) => (
+    <nav className="quick" key={index} aria-label="Shortcuts">
+      {group.map(([to, Icon, label, tone]) => (
+        <Link key={to} to={to}>
+          <span className={`qk ${tone}`}>
+            <Icon size={24} strokeWidth={1.9} />
+          </span>
+          {label === 'Resume Builder' ? label : t(label)}
+        </Link>
+      ))}
+    </nav>
+  ))}
+</div>
         {user && <ProfileProgress user={user} compact />}
         {(app.can || app.ios) && (
           <div className="banner install-card">
             <p><b>{t('pwa.title')}</b><span>{app.can ? t('pwa.why') : t('pwa.ios')}</span></p>
             {app.can && <button type="button" className="btn ghost" onClick={app.install}><Download size={18} />{t('pwa.install')}</button>}
+
           </div>
         )}
         <div className="feature-row">
@@ -95,7 +113,7 @@ export default function Home() {
           </Link>
           <Link to="/resume" className="card next-int">
             <span className="ic rose"><FileText size={24} /></span>
-            <span className="grow"><b>{t('home.resumeTitle')}</b>{t('home.resumeSub')}</span>
+            <span className="grow"> <b>Resume Builder</b><b>{t('home.resumeTitle')}</b>{t('home.resumeSub')}</span>
             <ArrowRight size={20} />
           </Link>
         </div>
@@ -114,14 +132,87 @@ export default function Home() {
           </div>
         )}
 
-        <section>
+       {/* <section>
           <div className="sec-head">
             <h2>{t('home.today')} <span className="count">{today.length + ownToday.length}</span></h2>
             <Link to="/interviews?tab=upcoming">{t('home.upcoming', { n: UPCOMING_DAYS })} ({upcoming.length + ownUpcoming.length})<ArrowRight size={17} /></Link>
           </div>
           <div className="grid short">{ownToday.map((i) => <MyInterviewCard key={i.id} item={i} />)}{today.map((j) => <InterviewCard key={j.id} job={j} />)}</div>
           {!today.length && !ownToday.length && <p className="muted">{t('home.noToday')}</p>}
-        </section>
+        </section> */}
+
+<section className="home-interviews">
+
+  {/* Today / Upcoming Tabs */}
+  <div className="interview-tabs">
+
+    <button
+      type="button"
+      className={`interview-tab ${activeInterviewTab === 'today' ? 'active' : ''}`}
+      onClick={() => setActiveInterviewTab('today')}
+    >
+      Today
+      <span className="tab-count">
+        {today.length + ownToday.length}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      className={`interview-tab ${activeInterviewTab === 'upcoming' ? 'active' : ''}`}
+      onClick={() => setActiveInterviewTab('upcoming')}
+    >
+      Upcoming 7 days
+      <span className="tab-count">
+        {upcoming.length + ownUpcoming.length}
+      </span>
+    </button>
+
+  </div>
+
+  {/* Interview Content */}
+  <div className="sec-head">
+    <h2>
+      {activeInterviewTab === 'today' ? 'Today' : 'Upcoming interviews'}
+    </h2>
+  </div>
+
+  <div className="grid short">
+    {activeInterviewTab === 'today' ? (
+      <>
+        {ownToday.map((i) => (
+          <MyInterviewCard key={i.id} item={i} />
+        ))}
+
+        {today.map((j) => (
+          <InterviewCard key={j.id} job={j} />
+        ))}
+      </>
+    ) : (
+      <>
+        {ownUpcoming.map((i) => (
+          <MyInterviewCard key={i.id} item={i} />
+        ))}
+
+        {upcoming.map((j) => (
+          <InterviewCard key={j.id} job={j} />
+        ))}
+      </>
+    )}
+  </div>
+
+  {/* Empty Message */}
+  {activeInterviewTab === 'today' &&
+    !today.length && !ownToday.length && (
+      <p className="muted">No interviews scheduled for today.</p>
+    )}
+
+  {activeInterviewTab === 'upcoming' &&
+    !upcoming.length && !ownUpcoming.length && (
+      <p className="muted">No upcoming interviews in the next 7 days.</p>
+    )}
+
+</section>
 
         {status === 'loading' && !live.length && <p className="empty" role="status">{t('home.loading')}</p>}
         {status === 'error' && !live.length && <div className="empty"><h2>{t('home.loadFail')}</h2><button type="button" className="btn" onClick={reload}>{t('home.retry')}</button></div>}

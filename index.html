@@ -14,11 +14,58 @@
     <meta name="description" content="Search jobs and government exams, build your resume, and track today's and upcoming interviews." />
     <link rel="preload" as="image" href="/splash.jpg" />
     <style>
-      #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 60% at 50% 100%, #0050e0 0%, transparent 60%), linear-gradient(#01206f, #012a8f 55%, #0040c4); transition: opacity .45s ease; }
+      {/* #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 60% at 50% 100%, #0050e0 0%, transparent 60%), linear-gradient(#01206f, #012a8f 55%, #0040c4); transition: opacity .45s ease; }
       #splash.splash-out { opacity: 0; pointer-events: none; }
       #splash .splash-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
       @media (max-aspect-ratio: 10/16) { #splash .splash-img { object-fit: cover; } }
-      html.splash-on, html.splash-on body { overflow: hidden; }
+      html.splash-on, html.splash-on body { overflow: hidden; } */}
+
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(120% 60% at 50% 100%, #0050e0 0%, transparent 60%),
+    linear-gradient(#01206f, #012a8f 55%, #0040c4);
+  transition: opacity .45s ease;
+}
+
+#splash.splash-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#splash .splash-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+}
+
+/* Mobile screens */
+@media (max-width: 768px) {
+  #splash .splash-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+  }
+}
+
+html.splash-on,
+html.splash-on body {
+  overflow: hidden;
+  width: 100%;
+}
+
     </style>
     <title>JobNexa24: Find, Apply, Grow. Jobs and interviews for students</title>
   </head>

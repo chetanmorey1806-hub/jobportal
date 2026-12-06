@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BriefcaseBusiness, CalendarCheck2, Check, FileText, Lock, Mail, MailCheck, MapPin, Phone, ShieldCheck, Sparkles, UserRound, UserRoundPlus } from 'lucide-react';
+import { BriefcaseBusiness, CalendarCheck2, Check, FileText, Lock, Mail, MailCheck, MapPin, Phone, ShieldCheck, BookOpen, UserRound, UserRoundPlus } from 'lucide-react';
 import AuthShell from '../components/AuthShell';
 import Input from '../components/Input';
 import { FREE_APPLICATIONS, SUBSCRIPTION_ENABLED } from '../config';
@@ -89,7 +89,7 @@ export default function Register() {
         <p className="auth2-perks">
           <span><BriefcaseBusiness size={14} />{SUBSCRIPTION_ENABLED ? `${FREE_APPLICATIONS} free applications` : 'Unlimited free applications'}</span>
           <span><CalendarCheck2 size={14} />Interview tracker</span>
-          <span><Sparkles size={14} />Free practice</span>
+          <span><BookOpen size={14} />Free practice</span>
         </p>
       )}
       {confirmFor ? (
@@ -146,8 +146,8 @@ export default function Register() {
             </div>
           </>
         )}
-        <p className="auth2-or">Already have an account?</p>
-        <Link className="btn ghost auth2-alt" to="/login" state={state}>Log in</Link>
+        {/*<p className="auth2-or">Already have an account?</p>
+        <Link className="btn ghost auth2-alt" to="/login" state={state}>Log in</Link> */}
       </form>
       )}
       <p className="auth2-safe"><ShieldCheck size={16} />Your resume and details stay private.</p>

@@ -25,7 +25,7 @@ export default function Login() {
   };
 
   return (
-    <AuthShell icon={LogIn} title="Welcome back" subtitle="Log in to apply for jobs and track your interviews.">
+    <AuthShell icon={LogIn} title="Welcome" subtitle="Log in to apply for jobs and track your interviews.">
       <form className="auth2-form" onSubmit={submit} noValidate>
         {!configured && <NotSetUp />}
         <Input label="Email" icon={Mail} type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />

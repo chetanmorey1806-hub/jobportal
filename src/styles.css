@@ -536,3 +536,97 @@ h1, h2, h3, .logo, .price, .datebox b, .week b { font-family: var(--display); le
 /* Small phones: profile is already in the menu and the bottom bar */
 @media (max-width: 399px) { .top .avatar { display: none; } }
 .detail-body > .demo-note { margin-bottom: 12px; }
+
+/* Today and Upcoming Interview Tabs */
+
+.home-interviews {
+  width: 100%;
+  margin: 25px 0 35px;
+}
+
+.interview-tabs {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 25px;
+}
+
+.interview-tab {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 10px;
+  border: none;
+  background: transparent;
+  color: #555;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.interview-tab.active {
+  color: #2459a6;
+}
+
+.interview-tab.active::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: #285ba5;
+  border-radius: 4px 4px 0 0;
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 50px;
+  background: #f1f2f4;
+  color: #333;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.interview-tab.active .tab-count {
+  background: #e9effb;
+  color: #2459a6;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 600px) {
+  .home-interviews {
+    margin: 20px 0 30px;
+  }
+
+  .interview-tabs {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+
+  .interview-tab {
+    font-size: 15px;
+    padding: 16px 5px;
+    gap: 8px;
+  }
+
+  .tab-count {
+    min-width: 27px;
+    height: 27px;
+    font-size: 13px;
+  }
+}

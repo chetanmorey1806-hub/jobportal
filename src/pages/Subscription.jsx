@@ -26,7 +26,7 @@ export default function Subscription() {
           {user && <p className="muted">{freeLeft} of {FREE_APPLICATIONS} left</p>}
         </div>
         <div className="card plan main-plan">
-          <h2><Crown size={20} />Premium</h2>
+          <h2><Crown size={20} color="#FFD700" fill="#FFD700" strokeWidth={2} />Premium</h2>
           <p className="price">₹{SUBSCRIPTION_PRICE}<small> for {SUBSCRIPTION_DAYS} days</small></p>
           <ul>
             <Item>Unlimited direct applications</Item>

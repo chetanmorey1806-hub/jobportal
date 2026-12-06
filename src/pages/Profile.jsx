@@ -59,15 +59,24 @@ export default function Profile() {
       {user.regNo && (
         <div className="card reg-card">
           <span className="reg-ic"><BadgeCheck size={22} /></span>
-          <p><span>Registration number</span><b>{user.regNo}</b></p>
+          <p>
+            <span>Registration number</span>
+            <b>{user.regNo}</b>
+          </p>
           <span className="reg-free">Free account · Unlimited applications</span>
         </div>
       )}
-      {SUBSCRIPTION_ENABLED && <div className="card plan-row">
-        <Crown size={22} />
-        <p><b>{premium ? t('plan.premiumPlan') : t('prof.freePlan')}</b><span>{premium ? t('prof.unlimited') : t('prof.freeLeft', { n: freeLeft, total: FREE_APPLICATIONS })}</span></p>
-        <Link to="/subscription">{premium ? t('prof.view') : t('prof.upgrade')}</Link>
-      </div>}
+
+      {SUBSCRIPTION_ENABLED && (
+        <div className="card plan-row">
+          <Crown size={22} color="#FFD700" fill="#FFD700" strokeWidth={2} />
+          <p>
+            <b>{premium ? t('plan.premiumPlan') : t('prof.freePlan')}</b>
+            <span>{premium ? t('prof.unlimited') : t('prof.freeLeft', { n: freeLeft, total: FREE_APPLICATIONS })}</span>
+          </p>
+          <Link to="/subscription">{premium ? t('prof.view') : t('prof.upgrade')}</Link>
+        </div>
+      )}
 
       <div className="card pad">
         <h2>{t('prof.resume')}</h2>

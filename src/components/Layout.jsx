@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { ArrowLeft, CalendarCheck2, Crown, House, Landmark, Search, Sparkles } from 'lucide-react';
-import { APP_NAME, SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, SUPPORT_EMAIL, TAGLINE } from '../config';
+import { ArrowLeft, CalendarCheck2, Crown, House, Landmark, Search, BookOpen } from 'lucide-react';
+import { APP_NAME,SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, SUPPORT_EMAIL, TAGLINE } from '../config';
 import { useAuth } from '../context/AuthContext';
 import BrandName from './BrandName';
 import MobileMenu from './MobileMenu';
@@ -15,7 +15,7 @@ const TABS = [
   ['/jobs', Search, 'tab.jobs'],
   ['/interviews', CalendarCheck2, 'tab.interviews'],
   ['/govt-jobs', Landmark, 'tab.govt'],
-  ['/prepare', Sparkles, 'tab.prepare'],
+  ['/prepare', BookOpen, 'tab.prepare'],
 ];
 
 function Logo() {
@@ -65,17 +65,22 @@ export default function Layout() {
         <div className="top-right">
           {SUBSCRIPTION_ENABLED && !loading && (!user || !premium) && (
             <Link to="/subscription" className={`plan-pill ${user ? '' : 'guest'}`}>
-              <Crown size={16} />
+              <Crown size={16} color="#FFD700" fill="#FFD700" strokeWidth={2} />
               {user ? t('plan.left', { n: freeLeft }) : t('plan.price', { n: SUBSCRIPTION_PRICE })}
             </Link>
           )}
-          {SUBSCRIPTION_ENABLED && user && premium && <Link to="/subscription" className="plan-pill gold"><Crown size={16} />{t('plan.premium')}</Link>}
+{SUBSCRIPTION_ENABLED && user && premium && (
+  <Link to="/subscription" className="plan-pill gold">
+    <Crown size={16} color="#FFD700" fill="#FFD700" strokeWidth={2} />
+    {t('plan.premium')}
+  </Link>
+)}
           {loading ? null : user ? (
             <ProfileMenu />
           ) : (
             <>
-              <Link to="/login" state={{ from }} className="link-strong">{t('auth.login')}</Link>
-              <Link to="/register" state={{ from }} className="btn small">{t('auth.register')}</Link>
+              <Link to="/login" state={{ from }} className="btn small">{t('auth.login')}</Link>
+            { /* <Link to="/register" state={{ from }} className="btn small">{t('auth.register')}</Link> */}
             </>
           )}
         </div>

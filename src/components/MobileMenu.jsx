@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Mail, Search, Sparkles, UserRoundPlus, X } from 'lucide-react';
-import { SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, SUPPORT_EMAIL } from '../config';
+import { Bookmark, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Search, BookOpen, UserRoundPlus, X, Mail } from 'lucide-react';
+import { SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, SUPPORT_EMAIL  } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../i18n';
 import { useInstall } from '../lib/useInstall';
@@ -15,7 +15,7 @@ const GROUPS = [
     ['/jobs?exp=fresher', GraduationCap, 'menu.fresher'],
     ['/jobs?mode=Remote', LaptopMinimal, 'menu.remote'],
     ['/interviews', CalendarCheck2, 'nav.interviews'],
-    ['/prepare', Sparkles, 'menu.prepare'],
+    ['/prepare',  BookOpen, 'menu.prepare'],
     ['/resume', FileText, 'nav.resume'],
   ]],
   ['menu.account', [
@@ -96,14 +96,69 @@ export default function MobileMenu({ from }) {
             {GROUPS.map(([title, links]) => (
               <div className="drawer-group" key={title || 'main'}>
                 {title && <p>{t(title)}</p>}
-                {links.map(([to, Icon, label], i) => (
-                  <Link key={to} to={to} style={{ '--d': i }} className={here === to ? 'on' : ''} aria-current={here === to ? 'page' : undefined} onClick={close}>
-                    <span className="drawer-ic"><Icon size={20} strokeWidth={1.9} /></span>
-                    <span className="drawer-label">{t(label)}</span>
-                    {to === '/subscription' && !premium && <span className="drawer-tag">₹{SUBSCRIPTION_PRICE}</span>}
-                    <ChevronRight size={18} className="drawer-go" />
-                  </Link>
-                ))}
+                
+{links.map(([to, Icon, label], i) => {
+  const isSubscription = to === '/subscription';
+
+  return (
+    <Link
+      key={to}
+      to={to}
+      style={{ '--d': i }}
+      className={`${here === to ? 'on' : ''} ${isSubscription ? 'subscription-menu' : ''}`}
+      aria-current={here === to ? 'page' : undefined}
+      onClick={close}
+    >
+     <span
+  className="drawer-ic"
+  style={isSubscription ? {
+    color: '#D99A00',
+    background: '#FFF0C2',
+    border: '1px solid #E5AE32'
+  } : undefined}
+>
+  <Icon
+    size={20}
+    strokeWidth={2.5}
+    fill={isSubscription ? '#D99A00' : 'none'}
+    color={isSubscription ? '#D99A00' : 'currentColor'}
+  />
+</span>
+
+      <span
+        className="drawer-label"
+        style={isSubscription ? {
+          color: '#00000',
+          fontWeight: 700
+        } : undefined}
+      >
+        {t(label)}
+      </span>
+
+      {isSubscription && !premium && (
+        <span
+          className="drawer-tag"
+          style={{
+            backgroundColor: '#DCFCE7',
+            color: '#15803D',
+            fontWeight: 700,
+            borderRadius: '20px',
+            padding: '4px 10px'
+          }}
+        >
+          ₹{SUBSCRIPTION_PRICE}
+        </span>
+      )}
+
+      <ChevronRight
+        size={18}
+        className="drawer-go"
+        style={isSubscription ? { color: '#706e6b' } : undefined}
+      />
+    </Link>
+  );
+})}
+
               </div>
             ))}
           </nav>
