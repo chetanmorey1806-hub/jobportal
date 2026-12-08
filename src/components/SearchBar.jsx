@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { MapPin, Search, X } from 'lucide-react';
+import { Clock3, MapPin, Search, X } from 'lucide-react';
+import { EXPERIENCE_OPTIONS } from '../lib/search';
 
 const titles = ['Software Engineer', 'Data Analyst', 'Intern', 'Sales', 'Customer Support', 'Marketing', 'HR', 'Designer', 'Accounts', 'QA'];
 const cities = ['Pune', 'Mumbai', 'Bengaluru', 'Hyderabad', 'Chennai', 'Gurugram', 'Noida', 'Delhi', 'Remote'];
@@ -22,15 +23,17 @@ export default function SearchBar() {
   const navigate = useNavigate();
   const urlQ = params.get('q') || '';
   const urlL = params.get('l') || '';
+  const urlExp = params.get('exp') || '';
   const [q, setQ] = useState(urlQ);
   const [l, setL] = useState(urlL);
-  useEffect(() => { setQ(urlQ); setL(urlL); }, [urlQ, urlL]);
+  const [exp, setExp] = useState(urlExp);
+  useEffect(() => { setQ(urlQ); setL(urlL); setExp(urlExp); }, [urlQ, urlL, urlExp]);
 
   const submit = (e) => {
     e.preventDefault();
     const next = new URLSearchParams(params); // keep active filters
     next.delete('job');
-    for (const [k, v] of [['q', q.trim()], ['l', l.trim()]]) v ? next.set(k, v) : next.delete(k);
+    for (const [k, v] of [['q', q.trim()], ['l', l.trim()], ['exp', exp]]) v ? next.set(k, v) : next.delete(k);
     navigate(`/jobs?${next}`);
   };
 
@@ -40,6 +43,13 @@ export default function SearchBar() {
         placeholder="Job title, skill or company" />
       <Field icon={<MapPin size={20} />} label="where" value={l} onChange={setL} list="dl-cities" options={cities}
         placeholder="City or “remote”" />
+      <label className="search-field experience-field">
+        <Clock3 size={20} aria-hidden="true" />
+        <select className="search-select" aria-label="Experience" value={exp} onChange={(e) => setExp(e.target.value)}>
+          <option value="">Experience</option>
+          {EXPERIENCE_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
       <button className="btn"><Search size={20} className="go-icon" aria-hidden="true" /><span className="go-text">Find jobs</span></button>
     </form>
   );

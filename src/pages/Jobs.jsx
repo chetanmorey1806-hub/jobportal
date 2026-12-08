@@ -8,7 +8,7 @@ import SearchBar from '../components/SearchBar';
 import { useJobs } from '../context/JobsContext';
 import { categories, jobs as samples, jobTypes, modes } from '../data/jobs';
 import { filterReal, uniqueValues } from '../lib/realSearch';
-import { filterJobs } from '../lib/search';
+import { EXPERIENCE_OPTIONS, filterJobs } from '../lib/search';
 import { useMedia } from '../lib/useMedia';
 
 const PAGE = 24;
@@ -17,7 +17,7 @@ const DAYS = ['days', 'Date posted', [['0', 'Today'], ['3', 'Last 3 days'], ['7'
 const SAMPLE_FILTERS = [
   DAYS,
   ['type', 'Job type', same(jobTypes)],
-  ['exp', 'Experience', [['fresher', 'Fresher'], ['experienced', 'Experienced']]],
+  ['exp', 'Experience', [...EXPERIENCE_OPTIONS, ['experienced', 'Experienced']]],
   ['sal', 'Pay', [['15000', '₹15,000+ a month'], ['25000', '₹25,000+ a month'], ['40000', '₹40,000+ a month']]],
   ['mode', 'Work mode', same(modes)],
   ['cat', 'Category', same(categories)],
@@ -30,7 +30,7 @@ export default function Jobs() {
   const sample = params.get('src') === 'sample';
   const filters = sample ? SAMPLE_FILTERS : [
     DAYS,
-    ['exp', 'Experience', [['fresher', 'Fresher / entry level']]],
+    ['exp', 'Experience', EXPERIENCE_OPTIONS],
     ['type', 'Job type', same(uniqueValues(live, 'type'))],
     ['mode', 'Work mode', same(uniqueValues(live, 'mode'))],
     ['cat', 'Category', same(uniqueValues(live, 'category'))],

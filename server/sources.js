@@ -39,6 +39,14 @@ const categoryOf = (title, dept = '') =>
   (CATEGORIES.find(([, re]) => re.test(title)) || CATEGORIES.find(([, re]) => re.test(dept)) || ['Other'])[0];
 
 const ENTRY = /\b(intern(ship)?|trainee|fresher|graduate|apprentice|junior|entry[- ]level|campus)\b/i;
+const minExperience = (text, entry) => {
+  const range = text.match(/\b(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\b/i);
+  const minimum = text.match(/\b(?:at least|minimum of|min(?:imum)?\.?)\s*(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)\b/i);
+  const plus = text.match(/\b(\d+(?:\.\d+)?)\s*\+\s*(?:years?|yrs?)\b/i);
+  const stated = text.match(/\b(\d+(?:\.\d+)?)\s*(?:years?|yrs?)\s+(?:of\s+)?(?:relevant\s+)?experience\b/i);
+  const value = range?.[1] || minimum?.[1] || plus?.[1] || stated?.[1];
+  return value ? Number(value) : entry ? 0 : null;
+};
 const typeOf = (raw = '', title = '') => {
   const s = `${raw} ${title}`;
   if (/\bintern(ship)?\b/i.test(s)) return 'Internship';
@@ -81,7 +89,7 @@ async function greenhouse(board, company) {
   return jobs.filter((j) => isIndia(j.location?.name || '')).map((j) => ({
     id: `gh-${board}-${j.id}`, company, title: j.title.trim(), place: fixCity(j.location.name),
     mode: /remote/i.test(j.location.name) ? 'Remote' : /hybrid/i.test(j.location.name) ? 'Hybrid' : '',
-    type: typeOf('', j.title), entry: ENTRY.test(j.title), category: categoryOf(j.title),
+    type: typeOf('', j.title), entry: ENTRY.test(j.title), minExp: minExperience(j.title, ENTRY.test(j.title)), category: categoryOf(j.title),
     postedAt: iso(j.first_published || j.updated_at), applyUrl: https(j.absolute_url), source: `${company} careers`,
     _detail: `https://boards-api.greenhouse.io/v1/boards/${board}/jobs/${j.id}`,
   }));
@@ -91,10 +99,12 @@ async function lever(site, company) {
   const jobs = await getJson(`https://api.lever.co/v0/postings/${site}?mode=json`);
   return jobs.filter((j) => j.country === 'IN' || isIndia(j.categories?.location || '')).map((j) => {
     const c = j.categories || {};
+    const entry = ENTRY.test(j.text);
+    const description = [j.description, ...(j.lists || []).map((l) => `${l.text} ${l.content}`), j.additional].filter(Boolean).join(' ');
     return {
       id: `lv-${site}-${j.id}`, company, title: j.text.trim(), place: fixCity(c.location || 'India'),
       mode: { remote: 'Remote', hybrid: 'Hybrid', onsite: 'On-site', 'on-site': 'On-site' }[j.workplaceType] || '',
-      type: typeOf(c.commitment, j.text), entry: ENTRY.test(j.text), category: categoryOf(j.text, `${c.department || ''} ${c.team || ''}`),
+      type: typeOf(c.commitment, j.text), entry, minExp: minExperience(`${j.text} ${description}`, entry), category: categoryOf(j.text, `${c.department || ''} ${c.team || ''}`),
       postedAt: iso(j.createdAt), applyUrl: https(j.hostedUrl), source: `${company} careers`,
       _html: [j.description, ...(j.lists || []).map((l) => `<h3>${l.text}</h3>${l.content}`), j.additional].filter(Boolean).join('\n'),
     };
@@ -110,10 +120,11 @@ async function himalayas() {
       for (const j of jobs) {
         const salary = j.minSalary && j.currency
           ? `${j.currency} ${Number(j.minSalary).toLocaleString('en-IN')}${j.maxSalary ? ` – ${Number(j.maxSalary).toLocaleString('en-IN')}` : ''}${j.salaryPeriod ? ` (${j.salaryPeriod})` : ''}` : '';
+        const entry = ENTRY.test(j.title) || (j.seniority || []).includes('Entry-level');
         seen.set(j.guid, {
           id: `hm-${createHash('sha256').update(j.guid).digest('hex').slice(0, 16)}`,
           company: j.companyName, title: j.title.trim(), place: 'Remote, India', mode: 'Remote', salary,
-          type: typeOf(j.employmentType, j.title), entry: ENTRY.test(j.title) || (j.seniority || []).includes('Entry-level'),
+          type: typeOf(j.employmentType, j.title), entry, minExp: minExperience(`${j.title} ${j.description || ''} ${j.excerpt || ''}`, entry),
           category: categoryOf(j.title, (j.parentCategories || []).join(' ')),
           postedAt: iso(j.pubDate * 1000), expiresAt: j.expiryDate ? iso(j.expiryDate * 1000) : null,
           applyUrl: https(j.applicationLink), source: 'Himalayas', sourceUrl: 'https://himalayas.app', _html: j.description || j.excerpt || '',

@@ -1,11 +1,11 @@
-import { BriefcaseBusiness, CalendarCheck2, CircleCheck, ShieldCheck, Sparkles } from 'lucide-react';
+import { BriefcaseBusiness, CalendarCheck2, CircleCheck, ShieldCheck, BookOpen } from 'lucide-react';
 import BrandName from './BrandName';
 import './auth.css';
 
 const POINTS = [
   [BriefcaseBusiness, 'Live jobs from official company pages'],
   [CalendarCheck2, 'Today’s and next 7 days’ interviews in one place'],
-  [Sparkles, 'Free interview practice: questions, quizzes, mock'],
+  [BookOpen, 'Free interview practice: questions, quizzes, mock'],
   [ShieldCheck, 'Your resume and details stay private'],
 ];
 

@@ -9,7 +9,6 @@ import ProfileMenu from './ProfileMenu';
 import { useLang } from '../i18n';
 import { useScrollDir } from '../lib/useScrollDir';
 import './nav.css';
-
 const TABS = [
   ['/', House, 'tab.home'],
   ['/jobs', Search, 'tab.jobs'],
