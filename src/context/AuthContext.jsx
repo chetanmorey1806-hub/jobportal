@@ -6,6 +6,15 @@ import * as api from '../lib/api';
 const Ctx = createContext(null);
 export const useAuth = () => useContext(Ctx);
 
+// For the admin's Students list: one "open" per device per day is enough.
+const todayKey = () => new Date().toLocaleDateString('en-CA');
+function noteOpen(id, kind = 'open') {
+  const key = `jn-open-${id}`;
+  if (kind === 'open' && localStorage.getItem(key) === todayKey()) return;
+  try { localStorage.setItem(key, todayKey()); } catch { /* private mode */ }
+  api.logEvent(id, kind);
+}
+
 const isPremium = (u) => Boolean(u?.subscription && new Date(u.subscription.endsAt) > new Date());
 const freeUsed = (u) => u.applications.filter((a) => a.plan === 'free').length;
 
@@ -39,7 +48,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     let alive = true;
-    api.getSessionUser().then((u) => alive && load(u)).catch((e) => alive && notify(e.message)).finally(() => alive && setLoading(false));
+    api.getSessionUser().then((u) => { if (u) noteOpen(u.id); return alive && load(u); }).catch((e) => alive && notify(e.message)).finally(() => alive && setLoading(false));
     // Supabase calls this on login, logout, token refresh and email changes (also from other tabs).
     const stop = api.onAuthChange((event, authUser) => {
       if (event === 'SIGNED_OUT') setUser(null);
@@ -88,6 +97,7 @@ export function AuthProvider({ children }) {
       async register(form, resumeFile) {
         const { user: authUser, needsConfirm } = await api.signUp(form);
         if (needsConfirm) return { needsConfirm: true };
+        noteOpen(authUser.id, 'register');
         let resumeError = null;
         if (resumeFile) { try { await api.uploadResume(authUser.id, resumeFile); } catch (e) { resumeError = e.message; } }
         await load(authUser);
@@ -97,6 +107,7 @@ export function AuthProvider({ children }) {
       async registerEmployer(form) {
         const { user: authUser, needsConfirm } = await api.signUpEmployer(form);
         if (needsConfirm) return { needsConfirm: true };
+        noteOpen(authUser.id, 'register');
         await load(authUser);
         return { needsConfirm: false };
       },
@@ -113,7 +124,11 @@ export function AuthProvider({ children }) {
         await api.applyPosted(job.dbId, note);
         setUser((now) => ({ ...now, postedApps: [{ jobId: job.id, status: 'applied', appliedAt: new Date().toISOString(), job }, ...(now.postedApps || [])] }));
       },
-      async login(email, password) { await load(await api.signIn(email, password)); },
+      async login(email, password) {
+        const authUser = await api.signIn(email, password);
+        noteOpen(authUser.id, 'login');
+        await load(authUser);
+      },
       async logout() { await api.signOut(); setUser(null); },
       sendReset: api.sendReset,
       setPassword: api.setPassword,

@@ -344,3 +344,19 @@ export async function adminJobs(status) {
   if (status) q = q.eq('status', status);
   return check(await q).map(toPosted);
 }
+
+// ---------- Student activity (supabase/student-activity.sql) ----------
+// Notes a registration, login or app open with the device. Never throws: activity is not worth an error.
+export async function logEvent(userId, kind) {
+  if (!supabase || !userId) return;
+  try {
+    const { deviceInfo } = await import('./device');
+    await supabase.from('login_events').insert({ user_id: userId, kind, ...(await deviceInfo()) });
+  } catch { /* table not set up yet, or offline */ }
+}
+
+export const adminStudentSummary = async () => check(await db().rpc('admin_student_summary'));
+export async function adminStudents(q = '', limit = 50, offset = 0) {
+  return check(await db().rpc('admin_students', { p_q: q, p_limit: limit, p_offset: offset })) || [];
+}
+export const adminStudentEvents = async (id) => check(await db().rpc('admin_student_events', { p_user: id })) || [];

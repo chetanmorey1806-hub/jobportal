@@ -75,3 +75,34 @@
 /* Header link for guests (desktop only, the menu has it on phones) */
 .for-emp { display: none; }
 @media (min-width: 900px) { .for-emp { display: inline-flex; margin-right: 6px; } }
+
+/* Admin → Students */
+.st-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 8px; }
+.st-search { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--mid); }
+.st-search input { flex: 1; border: 0; outline: 0; font: inherit; background: none; min-width: 0; }
+.st-search:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+.st-count { margin: 0 0 10px; }
+.st-card { padding: 16px; margin-bottom: 12px; display: grid; gap: 10px; }
+.st-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.st-top h3 { margin: 0 0 4px; font-size: 17px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.st-top p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.st-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.st-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: #fff; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.st-icon:hover { transform: translateY(-1px); box-shadow: var(--lift); }
+.st-icon.wa { background: #e9fbf0; border-color: #b7efcb; }
+.st-icon.mail { color: #d93025; background: #fdeeec; border-color: #f6c9c4; }
+.st-icon.call { color: var(--blue); background: var(--blue-soft); border-color: #c9d6fb; }
+.st-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin: 0; }
+.st-grid div { padding: 8px 10px; border-radius: 10px; background: var(--soft); }
+.st-grid dt { font-size: 12px; color: var(--mid); }
+.st-grid dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.st-grid small { display: block; font-weight: 400; color: var(--mid); font-size: 12.5px; }
+.st-history { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.st-history li { display: grid; grid-template-columns: 170px 190px 1fr; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); font-size: 14px; align-items: center; }
+.st-history li span { display: inline-flex; align-items: center; gap: 4px; }
+@media (max-width: 640px) { .st-history li { grid-template-columns: 1fr; gap: 2px; } }
+@media (max-width: 560px) {
+  .st-top { flex-direction: column; }
+  .st-top p { display: block; }
+  .st-top p svg { vertical-align: -2px; }
+}

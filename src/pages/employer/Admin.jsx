@@ -6,8 +6,9 @@ import { useJobs } from '../../context/JobsContext';
 import { adminCompanies, adminJobs, adminStats, deletePostedJob, setCompanyStatus, setPostedStatus } from '../../lib/api';
 import { expText, shortDate } from '../../components/PostedJobDetail';
 import { jobState } from './EmployerHome';
+import AdminStudents from './AdminStudents';
 
-const TABS = [['pending', 'Waiting for approval'], ['approved', 'Approved'], ['rejected', 'Not approved'], ['closed', 'Closed'], ['companies', 'Companies']];
+const TABS = [['pending', 'Waiting for approval'], ['students', 'Students'], ['approved', 'Approved'], ['rejected', 'Not approved'], ['closed', 'Closed'], ['companies', 'Companies']];
 
 function JobRow({ job, onDone }) {
   const { notify } = useAuth();
@@ -117,7 +118,7 @@ export default function Admin() {
 
   const load = useCallback(() => {
     adminStats().then(setStats).catch((e) => notify(e.message));
-    if (tab !== 'companies') { setJobs(null); adminJobs(tab).then(setJobs).catch((e) => notify(e.message)); }
+    if (tab !== 'companies' && tab !== 'students') { setJobs(null); adminJobs(tab).then(setJobs).catch((e) => notify(e.message)); }
   }, [tab, notify]);
   useEffect(() => { load(); }, [load]);
   const done = () => { load(); reloadPosted(); };
@@ -131,7 +132,7 @@ export default function Admin() {
         </div>
       </div>
       <div className="wrap lift">
-        {stats && (
+        {stats && tab !== 'students' && (
           <div className="emp-stats five">
             <div className="card"><b>{stats.students}</b><span>Students</span></div>
             <div className="card"><b>{stats.companies}</b><span>Companies</span></div>
@@ -147,7 +148,7 @@ export default function Admin() {
             </button>
           ))}
         </div>
-        {tab === 'companies' ? <Companies /> : !jobs ? <p className="empty" role="status">Loading jobs…</p>
+        {tab === 'students' ? <AdminStudents /> : tab === 'companies' ? <Companies /> : !jobs ? <p className="empty" role="status">Loading jobs…</p>
           : jobs.length === 0 ? <p className="muted">{tab === 'pending' ? 'Nothing to check. All caught up.' : 'No jobs here.'}</p>
             : jobs.map((j) => <JobRow key={j.dbId} job={j} onDone={done} />)}
       </div>
