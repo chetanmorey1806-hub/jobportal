@@ -12,8 +12,53 @@ export const dateTime = (iso) => (iso ? new Date(iso).toLocaleString('en-IN', {
   day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata',
 }) : '—');
 
-const waLink = (s) => `https://wa.me/91${s.mobile}?text=${encodeURIComponent(`Hello ${s.name}, this is JobNexa24.`)}`;
-const mailLink = (s) => `mailto:${s.email}?subject=${encodeURIComponent('JobNexa24')}&body=${encodeURIComponent(`Hello ${s.name},\n\n`)}`;
+// Ready-made messages for the WhatsApp and Email buttons. Edit the text here.
+// On WhatsApp, *text* shows in bold.
+const site = () => window.location.origin;
+const waText = (s) => [
+  `👋 Hello *${s.name}*,`,
+  '',
+  'Greetings from *JobNexa24*! 🎉',
+  s.reg_no && `Your registration number: *${s.reg_no}*`,
+  '',
+  'Everything on JobNexa24 is *100% free* for you:',
+  '✅ Apply to unlimited jobs',
+  '🏛️ Latest government job updates',
+  '📝 Build a professional resume in minutes',
+  '🎯 Prepare for interviews with practice tests',
+  '📅 Track all your interviews in one place',
+  '',
+  `🔗 Open JobNexa24: ${site()}`,
+  '',
+  'Keep your profile and resume updated so companies can reach you quickly. 💼',
+  'Need any help? Just reply to this message. 🙂',
+  '',
+  'All the best for your career! 🚀',
+  '— *Team JobNexa24*',
+].filter((x) => typeof x === 'string').join('\n'); // drops the reg. no. line when there is none
+const mailText = (s) => [
+  `Hello ${s.name},`,
+  '',
+  'Greetings from JobNexa24!',
+  s.reg_no && `Your registration number: ${s.reg_no}`,
+  '',
+  'Everything on JobNexa24 is 100% free for you:',
+  '- Apply to unlimited jobs',
+  '- Latest government job updates',
+  '- Build a professional resume in minutes',
+  '- Prepare for interviews with practice tests',
+  '- Track all your interviews in one place',
+  '',
+  `Open JobNexa24: ${site()}`,
+  '',
+  'Keep your profile and resume updated so companies can reach you quickly.',
+  'If you need any help, just reply to this email.',
+  '',
+  'All the best for your career!',
+  'Team JobNexa24',
+].filter((x) => typeof x === 'string').join('\n');
+const waLink = (s) => `https://wa.me/91${s.mobile}?text=${encodeURIComponent(waText(s))}`;
+const mailLink = (s) => `mailto:${s.email}?subject=${encodeURIComponent(`Welcome to JobNexa24, ${s.name}!`)}&body=${encodeURIComponent(mailText(s))}`;
 
 function HistoryList({ id }) {
   const [list, setList] = useState(null);
