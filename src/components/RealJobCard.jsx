@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CircleCheck, MapPin } from 'lucide-react';
+import { BadgeCheck, CircleCheck, MapPin } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { postedLabel } from '../lib/dates';
 import CompanyLogo from './CompanyLogo';
@@ -7,7 +7,7 @@ import SaveButton from './SaveButton';
 
 export default function RealJobCard({ job, to, selected, replace }) {
   const { user } = useAuth();
-  const applied = user?.tracked?.some((t) => t.job.id === job.id);
+  const applied = job.posted ? user?.postedApps?.some((a) => a.jobId === job.id) : user?.tracked?.some((t) => t.job.id === job.id);
   const chips = [
     job.salary && ['strong', job.salary],
     job.entry && job.type !== 'Internship' && ['strong', 'Entry level'],
@@ -21,6 +21,7 @@ export default function RealJobCard({ job, to, selected, replace }) {
         <div className="job-card-title">
           <h3><Link className="stretch" to={to || `/jobs/${job.id}`} replace={replace} preventScrollReset aria-current={selected || undefined}>{job.title}</Link></h3>
           <p className="co-name">{job.company}</p>
+          {job.posted && <span className="verified"><BadgeCheck size={14} />JobNexa24 Verified</span>}
         </div>
         <SaveButton job={job} />
       </div>
@@ -28,7 +29,7 @@ export default function RealJobCard({ job, to, selected, replace }) {
       {chips.length > 0 && <div className="chips">{chips.map(([tone, text]) => <span key={text} className={`chip ${tone}`}>{text}</span>)}</div>}
       <div className="job-foot">
         <span className="muted">
-          {job.postedDaysAgo != null && job.postedDaysAgo < 999 ? `${postedLabel(job.postedDaysAgo)} · ` : ''}via {job.source.replace(' careers', '')}
+          {job.postedDaysAgo != null && job.postedDaysAgo < 999 ? `${postedLabel(job.postedDaysAgo)} · ` : ''}{job.posted ? 'Apply on JobNexa24' : `via ${job.source.replace(' careers', '')}`}
         </span>
         {applied && <span className="job-line green"><CircleCheck size={16} />Applied</span>}
       </div>

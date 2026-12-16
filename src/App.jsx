@@ -18,20 +18,49 @@ import Register from './pages/Register';
 import ResetPassword from './pages/ResetPassword';
 import GovtJobs from './pages/GovtJobs';
 import ResumeBuilder from './pages/ResumeBuilder';
+import EmployerHome from './pages/employer/EmployerHome';
+import EmployerRegister from './pages/employer/EmployerRegister';
+import JobForm from './pages/employer/JobForm';
+import Applicants from './pages/employer/Applicants';
+import CompanyProfile from './pages/employer/CompanyProfile';
+import Admin from './pages/employer/Admin';
 
+// Student pages. A company account is sent to its dashboard instead.
 function Private({ children }) {
   const { user, loading } = useAuth();
   const loc = useLocation();
   if (loading) return <p className="empty" role="status">Loading…</p>;
-  return user ? children : <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
+  if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
+  return user.role === 'employer' ? <Navigate to="/employer" replace /> : children;
+}
+
+// Company pages. Logged-out visitors log in first; students see the "for companies" page.
+function Employer({ children }) {
+  const { user, loading } = useAuth();
+  const loc = useLocation();
+  if (loading) return <p className="empty" role="status">Loading…</p>;
+  if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
+  return user.role === 'employer' ? children : <Navigate to="/employer" replace />;
+}
+
+function AdminOnly({ children }) {
+  const { user, loading } = useAuth();
+  const loc = useLocation();
+  if (loading) return <p className="empty" role="status">Loading…</p>;
+  if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname + loc.search }} />;
+  return user.isAdmin ? children : <div className="wrap empty"><h1>This page is for JobNexa24 admins only</h1><Link className="btn" to="/">Go to home</Link></div>;
 }
 
 // Login/register pages: once signed in, go back to where the student came from.
+// Companies go to their dashboard unless they were already heading to a company page.
 function Guest({ children }) {
   const { user, loading } = useAuth();
   const loc = useLocation();
   if (loading) return <p className="empty" role="status">Loading…</p>;
-  return user ? <Navigate to={loc.state?.from || '/'} replace /> : children;
+  if (!user) return children;
+  const from = loc.state?.from || '/';
+  const to = user.role === 'employer' && !/^\/(employer|admin|jobs)/.test(from) ? '/employer' : from;
+  return <Navigate to={to} replace />;
 }
 
 function OldMyJobs() {
@@ -64,6 +93,13 @@ export default function App() {
         <Route path="login" element={<Guest><Login /></Guest>} />
         <Route path="reset-password" element={<ResetPassword />} />
         <Route path="register" element={<Guest><Register /></Guest>} />
+        <Route path="employer" element={<EmployerHome />} />
+        <Route path="employer/register" element={<Guest><EmployerRegister /></Guest>} />
+        <Route path="employer/post" element={<Employer><JobForm /></Employer>} />
+        <Route path="employer/profile" element={<Employer><CompanyProfile /></Employer>} />
+        <Route path="employer/jobs/:id" element={<Employer><Applicants /></Employer>} />
+        <Route path="employer/jobs/:id/edit" element={<Employer><JobForm key="edit" /></Employer>} />
+        <Route path="admin" element={<AdminOnly><Admin /></AdminOnly>} />
         <Route path="*" element={
           <div className="wrap empty"><h1>Page not found</h1><Link className="btn" to="/">Go to home</Link></div>
         } />

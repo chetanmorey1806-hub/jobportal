@@ -9,7 +9,7 @@ export const useAuth = () => useContext(Ctx);
 const isPremium = (u) => Boolean(u?.subscription && new Date(u.subscription.endsAt) > new Date());
 const freeUsed = (u) => u.applications.filter((a) => a.plan === 'free').length;
 
-const KEEP = ['id', 'title', 'company', 'place', 'type', 'mode', 'category', 'salary', 'entry', 'source', 'sourceUrl', 'applyUrl', 'postedAt', 'real'];
+const KEEP = ['id', 'dbId', 'posted', 'title', 'company', 'place', 'type', 'mode', 'category', 'salary', 'entry', 'source', 'sourceUrl', 'applyUrl', 'postedAt', 'real'];
 const snapshot = (job) => Object.fromEntries(KEEP.filter((k) => job[k] !== undefined).map((k) => [k, job[k]]));
 const flip = (list = [], key) => (list.includes(key) ? list.filter((x) => x !== key) : [...list, key]);
 // crypto.randomUUID needs https; this fallback keeps local testing over the network working.
@@ -93,6 +93,26 @@ export function AuthProvider({ children }) {
         await load(authUser);
         return { needsConfirm: false, resumeError };
       },
+      // Company sign-up (/employer/register).
+      async registerEmployer(form) {
+        const { user: authUser, needsConfirm } = await api.signUpEmployer(form);
+        if (needsConfirm) return { needsConfirm: true };
+        await load(authUser);
+        return { needsConfirm: false };
+      },
+      async updateEmployer(fields) {
+        const u = me();
+        await api.saveEmployer(u.id, fields);
+        setUser((now) => ({ ...now, ...fields, name: fields.contactName, mobile: fields.phone }));
+      },
+      // Apply to a job a company posted on JobNexa24. `job` is the posted job (id 'jn-…').
+      async applyPosted(job, note) {
+        const u = me();
+        if (u.role === 'employer') throw new Error('Company accounts cannot apply. Log in with a student account.');
+        if (u.postedApps?.some((a) => a.jobId === job.id)) throw new Error('You have already applied to this job.');
+        await api.applyPosted(job.dbId, note);
+        setUser((now) => ({ ...now, postedApps: [{ jobId: job.id, status: 'applied', appliedAt: new Date().toISOString(), job }, ...(now.postedApps || [])] }));
+      },
       async login(email, password) { await load(await api.signIn(email, password)); },
       async logout() { await api.signOut(); setUser(null); },
       sendReset: api.sendReset,
@@ -171,6 +191,7 @@ export function AuthProvider({ children }) {
       // The server checks the free limit; throws Error('LIMIT') when it is used up.
       async apply(jobId, details) {
         const u = me();
+        if (u.role === 'employer') throw new Error('Company accounts cannot apply. Log in with a student account.');
         if (u.applications.some((a) => a.jobId === jobId)) throw new Error('You have already applied to this job.');
         const { date, time } = jobById(jobId).interview;
         const plan = await api.applyDirect(jobId, { ...details, interviewDate: date, interviewTime: time });

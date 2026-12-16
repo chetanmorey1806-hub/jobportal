@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, ChevronDown, CircleUserRound, ClipboardList, Crown, LogOut } from 'lucide-react';
+import { Bookmark, Building2, ChevronDown, CirclePlus, CircleUserRound, ClipboardList, Crown, LayoutDashboard, LogOut, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { SUBSCRIPTION_ENABLED } from '../config';
 
@@ -22,12 +22,13 @@ export default function ProfileMenu() {
   }, [open]);
 
   const signOut = async () => { await logout(); window.location.assign('/'); };
-  const first = user.name.trim().split(/\s+/)[0];
+  const employer = user.role === 'employer';
+  const first = employer ? user.company : user.name.trim().split(/\s+/)[0];
 
   return (
     <div className="pmenu" ref={box}>
       <button type="button" className="pmenu-btn" aria-haspopup="menu" aria-expanded={open} aria-label="Account menu" onClick={() => setOpen(!open)}>
-        <span className="avatar" aria-hidden="true">{user.name.trim()[0].toUpperCase()}</span>
+        <span className="avatar" aria-hidden="true">{first.trim()[0].toUpperCase()}</span>
         <ChevronDown size={16} className="pmenu-chev" />
       </button>
       {open && (
@@ -36,23 +37,29 @@ export default function ProfileMenu() {
             <b>{first}</b>
             <span>{user.email}</span>
             {user.regNo && <small className="pmenu-reg">Reg. no. <b>{user.regNo}</b></small>}
-            {SUBSCRIPTION_ENABLED && <small>{premium ? 'Premium plan' : `${freeLeft} free applications left`}</small>}
+            {employer && <small>Company account · {user.contactName}</small>}
+            {SUBSCRIPTION_ENABLED && !employer && <small>{premium ? 'Premium plan' : `${freeLeft} free applications left`}</small>}
           </div>
-          <Link role="menuitem" to="/profile"><CircleUserRound size={18} />My profile</Link>
-          <Link role="menuitem" to="/applied-jobs"><ClipboardList size={18} />Applied jobs</Link>
-          <Link role="menuitem" to="/saved-jobs"><Bookmark size={18} />Saved jobs</Link>
-
-         {SUBSCRIPTION_ENABLED && (
-  <Link role="menuitem" to="/subscription">
-    <Crown
-      size={18}
-      color="#FFD700"
-      fill="#FFD700"
-      strokeWidth={2}
-    />
-    Subscription
-  </Link>
-)}
+          {employer ? (
+            <>
+              <Link role="menuitem" to="/employer"><LayoutDashboard size={18} />Dashboard</Link>
+              <Link role="menuitem" to="/employer/post"><CirclePlus size={18} />Post a job</Link>
+              <Link role="menuitem" to="/employer/profile"><Building2 size={18} />Company details</Link>
+            </>
+          ) : (
+            <>
+              <Link role="menuitem" to="/profile"><CircleUserRound size={18} />My profile</Link>
+              <Link role="menuitem" to="/applied-jobs"><ClipboardList size={18} />Applied jobs</Link>
+              <Link role="menuitem" to="/saved-jobs"><Bookmark size={18} />Saved jobs</Link>
+              {SUBSCRIPTION_ENABLED && (
+                <Link role="menuitem" to="/subscription">
+                  <Crown size={18} color="#FFD700" fill="#FFD700" strokeWidth={2} />
+                  Subscription
+                </Link>
+              )}
+            </>
+          )}
+          {user.isAdmin && <Link role="menuitem" to="/admin"><ShieldCheck size={18} />Admin panel</Link>}
           <button type="button" role="menuitem" className="pmenu-out" onClick={signOut}><LogOut size={18} />Log out</button>
         </div>
       )}

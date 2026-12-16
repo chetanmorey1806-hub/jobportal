@@ -84,6 +84,15 @@ export async function changeEmail(email) {
 export async function loadAccount(authUser) {
   const s = db();
   const id = authUser.id;
+  // Company accounts and admins (supabase/employers.sql). Errors here are ignored, so login keeps
+  // working before that file has been run.
+  const soft = (q) => q.then(({ data }) => data ?? null, () => null);
+  const [employer, admin] = await Promise.all([
+    soft(s.from('employers').select('*').eq('id', id).maybeSingle()),
+    soft(s.from('admins').select('user_id').eq('user_id', id).maybeSingle()),
+  ]);
+  if (employer) return employerAccount(authUser, employer, Boolean(admin));
+
   const [profile, sub, apps, saved, tracked, interviews, prep] = await Promise.all([
     s.from('profiles').select('*').eq('id', id).maybeSingle(),
     s.from('subscriptions').select('ends_at').eq('user_id', id).maybeSingle(),
@@ -94,8 +103,13 @@ export async function loadAccount(authUser) {
     s.from('prep_progress').select('data').eq('user_id', id).maybeSingle(),
   ].map((q) => q.then(check)));
   if (!profile) throw new Error('Your profile was not found. Please contact support.');
+  const postedApps = (await soft(s.from('job_applications')
+    .select('job_id, status, applied_at, job:posted_jobs(id, title, company, city, mode, type, status, last_date)')
+    .eq('student_id', id).order('applied_at', { ascending: false }))) || [];
   return {
     id,
+    role: 'student',
+    isAdmin: Boolean(admin),
     email: authUser.email,
     name: profile.name,
     mobile: profile.mobile,
@@ -113,6 +127,30 @@ export async function loadAccount(authUser) {
     tracked: tracked.map((t) => ({ job: t.job, appliedAt: t.applied_at, interviewDate: t.interview_date, interviewTime: hhmm(t.interview_time) })),
     interviews: interviews.map((i) => ({ ...i, time: hhmm(i.time), mode: i.mode || '', place: i.place || '', topic: i.topic || 'hr' })),
     prep: prep?.data || {},
+    postedApps: postedApps.map((a) => ({ jobId: `jn-${a.job_id}`, status: a.status, appliedAt: a.applied_at, job: a.job ? toPosted(a.job) : null })),
+  };
+}
+
+// A company account has none of the student lists; empty ones keep shared screens from breaking.
+function employerAccount(authUser, e, isAdmin) {
+  return {
+    id: authUser.id,
+    role: 'employer',
+    isAdmin,
+    email: authUser.email,
+    name: e.contact_name,
+    company: e.company,
+    contactName: e.contact_name,
+    phone: e.phone,
+    mobile: e.phone,
+    city: e.city || '',
+    website: e.website || '',
+    about: e.about || '',
+    status: e.status,
+    regNo: '',
+    resume: null,
+    subscription: null,
+    applications: [], saved: [], savedReal: [], tracked: [], interviews: [], prep: {}, postedApps: [],
   };
 }
 
@@ -168,3 +206,141 @@ export async function upsertInterview(id, { id: rowId, company, title, date, tim
 export const deleteInterview = async (rowId) => check(await db().from('interviews').delete().eq('id', rowId));
 
 export const savePrep = async (id, data) => check(await db().from('prep_progress').upsert({ user_id: id, data, updated_at: new Date().toISOString() }));
+
+// ---------- Jobs posted on JobNexa24 by companies (supabase/employers.sql) ----------
+const JOB_COLS = 'id, employer_id, company, title, city, mode, type, category, min_exp, salary_min, salary_max, openings, qualification, skills, description, last_date, status, reject_reason, created_at, updated_at, approved_at';
+const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
+export function salaryText(min, max) {
+  if (min && max) return min === max ? `${rupees(min)} a month` : `${rupees(min)} – ${rupees(max)} a month`;
+  if (min) return `From ${rupees(min)} a month`;
+  if (max) return `Up to ${rupees(max)} a month`;
+  return '';
+}
+
+// Same shape as a live job, so search, cards and saving work the same way. `posted: true` marks it.
+export function toPosted(r) {
+  const postedAt = r.approved_at || r.created_at;
+  return {
+    id: `jn-${r.id}`,
+    dbId: r.id,
+    posted: true,
+    title: r.title,
+    company: r.company,
+    place: r.city,
+    city: r.city,
+    mode: r.mode,
+    type: r.type,
+    category: r.category,
+    entry: r.min_exp === 0,
+    minExp: r.min_exp,
+    salaryMin: r.salary_min,
+    salaryMax: r.salary_max,
+    salary: salaryText(r.salary_min, r.salary_max),
+    openings: r.openings,
+    qualification: r.qualification || '',
+    skills: r.skills || '',
+    description: r.description || '',
+    lastDate: r.last_date,
+    status: r.status,
+    rejectReason: r.reject_reason || '',
+    postedAt,
+    postedDaysAgo: postedAt ? Math.max(0, Math.floor((Date.now() - new Date(postedAt)) / 86400000)) : 999,
+    createdAt: r.created_at,
+    source: 'JobNexa24',
+  };
+}
+
+// Approved jobs that are still open. Empty list when the tables are not set up yet.
+export async function listPostedJobs() {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from('posted_jobs').select(JOB_COLS)
+    .eq('status', 'approved').order('approved_at', { ascending: false }).limit(300);
+  return error ? [] : data.map(toPosted);
+}
+
+export async function getPostedJob(dbId) {
+  if (!/^[0-9a-f-]{36}$/i.test(dbId)) return null;
+  const data = check(await db().from('posted_jobs').select(JOB_COLS).eq('id', dbId).maybeSingle());
+  return data ? toPosted(data) : null;
+}
+
+export async function applyPosted(dbId, note) {
+  check(await db().rpc('apply_posted', { p_job: dbId, p_note: note || '' }));
+  // Email the company in the background (api/notify.js). A failure here never blocks the application.
+  try {
+    const { data } = await db().auth.getSession();
+    const token = data.session?.access_token;
+    if (token) fetch('/api/notify', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ jobId: dbId }) }).catch(() => {});
+  } catch { /* ignore */ }
+}
+
+// ---------- Company accounts ----------
+export async function signUpEmployer({ email, password, company, contactName, phone, city, website }) {
+  const data = check(await db().auth.signUp({
+    email: email.trim().toLowerCase(),
+    password,
+    options: {
+      emailRedirectTo: `${window.location.origin}/login`,
+      data: { role: 'employer', company: company.trim(), contact_name: contactName.trim(), phone, city: city.trim(), website: website.trim() },
+    },
+  }));
+  if (data.user && data.user.identities?.length === 0) throw new Error('This email is already registered. Log in instead.');
+  return { user: data.user, needsConfirm: !data.session };
+}
+
+export async function saveEmployer(id, f) {
+  check(await db().from('employers').update({
+    company: f.company.trim(), contact_name: f.contactName.trim(), phone: f.phone,
+    city: f.city.trim() || null, website: f.website.trim() || null, about: f.about.trim() || null,
+  }).eq('id', id));
+}
+
+const jobRow = (f) => ({
+  title: f.title.trim(), city: f.city.trim(), mode: f.mode, type: f.type, category: f.category,
+  min_exp: Number(f.minExp) || 0,
+  salary_min: f.salaryMin ? Number(f.salaryMin) : null,
+  salary_max: f.salaryMax ? Number(f.salaryMax) : null,
+  openings: Number(f.openings) || 1,
+  qualification: f.qualification.trim() || null,
+  skills: f.skills.trim() || null,
+  description: f.description.trim(),
+  last_date: f.lastDate,
+});
+
+export async function myPostedJobs(employerId) {
+  const s = db();
+  const [jobs, apps] = await Promise.all([
+    s.from('posted_jobs').select(JOB_COLS).eq('employer_id', employerId).order('created_at', { ascending: false }),
+    s.from('job_applications').select('job_id, status'),
+  ].map((q) => q.then(check)));
+  const count = {};
+  apps.forEach((a) => { count[a.job_id] = (count[a.job_id] || 0) + 1; });
+  return jobs.map((r) => ({ ...toPosted(r), applicants: count[r.id] || 0 }));
+}
+
+export async function createPostedJob(employerId, f) {
+  return toPosted(check(await db().from('posted_jobs').insert({ ...jobRow(f), employer_id: employerId, company: '-' }).select(JOB_COLS).single()));
+}
+export async function updatePostedJob(dbId, f) {
+  return toPosted(check(await db().from('posted_jobs').update(jobRow(f)).eq('id', dbId).select(JOB_COLS).single()));
+}
+export async function setPostedStatus(dbId, status, reason = null) {
+  return toPosted(check(await db().from('posted_jobs').update({ status, reject_reason: reason }).eq('id', dbId).select(JOB_COLS).single()));
+}
+export const deletePostedJob = async (dbId) => check(await db().from('posted_jobs').delete().eq('id', dbId));
+
+export async function jobApplicants(dbId) {
+  return check(await db().rpc('job_applicants', { p_job: dbId })) || [];
+}
+export const setApplicantStatus = async (dbId, studentId, status) =>
+  check(await db().rpc('set_applicant_status', { p_job: dbId, p_student: studentId, p_status: status }));
+
+// ---------- Admin ----------
+export const adminStats = async () => check(await db().rpc('admin_stats'));
+export const adminCompanies = async () => check(await db().rpc('admin_companies')) || [];
+export const setCompanyStatus = async (id, status) => check(await db().from('employers').update({ status }).eq('id', id));
+export async function adminJobs(status) {
+  let q = db().from('posted_jobs').select(JOB_COLS).order('created_at', { ascending: false }).limit(300);
+  if (status) q = q.eq('status', status);
+  return check(await q).map(toPosted);
+}

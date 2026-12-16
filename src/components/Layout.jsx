@@ -30,7 +30,7 @@ export default function Layout() {
   const { t } = useLang();
   const loc = useLocation();
   // Keep the return address when moving between login and register.
-  const authPage = ['/login', '/register'].includes(loc.pathname);
+  const authPage = ['/login', '/register', '/employer/register'].includes(loc.pathname);
   // Log in, register and password pages get a simple header with only the logo: nothing to distract.
   const focusPage = authPage || loc.pathname === '/reset-password';
   const from = loc.state?.from || (authPage ? '/' : loc.pathname + loc.search);
@@ -78,6 +78,7 @@ export default function Layout() {
             <ProfileMenu />
           ) : (
             <>
+              <Link to="/employer" className="link-strong for-emp">For employers</Link>
               <Link to="/login" state={{ from }} className="btn small">{t('auth.login')}</Link>
             { /* <Link to="/register" state={{ from }} className="btn small">{t('auth.register')}</Link> */}
             </>
@@ -96,6 +97,7 @@ export default function Layout() {
         <Link to="/prepare">{t('menu.prepare')}</Link>
         <Link to="/resume">{t('nav.resume')}</Link>
         {SUBSCRIPTION_ENABLED && <Link to="/subscription">{t('menu.subscription')}</Link>}
+        <Link to="/employer">For employers: post a job</Link>
         <a href={`mailto:${SUPPORT_EMAIL}`}>Support: {SUPPORT_EMAIL}</a>
       </footer>}
 

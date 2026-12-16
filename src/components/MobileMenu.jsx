@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Search, BookOpen, UserRoundPlus, X, Mail } from 'lucide-react';
+import { Bookmark, Building2, CirclePlus, LayoutDashboard, ShieldCheck, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Search, BookOpen, UserRoundPlus, X, Mail } from 'lucide-react';
 import { SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, SUPPORT_EMAIL  } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../i18n';
@@ -25,6 +25,21 @@ const GROUPS = [
     ...(SUBSCRIPTION_ENABLED ? [['/subscription', Crown, 'menu.subscription']] : []),
   ]],
 ];
+// Company accounts see their own pages instead of the student ones. Guests get a link for companies.
+const EMPLOYER_GROUP = ['Company', [
+  ['/employer', LayoutDashboard, 'Dashboard'],
+  ['/employer/post', CirclePlus, 'Post a job'],
+  ['/employer/profile', Building2, 'Company details'],
+]];
+const GUEST_GROUP = ['Companies', [['/employer', Building2, 'For employers: post a job']]];
+const ADMIN_LINK = ['/admin', ShieldCheck, 'Admin panel'];
+
+function groupsFor(user) {
+  if (!user) return [GROUPS[0], GUEST_GROUP];
+  const [main, account] = GROUPS;
+  const mine = user.role === 'employer' ? EMPLOYER_GROUP : account;
+  return [main, user.isAdmin ? [mine[0], [...mine[1], ADMIN_LINK]] : mine];
+}
 
 export default function MobileMenu({ from }) {
   const { user, loading, premium, freeLeft, logout } = useAuth();
@@ -79,9 +94,9 @@ export default function MobileMenu({ from }) {
               <button type="button" className="drawer-x" aria-label={t('menu.close')} onClick={close}><X size={22} /></button>
             </div>
             {user ? (
-              <Link to="/profile" className="drawer-user" onClick={close}>
+              <Link to={user.role === 'employer' ? '/employer' : '/profile'} className="drawer-user" onClick={close}>
                 <span className="drawer-avatar" aria-hidden="true">{user.name.trim()[0].toUpperCase()}</span>
-                <span className="drawer-who"><b>{user.name}</b><span>{user.regNo ? `Reg. no. ${user.regNo}` : SUBSCRIPTION_ENABLED ? (premium ? t('plan.premiumPlan') : t('plan.freeLeftLong', { n: freeLeft })) : 'Free account'}</span></span>
+                <span className="drawer-who"><b>{user.role === 'employer' ? user.company : user.name}</b><span>{user.role === 'employer' ? 'Company account' : user.regNo ? `Reg. no. ${user.regNo}` : SUBSCRIPTION_ENABLED ? (premium ? t('plan.premiumPlan') : t('plan.freeLeftLong', { n: freeLeft })) : 'Free account'}</span></span>
                 <ChevronRight size={20} />
               </Link>
             ) : loading ? null : (
@@ -93,7 +108,7 @@ export default function MobileMenu({ from }) {
           </div>
 
           <nav className="drawer-nav" aria-label="Menu">
-            {GROUPS.map(([title, links]) => (
+            {groupsFor(loading ? null : user).map(([title, links]) => (
               <div className="drawer-group" key={title || 'main'}>
                 {title && <p>{t(title)}</p>}
                 

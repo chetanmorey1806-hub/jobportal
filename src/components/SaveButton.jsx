@@ -6,13 +6,14 @@ export default function SaveButton({ job }) {
   const { user, loading, toggleSave, toggleSaveReal, notify } = useAuth();
   const navigate = useNavigate();
   const loc = useLocation();
-  const saved = Boolean(job.real ? user?.savedReal?.some((x) => x.id === job.id) : user?.saved.includes(job.id));
+  const live = job.real || job.posted; // live and company-posted jobs keep a small copy when saved
+  const saved = Boolean(live ? user?.savedReal?.some((x) => x.id === job.id) : user?.saved.includes(job.id));
 
   const click = () => {
     if (loading) return; // account still loading after a page refresh
     if (!user) return navigate('/login', { state: { from: loc.pathname + loc.search } });
     try {
-      if (job.real) toggleSaveReal(job);
+      if (live) toggleSaveReal(job);
       else toggleSave(job.id);
       notify(saved ? 'Removed from saved jobs' : 'Job saved');
     } catch (e) { notify(e.message); }

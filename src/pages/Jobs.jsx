@@ -4,6 +4,7 @@ import JobCard from '../components/JobCard';
 import JobDetail from '../components/JobDetail';
 import RealJobCard from '../components/RealJobCard';
 import RealJobDetail from '../components/RealJobDetail';
+import PostedJobDetail from '../components/PostedJobDetail';
 import SearchBar from '../components/SearchBar';
 import { useJobs } from '../context/JobsContext';
 import { categories, jobs as samples, jobTypes, modes } from '../data/jobs';
@@ -116,7 +117,9 @@ export default function Jobs() {
                 </div>
                 {wide && (
                   <div className="split-detail">
-                    {sample ? <JobDetail key={active.id} job={active} as="h2" /> : <RealJobDetail key={active.id} id={active.id} summary={active} as="h2" />}
+                    {sample ? <JobDetail key={active.id} job={active} as="h2" />
+                      : active.posted ? <PostedJobDetail key={active.id} id={active.id} summary={active} as="h2" />
+                        : <RealJobDetail key={active.id} id={active.id} summary={active} as="h2" />}
                   </div>
                 )}
               </div>

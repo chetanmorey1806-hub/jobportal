@@ -44,13 +44,14 @@ export default function Home() {
   const app = useInstall();
   const today = jobs.filter((j) => daysFromToday(j.interview.date) === 0);
   const upcoming = jobs.filter((j) => { const n = daysFromToday(j.interview.date); return n > 0 && n <= UPCOMING_DAYS; });
-  const { jobs: live, status, reload } = useJobs();
+  const { jobs: live, posted, status, reload } = useJobs();
   const own = myInterviews(user);
   const ownToday = own.filter(isToday);
   const ownUpcoming = own.filter(isUpcoming);
   const next = own.find((i) => startsAt(i) > new Date());
-  const fresher = mixCompanies(live.filter((j) => j.entry), 6);
-  const latest = mixCompanies(live, 9, 1);
+  const outside = live.filter((j) => !j.posted); // JobNexa24 jobs have their own section above
+  const fresher = mixCompanies(outside.filter((j) => j.entry), 6);
+  const latest = mixCompanies(outside, 9, 1);
   const [activeInterviewTab, setActiveInterviewTab] = useState('today');
 
   return (
@@ -97,7 +98,7 @@ export default function Home() {
     </nav>
   ))}
 </div>
-        {user && <ProfileProgress user={user} compact />}
+        {user && user.role !== 'employer' && <ProfileProgress user={user} compact />}
         {(app.can || app.ios) && (
           <div className="banner install-card">
             <p><b>{t('pwa.title')}</b><span>{app.can ? t('pwa.why') : t('pwa.ios')}</span></p>
@@ -216,6 +217,12 @@ export default function Home() {
 
         {status === 'loading' && !live.length && <p className="empty" role="status">{t('home.loading')}</p>}
         {status === 'error' && !live.length && <div className="empty"><h2>{t('home.loadFail')}</h2><button type="button" className="btn" onClick={reload}>{t('home.retry')}</button></div>}
+        {posted.length > 0 && (
+          <section>
+            <div className="sec-head"><h2>New on JobNexa24</h2><Link to="/jobs">{t('home.seeAll')}<ArrowRight size={17} /></Link></div>
+            <div className="grid short">{posted.slice(0, 6).map((j) => <RealJobCard key={j.id} job={j} />)}</div>
+          </section>
+        )}
         {[[t('home.fresherJobs'), fresher, '/jobs?exp=fresher'], [t('home.latest'), latest, '/jobs']].map(([title, list, to]) => list.length > 0 && (
           <section key={to}>
             <div className="sec-head"><h2>{title}</h2><Link to={to}>{t('home.seeAll')}<ArrowRight size={17} /></Link></div>

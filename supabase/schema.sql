@@ -205,3 +205,6 @@ grant execute on function public.email_registered(text) to anon, authenticated;
 
 -- ---------- Free unlimited applications + registration numbers ----------
 -- See supabase/free-access.sql (run it after this file on a new project).
+
+-- ---------- Company accounts, job posting, admin approval ----------
+-- See supabase/employers.sql (run it after free-access.sql).

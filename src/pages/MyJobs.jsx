@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Bookmark, ClipboardCheck } from 'lucide-react';
+import { BadgeCheck, Bookmark, ClipboardCheck } from 'lucide-react';
+import { STATUS_TEXT } from '../components/PostedJobDetail';
 import RealJobCard from '../components/RealJobCard';
 import TrackedCard from '../components/TrackedCard';
 import JobCard from '../components/JobCard';
@@ -25,7 +26,8 @@ export function AppliedJobs() {
   const { user } = useAuth();
   const applied = user.applications.map((a) => ({ ...a, job: jobById(a.jobId) })).filter((a) => a.job);
   const tracked = user.tracked || [];
-  const count = applied.length + tracked.length;
+  const posted = (user.postedApps || []).filter((a) => a.job);
+  const count = applied.length + tracked.length + posted.length;
 
   return (
     <>
@@ -36,6 +38,19 @@ export function AppliedJobs() {
         </div>
       </div>
       <div className="wrap lift">
+        {posted.map((a) => (
+          <article className="card row-card" key={a.jobId}>
+            <div>
+              <span className="verified"><BadgeCheck size={14} />JobNexa24 job</span>
+              <h3><Link className="stretch" to={`/jobs/${a.jobId}`}>{a.job.title}</Link></h3>
+              <p className="muted-dark">{a.job.company}, {a.job.city}</p>
+            </div>
+            <div className="row-side">
+              <p><b>Status:</b> <span className={`st st-${a.status}`}>{STATUS_TEXT[a.status] || 'Applied'}</span></p>
+              <p className="muted">Applied on {shortDate(a.appliedAt)}</p>
+            </div>
+          </article>
+        ))}
         {tracked.map((t) => <TrackedCard key={t.job.id} item={t} />)}
         {applied.map((a) => (
           <article className="card row-card" key={a.jobId}>

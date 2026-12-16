@@ -10,17 +10,18 @@ const POINTS = [
 ];
 
 // Shared frame for Log in and Register: a benefits panel on wide screens, a friendly header on phones.
-export default function AuthShell({ icon: Icon, title, subtitle, children }) {
+// `points` and `heading` replace the student benefits (used by the company sign-up page).
+export default function AuthShell({ icon: Icon, title, subtitle, children, heading, points = POINTS }) {
   return (
     <div className="auth2">
       <aside className="auth2-side">
         <p className="auth2-brand"><img src="/logo-white.png" alt="" width="29" height="36" /><BrandName /></p>
-        <h2>Find your first job, and get ready for the interview</h2>
+        <h2>{heading || 'Find your first job, and get ready for the interview'}</h2>
         <ul className="auth2-points">
-          {POINTS.map(([PIcon, text]) => <li key={text}><span><PIcon size={18} /></span>{text}</li>)}
+          {points.map(([PIcon, text]) => <li key={text}><span><PIcon size={18} /></span>{text}</li>)}
         </ul>
         {/* A small example of the interview tracker, for decoration only */}
-        <div className="auth2-demo" aria-hidden="true">
+        {!heading && <div className="auth2-demo" aria-hidden="true">
           <div className="auth2-demo-date"><small>Dec</small><b>4</b><small>Fri</small></div>
           <div className="auth2-demo-main">
             <span className="auth2-demo-tag">In 2 days</span>
@@ -29,7 +30,7 @@ export default function AuthShell({ icon: Icon, title, subtitle, children }) {
             <span className="auth2-demo-bar"><i /></span>
             <small className="auth2-demo-ok"><CircleCheck size={14} />6 of 8 ready</small>
           </div>
-        </div>
+        </div>}
       </aside>
 
       <div className="auth2-main">
