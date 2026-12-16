@@ -8,6 +8,7 @@ import MobileMenu from './MobileMenu';
 import ProfileMenu from './ProfileMenu';
 import { useLang } from '../i18n';
 import { useScrollDir } from '../lib/useScrollDir';
+import { useReveal } from '../lib/useReveal';
 import './nav.css';
 const TABS = [
   ['/', House, 'tab.home'],
@@ -35,6 +36,7 @@ export default function Layout() {
   const focusPage = authPage || loc.pathname === '/reset-password';
   const from = loc.state?.from || (authPage ? '/' : loc.pathname + loc.search);
   const scroll = useScrollDir();
+  useReveal(loc.pathname);
   // Which bottom tab is active, so the highlight can slide to it.
   const active = TABS.findIndex(([to]) => (to === '/' ? loc.pathname === '/' : loc.pathname === to || loc.pathname.startsWith(`${to}/`)));
   // Always show the bar again when the page changes.

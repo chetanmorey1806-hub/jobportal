@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Download, GraduationCap, History, Mail, MapPin, Phone, Search, Smartphone } from 'lucide-react';
+import { Activity, CalendarPlus, Download, GraduationCap, History, LogIn, Mail, MapPin, Phone, Search, Smartphone, TrendingUp } from 'lucide-react';
+import StatCard from '../../components/StatCard';
 import WhatsAppIcon from '../../components/WhatsAppIcon';
 import { useAuth } from '../../context/AuthContext';
 import { adminStudentEvents, adminStudents, adminStudentSummary } from '../../lib/api';
@@ -161,11 +162,11 @@ export default function AdminStudents() {
     <>
       {sum && (
         <div className="emp-stats five">
-          <div className="card"><b>{sum.total}</b><span>Students registered</span></div>
-          <div className="card"><b>{sum.today}</b><span>New today</span></div>
-          <div className="card"><b>{sum.week}</b><span>New in 7 days</span></div>
-          <div className="card"><b>{sum.active_today}</b><span>Active today</span></div>
-          <div className="card"><b>{sum.logins_today}</b><span>Logins today</span></div>
+          <StatCard icon={GraduationCap} value={sum.total} label="Students registered" tone="blue" />
+          <StatCard icon={CalendarPlus} value={sum.today} label="New today" tone="green" />
+          <StatCard icon={TrendingUp} value={sum.week} label="New in 7 days" tone="violet" />
+          <StatCard icon={Activity} value={sum.active_today} label="Active today" tone="teal" />
+          <StatCard icon={LogIn} value={sum.logins_today} label="Logins today" tone="gold" />
         </div>
       )}
       <div className="st-bar">

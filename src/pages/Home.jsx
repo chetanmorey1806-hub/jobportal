@@ -14,6 +14,10 @@ import { jobs } from '../data/jobs';
 import { countdown, isToday, isUpcoming, myInterviews, startsAt } from '../lib/interviews';
 import { daysFromToday, formatTime, friendlyDate, postedLabel } from '../lib/dates';
 import ProfileProgress from '../components/ProfileProgress';
+import HeroSlider from '../components/HeroSlider';
+import CountUp from '../components/CountUp';
+import { EXAMS } from '../data/govt';
+import { Award, BadgeCheck, Rocket, Target } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useInstall } from '../lib/useInstall';
 
@@ -57,10 +61,12 @@ export default function Home() {
   return (
     <>
       <div className="hero">
+        <div className="hero-fx" aria-hidden="true"><i className="orb o1" /><i className="orb o2" /><i className="orb o3" /><span className="hero-grid" /></div>
         <div className="hero-in">
         <div className="hero-copy">
+        <p className="hero-badge"><span className="pulse-dot" />Free for every student · Unlimited applications</p>
         {user && <p className="hello">{t('home.hi', { name: user.name.trim().split(/\s+/)[0] })}</p>}
-        <h1>{t('home.find')} <em>{t('home.firstJob')}</em>{t('home.findEnd')}</h1>
+        <h1>{t('home.find')} <em className="shine">{t('home.firstJob')}</em>{t('home.findEnd')}</h1>
         <p className="hero-sub">{live.length ? t('home.live', { n: live.length.toLocaleString('en-IN') }) : t('home.liveNone')}</p>
         <SearchBar />
         <div className="popular wide-only">
@@ -72,14 +78,28 @@ export default function Home() {
             <span>{t('home.createWhy')}</span>
           </div>
         )}
+        <ul className="hero-stats" aria-label="JobNexa24 in numbers">
+          <li><b><CountUp value={live.length} />+</b><span>Live jobs</span></li>
+          <li><b><CountUp value={EXAMS.length} />+</b><span>Govt exams</span></li>
+          <li><b><CountUp value={100} />%</b><span>Free</span></li>
+          <li><b><CountUp value={5} /> min</b><span>Resume</span></li>
+        </ul>
         </div>
-        <div className="hero-tickets" aria-hidden="true">
-          {fresher.slice(0, 3).map((j) => (
-            <div className="mini" key={j.id}>
-              <CompanyLogo name={j.company} />
-              <div><b>{j.title}</b><span>{j.company}. {postedLabel(j.postedDaysAgo)}</span></div>
-            </div>
-          ))}
+        <div className="hero-art" aria-hidden="true">
+          <span className="float-badge b1"><Rocket size={20} /></span>
+          <span className="float-badge b2"><BadgeCheck size={20} /></span>
+          <span className="float-badge b3"><Award size={20} /></span>
+          <span className="float-badge b4"><Target size={20} /></span>
+          <div className="hero-tickets">
+            <p className="tickets-head"><span className="pulse-dot" />Hiring now</p>
+            {(fresher.length ? fresher : live).slice(0, 3).map((j) => (
+              <div className="mini" key={j.id}>
+                <CompanyLogo name={j.company} />
+                <div><b>{j.title}</b><span>{j.company}. {postedLabel(j.postedDaysAgo)}</span></div>
+              </div>
+            ))}
+            {!live.length && <div className="mini skeleton"><span /><div><b /><span /></div></div>}
+          </div>
         </div>
         </div>
       </div>
@@ -98,6 +118,7 @@ export default function Home() {
     </nav>
   ))}
 </div>
+        <HeroSlider />
         {user && user.role !== 'employer' && <ProfileProgress user={user} compact />}
         {(app.can || app.ios) && (
           <div className="banner install-card">

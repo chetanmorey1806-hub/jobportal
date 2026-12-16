@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BriefcaseBusiness, Building2, CalendarClock, CirclePlus, LogIn, MapPin, Pencil, ShieldCheck, UsersRound } from 'lucide-react';
+import { BriefcaseBusiness, Building2, CalendarClock, CirclePlus, Hourglass, LogIn, MapPin, Pencil, Radio, ShieldCheck, UsersRound } from 'lucide-react';
+import StatCard from '../../components/StatCard';
 import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobsContext';
 import { myPostedJobs, setPostedStatus } from '../../lib/api';
@@ -81,9 +82,9 @@ function Dashboard() {
       <div className="wrap lift">
         {user.status === 'blocked' && <p className="notice error" role="alert">This company account is blocked. Your jobs are hidden. Please contact support.</p>}
         <div className="emp-stats">
-          <div className="card"><b>{live}</b><span>Live jobs</span></div>
-          <div className="card"><b>{pending}</b><span>Waiting for approval</span></div>
-          <div className="card"><b>{applicants}</b><span>Applicants</span></div>
+          <StatCard icon={Radio} value={live} label="Live jobs" tone="green" />
+          <StatCard icon={Hourglass} value={pending} label="Waiting for approval" tone="gold" />
+          <StatCard icon={UsersRound} value={applicants} label="Applicants" tone="blue" />
         </div>
 
         <div className="sec-head"><h2>Your jobs</h2><Link to="/employer/profile">Company details</Link></div>
@@ -100,7 +101,7 @@ function Dashboard() {
         {jobs?.map((j) => {
           const [key, label] = jobState(j);
           return (
-            <article className="card emp-job" key={j.dbId}>
+            <article className={`card emp-job accent-${key}`} key={j.dbId}>
               <div className="emp-job-main">
                 <span className={`st st-${key}`}>{label}</span>
                 <h3>{j.title}</h3>

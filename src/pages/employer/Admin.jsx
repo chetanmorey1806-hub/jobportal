@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Ban, Check, CirclePlus, Globe, Mail, MapPin, Phone, Trash2, UsersRound, X } from 'lucide-react';
+import { Ban, Building2, Check, CirclePlus, ClipboardCheck, Globe, GraduationCap, Hourglass, Mail, MapPin, Phone, Radio, Trash2, UsersRound, X } from 'lucide-react';
+import StatCard from '../../components/StatCard';
 import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobsContext';
 import { adminCompanies, adminJobs, adminStats, deletePostedJob, setCompanyStatus, setPostedStatus } from '../../lib/api';
@@ -32,7 +33,7 @@ function JobRow({ job, onDone }) {
     && act(() => deletePostedJob(job.dbId), 'Job deleted');
 
   return (
-    <article className="card emp-job admin-job">
+    <article className={`card emp-job admin-job accent-${key}`}>
       <div className="emp-job-main">
         <span className={`st st-${key}`}>{label}</span>
         <h3>{job.title}</h3>
@@ -134,11 +135,11 @@ export default function Admin() {
       <div className="wrap lift">
         {stats && tab !== 'students' && (
           <div className="emp-stats five">
-            <div className="card"><b>{stats.students}</b><span>Students</span></div>
-            <div className="card"><b>{stats.companies}</b><span>Companies</span></div>
-            <div className="card"><b>{stats.pending}</b><span>Waiting</span></div>
-            <div className="card"><b>{stats.live}</b><span>Live jobs</span></div>
-            <div className="card"><b>{stats.applications}</b><span>Applications</span></div>
+            <StatCard icon={GraduationCap} value={stats.students} label="Students" tone="blue" />
+            <StatCard icon={Building2} value={stats.companies} label="Companies" tone="violet" />
+            <StatCard icon={Hourglass} value={stats.pending} label="Waiting" tone="gold" />
+            <StatCard icon={Radio} value={stats.live} label="Live jobs" tone="green" />
+            <StatCard icon={ClipboardCheck} value={stats.applications} label="Applications" tone="rose" />
           </div>
         )}
         <div className="tabs admin-tabs" role="group" aria-label="Show">

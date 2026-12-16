@@ -12,6 +12,7 @@ import { LangProvider } from './i18n';
 // After App so it also wins over component styles (auth.css, nav.css).
 import './polish.css';
 import './employer.css';
+import './ui.css';
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
