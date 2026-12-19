@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BadgeCheck, CalendarClock, CircleCheck, FileText, GraduationCap, MapPin, UsersRound } from 'lucide-react';
+import { BadgeCheck, CalendarClock, CalendarDays, CircleCheck, Clock, FileText, GraduationCap, MapPin, UsersRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getPostedJob } from '../lib/api';
 import { postedLabel } from '../lib/dates';
@@ -10,6 +10,17 @@ import SaveButton from './SaveButton';
 
 export const shortDate = (d) => new Date(d.length === 10 ? `${d}T00:00:00` : d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 export const expText = (n) => (n ? `${n}+ ${n === 1 ? 'year' : 'years'} experience` : 'Freshers can apply');
+const clock = (t) => new Date(`2000-01-01T${t}`).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase();
+export const walkinDay = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+// "10:00 AM – 1:00 PM", "From 10:00 AM", or '' when no time was given.
+export function walkinTime(job) {
+  if (job.walkinFrom && job.walkinTo) return `${clock(job.walkinFrom)} – ${clock(job.walkinTo)}`;
+  if (job.walkinFrom) return `From ${clock(job.walkinFrom)}`;
+  if (job.walkinTo) return `Till ${clock(job.walkinTo)}`;
+  return '';
+}
+// Walk-in that has not happened yet (today counts).
+export const upcomingWalkin = (job) => Boolean(job.walkinDate) && job.walkinDate >= new Date().toLocaleDateString('en-CA');
 export const STATUS_TEXT = { applied: 'Applied', shortlisted: 'Shortlisted', interview: 'Interview', selected: 'Selected', rejected: 'Not selected' };
 
 function ApplyPosted({ job, onClose }) {
@@ -117,6 +128,18 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1' }) {
         </div>
       </div>
       <div className="detail-body">
+        {job.walkinDate && (
+          <div className={`walkin-box${upcomingWalkin(job) ? '' : ' past'}`}>
+            <span className="walkin-ic"><CalendarDays size={22} /></span>
+            <div>
+              <p className="walkin-tag">{upcomingWalkin(job) ? 'Walk-in interview' : 'Walk-in interview (date passed)'}</p>
+              <b>{walkinDay(job.walkinDate)}</b>
+              {walkinTime(job) && <span><Clock size={15} />{walkinTime(job)}</span>}
+              <span><MapPin size={15} />{job.walkinVenue || `${job.company}, ${job.city}`}</span>
+              {upcomingWalkin(job) && <small>Carry your resume and a photo ID. You can apply here first so the company knows you are coming.</small>}
+            </div>
+          </div>
+        )}
         <ul className="pj-facts">
           <li><UsersRound size={18} /><span>Openings</span><b>{job.openings}</b></li>
           <li><CalendarClock size={18} /><span>Last date to apply</span><b>{shortDate(job.lastDate)}</b></li>

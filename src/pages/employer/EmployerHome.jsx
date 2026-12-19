@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BriefcaseBusiness, Building2, CalendarClock, CirclePlus, Hourglass, LogIn, MapPin, Pencil, Radio, ShieldCheck, UsersRound } from 'lucide-react';
+import { ArrowRight, BadgeCheck, BriefcaseBusiness, Building2, CalendarClock, CalendarDays, CirclePlus, ClipboardCheck, GraduationCap, Hourglass, LogIn, MapPin, Megaphone, Pencil, Phone, Radio, ShieldCheck, Sparkles, UsersRound } from 'lucide-react';
 import StatCard from '../../components/StatCard';
 import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobsContext';
 import { myPostedJobs, setPostedStatus } from '../../lib/api';
-import { shortDate } from '../../components/PostedJobDetail';
-import { EMPLOYER_POINTS } from './EmployerRegister';
+import { shortDate, walkinDay, walkinTime } from '../../components/PostedJobDetail';
 
 const todayKey = () => new Date().toLocaleDateString('en-CA');
 // What the company sees for each job.
@@ -21,31 +20,64 @@ export function jobState(j) {
 }
 
 // Shown at /employer when nobody (or a student) is logged in.
+const FEATURES = [
+  [Megaphone, 'blue', 'Post vacancies free', 'Reach active students and freshers looking for their first job.'],
+  [UsersRound, 'violet', 'See every applicant', 'Registration number, contact details and resume in one list.'],
+  [ClipboardCheck, 'green', 'Shortlist and select', 'Move people to interview or selected with one tap.'],
+  [ShieldCheck, 'gold', 'Checked before it goes live', 'Our team reviews every job, so students trust what they see.'],
+];
+const STEPS = [
+  ['Register your company', 'Takes about 2 minutes'],
+  ['Post a vacancy', 'Role, salary, city and last date'],
+  ['Get applicants', 'Students apply after a quick review'],
+];
+
 function Landing({ student }) {
   return (
     <>
-      <div className="band">
-        <div className="wrap band-in">
-          <div>
-            <h1>Hire on JobNexa24</h1>
-            <p>Post vacancies free. Students apply with their registration number and resume.</p>
-          </div>
-        </div>
-      </div>
-      <div className="wrap lift narrow">
-        <div className="card emp-land">
-          <ul className="auth2-points emp-points">
-            {EMPLOYER_POINTS.map(([Icon, text]) => <li key={text}><span><Icon size={18} /></span>{text}</li>)}
-          </ul>
-          {student ? (
-            <p className="notice">You are logged in with a student account. Log out first, then register or log in with your company email.</p>
-          ) : (
-            <div className="actions two">
-              <Link className="btn" to="/employer/register"><Building2 size={18} />Register your company</Link>
-              <Link className="btn ghost" to="/login" state={{ from: '/employer' }}><LogIn size={18} />Company log in</Link>
+      <div className="band el-band">
+        <div className="wrap narrow el-hero">
+          <p className="el-badge"><Sparkles size={15} />100% free for companies</p>
+          <h1>Hire on <em>JobNexa24</em></h1>
+          <p className="el-sub">Post vacancies free. Students apply with their registration number and resume.</p>
+          {!student && (
+            <div className="el-cta">
+              <Link className="btn gold-btn" to="/employer/register"><Building2 size={18} />Register your company</Link>
+              <Link className="btn el-ghost" to="/login" state={{ from: '/employer' }}><LogIn size={18} />Company log in</Link>
             </div>
           )}
+          <ul className="el-trust">
+            <li><BadgeCheck size={16} />Verified jobs</li>
+            <li><GraduationCap size={16} />Ready students</li>
+            <li><Phone size={16} />Direct contact</li>
+          </ul>
         </div>
+      </div>
+      <div className="wrap lift narrow el-body">
+        {student && <p className="notice">You are logged in with a student account. Log out first, then register or log in with your company email.</p>}
+        <section className="card el-steps" aria-labelledby="el-steps-h">
+          <h2 id="el-steps-h">Start hiring in 3 steps</h2>
+          <ol>
+            {STEPS.map(([title, text], k) => (
+              <li key={title}><span className="el-num">{k + 1}</span><div><b>{title}</b><small>{text}</small></div></li>
+            ))}
+          </ol>
+        </section>
+        <h2 className="el-h">Why companies use JobNexa24</h2>
+        <div className="el-grid">
+          {FEATURES.map(([Icon, tone, title, text]) => (
+            <div className={`card el-feat tone-${tone}`} key={title}>
+              <span className="el-ic"><Icon size={22} /></span>
+              <div><b>{title}</b><p>{text}</p></div>
+            </div>
+          ))}
+        </div>
+        {!student && (
+          <div className="card el-end">
+            <div><b>Ready to post your first vacancy?</b><p>It is free. No payment, no limits.</p></div>
+            <Link className="btn" to="/employer/register">Get started<ArrowRight size={18} /></Link>
+          </div>
+        )}
       </div>
     </>
   );
@@ -107,6 +139,7 @@ function Dashboard() {
                 <h3>{j.title}</h3>
                 <p className="muted-dark"><MapPin size={15} /> {j.city} · {j.type} · {j.mode}</p>
                 <p className="muted"><CalendarClock size={15} /> Last date {shortDate(j.lastDate)} · Posted {shortDate(j.createdAt)}</p>
+                {j.walkinDate && <p className="muted walkin-line"><CalendarDays size={15} /> Walk-in {walkinDay(j.walkinDate)}{walkinTime(j) ? `, ${walkinTime(j)}` : ''}</p>}
                 {j.status === 'rejected' && j.rejectReason && <p className="error">Reason: {j.rejectReason}. Edit the job and save to send it again.</p>}
               </div>
               <div className="emp-job-side">

@@ -209,6 +209,18 @@ export const savePrep = async (id, data) => check(await db().from('prep_progress
 
 // ---------- Jobs posted on JobNexa24 by companies (supabase/employers.sql) ----------
 const JOB_COLS = 'id, employer_id, company, title, city, mode, type, category, min_exp, salary_min, salary_max, openings, qualification, skills, description, last_date, status, reject_reason, created_at, updated_at, approved_at';
+// Walk-in columns come from supabase/walkin.sql. Until it is run, jobs load and save without them.
+let walkinReady = true;
+const cols = () => (walkinReady ? `${JOB_COLS}, walkin_date, walkin_from, walkin_to, walkin_venue` : JOB_COLS);
+const noWalkin = (e) => e && /walkin/.test(e.message || '') && ['42703', 'PGRST204'].includes(e.code);
+// Runs a posted_jobs query; if the walk-in columns are missing it retries once without them.
+async function jobsQuery(run) {
+  const res = await run(cols());
+  if (!walkinReady || !noWalkin(res.error)) return res;
+  walkinReady = false;
+  return run(cols());
+}
+const walkClock = (t) => (t ? String(t).slice(0, 5) : '');
 const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
 export function salaryText(min, max) {
   if (min && max) return min === max ? `${rupees(min)} a month` : `${rupees(min)} – ${rupees(max)} a month`;
@@ -241,6 +253,10 @@ export function toPosted(r) {
     skills: r.skills || '',
     description: r.description || '',
     lastDate: r.last_date,
+    walkinDate: r.walkin_date || '',
+    walkinFrom: walkClock(r.walkin_from),
+    walkinTo: walkClock(r.walkin_to),
+    walkinVenue: r.walkin_venue || '',
     status: r.status,
     rejectReason: r.reject_reason || '',
     postedAt,
@@ -253,14 +269,14 @@ export function toPosted(r) {
 // Approved jobs that are still open. Empty list when the tables are not set up yet.
 export async function listPostedJobs() {
   if (!supabase) return [];
-  const { data, error } = await supabase.from('posted_jobs').select(JOB_COLS)
-    .eq('status', 'approved').order('approved_at', { ascending: false }).limit(300);
+  const { data, error } = await jobsQuery((c) => supabase.from('posted_jobs').select(c)
+    .eq('status', 'approved').order('approved_at', { ascending: false }).limit(300));
   return error ? [] : data.map(toPosted);
 }
 
 export async function getPostedJob(dbId) {
   if (!/^[0-9a-f-]{36}$/i.test(dbId)) return null;
-  const data = check(await db().from('posted_jobs').select(JOB_COLS).eq('id', dbId).maybeSingle());
+  const data = check(await jobsQuery((c) => db().from('posted_jobs').select(c).eq('id', dbId).maybeSingle()));
   return data ? toPosted(data) : null;
 }
 
@@ -305,12 +321,18 @@ const jobRow = (f) => ({
   skills: f.skills.trim() || null,
   description: f.description.trim(),
   last_date: f.lastDate,
+  ...(walkinReady && {
+    walkin_date: f.walkinDate || null,
+    walkin_from: (f.walkinDate && f.walkinFrom) || null,
+    walkin_to: (f.walkinDate && f.walkinTo) || null,
+    walkin_venue: (f.walkinDate && f.walkinVenue.trim()) || null,
+  }),
 });
 
 export async function myPostedJobs(employerId) {
   const s = db();
   const [jobs, apps] = await Promise.all([
-    s.from('posted_jobs').select(JOB_COLS).eq('employer_id', employerId).order('created_at', { ascending: false }),
+    jobsQuery((c) => s.from('posted_jobs').select(c).eq('employer_id', employerId).order('created_at', { ascending: false })),
     s.from('job_applications').select('job_id, status'),
   ].map((q) => q.then(check)));
   const count = {};
@@ -319,13 +341,13 @@ export async function myPostedJobs(employerId) {
 }
 
 export async function createPostedJob(employerId, f) {
-  return toPosted(check(await db().from('posted_jobs').insert({ ...jobRow(f), employer_id: employerId, company: '-' }).select(JOB_COLS).single()));
+  return toPosted(check(await jobsQuery(() => db().from('posted_jobs').insert({ ...jobRow(f), employer_id: employerId, company: '-' }).select(cols()).single())));
 }
 export async function updatePostedJob(dbId, f) {
-  return toPosted(check(await db().from('posted_jobs').update(jobRow(f)).eq('id', dbId).select(JOB_COLS).single()));
+  return toPosted(check(await jobsQuery(() => db().from('posted_jobs').update(jobRow(f)).eq('id', dbId).select(cols()).single())));
 }
 export async function setPostedStatus(dbId, status, reason = null) {
-  return toPosted(check(await db().from('posted_jobs').update({ status, reject_reason: reason }).eq('id', dbId).select(JOB_COLS).single()));
+  return toPosted(check(await jobsQuery((c) => db().from('posted_jobs').update({ status, reject_reason: reason }).eq('id', dbId).select(c).single())));
 }
 export const deletePostedJob = async (dbId) => check(await db().from('posted_jobs').delete().eq('id', dbId));
 
@@ -340,9 +362,10 @@ export const adminStats = async () => check(await db().rpc('admin_stats'));
 export const adminCompanies = async () => check(await db().rpc('admin_companies')) || [];
 export const setCompanyStatus = async (id, status) => check(await db().from('employers').update({ status }).eq('id', id));
 export async function adminJobs(status) {
-  let q = db().from('posted_jobs').select(JOB_COLS).order('created_at', { ascending: false }).limit(300);
-  if (status) q = q.eq('status', status);
-  return check(await q).map(toPosted);
+  return check(await jobsQuery((c) => {
+    const q = db().from('posted_jobs').select(c).order('created_at', { ascending: false }).limit(300);
+    return status ? q.eq('status', status) : q;
+  })).map(toPosted);
 }
 
 // ---------- Student activity (supabase/student-activity.sql) ----------

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, CalendarDays } from 'lucide-react';
 import Input from '../../components/Input';
 import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobsContext';
@@ -16,12 +16,14 @@ const EXP = [['0', 'Fresher (0 years)'], ['1', '1+ year'], ['2', '2+ years'], ['
 
 const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
 const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
-const EMPTY = { title: '', city: '', mode: 'On-site', type: 'Full-time', category: '', minExp: '0', salaryMin: '', salaryMax: '', openings: '1', qualification: '', skills: '', description: '', lastDate: '' };
+const EMPTY = { title: '', city: '', mode: 'On-site', type: 'Full-time', category: '', minExp: '0', salaryMin: '', salaryMax: '', openings: '1', qualification: '', skills: '', description: '', lastDate: '',
+  walkin: false, walkinDate: '', walkinFrom: '', walkinTo: '', walkinVenue: '' };
 
 const fromJob = (j) => ({
   title: j.title, city: j.city, mode: j.mode, type: j.type, category: j.category, minExp: String(j.minExp),
   salaryMin: j.salaryMin ? String(j.salaryMin) : '', salaryMax: j.salaryMax ? String(j.salaryMax) : '', openings: String(j.openings),
   qualification: j.qualification, skills: j.skills, description: j.description, lastDate: j.lastDate,
+  walkin: Boolean(j.walkinDate), walkinDate: j.walkinDate, walkinFrom: j.walkinFrom, walkinTo: j.walkinTo, walkinVenue: j.walkinVenue,
 });
 
 function checkJob(f) {
@@ -34,6 +36,11 @@ function checkJob(f) {
   if (f.description.trim().length < 30) e.description = 'Write at least 30 characters: work, timings, benefits.';
   if (!f.lastDate) e.lastDate = 'Pick the last date to apply.';
   else if (f.lastDate < today()) e.lastDate = 'The last date cannot be in the past.';
+  if (f.walkin) {
+    if (!f.walkinDate) e.walkinDate = 'Pick the walk-in interview date.';
+    else if (f.walkinDate < today()) e.walkinDate = 'The walk-in date cannot be in the past.';
+    if (f.walkinFrom && f.walkinTo && f.walkinTo <= f.walkinFrom) e.walkinTo = 'Must be later than the start time.';
+  }
   return e;
 }
 
@@ -73,7 +80,8 @@ export default function JobForm() {
     if (first) return e.currentTarget.elements[first]?.focus();
     setBusy(true);
     try {
-      const saved = id ? await updatePostedJob(id, f) : await createPostedJob(user.id, f);
+      const data = f.walkin ? f : { ...f, walkinDate: '' };
+      const saved = id ? await updatePostedJob(id, data) : await createPostedJob(user.id, data);
       reloadPosted();
       notify(saved.status === 'approved' ? 'Job is live for students' : 'Job sent for review. It goes live once approved.');
       navigate('/employer', { replace: true });
@@ -126,6 +134,23 @@ export default function JobForm() {
             <small className={errors.description ? 'error' : 'hint'}>{errors.description || `${f.description.length} / 5000`}</small>
           </div>
           <Input label="Last date to apply" type="date" min={today()} {...bind('lastDate')} />
+          <div className={`pj-walkin${f.walkin ? ' on' : ''}`}>
+            <label className="pj-switch">
+              <input type="checkbox" checked={f.walkin} onChange={(e) => setF({ ...f, walkin: e.target.checked, walkinDate: f.walkinDate || (e.target.checked ? f.lastDate : '') })} />
+              <span className="pj-switch-ui" aria-hidden="true" />
+              <span className="pj-switch-text"><CalendarDays size={18} /><span><b>Walk-in interview</b><small>Students can come directly on a date for the interview</small></span></span>
+            </label>
+            {f.walkin && (
+              <div className="pj-walkin-fields">
+                <Input label="Walk-in interview date" type="date" min={today()} {...bind('walkinDate')} />
+                <div className="pj-row">
+                  <Input label="From (optional)" type="time" {...bind('walkinFrom')} />
+                  <Input label="To (optional)" type="time" {...bind('walkinTo')} />
+                </div>
+                <Input label="Venue address (optional)" placeholder="Office address, floor, landmark" maxLength={300} {...bind('walkinVenue')} />
+              </div>
+            )}
+          </div>
           {fail && <p className="error" role="alert">{fail}</p>}
           <div className="actions two">
             <Link className="btn ghost" to="/employer">Cancel</Link>

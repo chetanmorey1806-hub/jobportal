@@ -173,7 +173,7 @@ export default function Home() {
       className={`interview-tab ${activeInterviewTab === 'today' ? 'active' : ''}`}
       onClick={() => setActiveInterviewTab('today')}
     >
-      Today
+      <span className="tab-label">Today</span>
       <span className="tab-count">
         {today.length + ownToday.length}
       </span>
@@ -184,7 +184,7 @@ export default function Home() {
       className={`interview-tab ${activeInterviewTab === 'upcoming' ? 'active' : ''}`}
       onClick={() => setActiveInterviewTab('upcoming')}
     >
-      Upcoming 7 days
+      <span className="tab-label">Upcoming 7 days</span>
       <span className="tab-count">
         {upcoming.length + ownUpcoming.length}
       </span>
@@ -197,6 +197,9 @@ export default function Home() {
     <h2>
       {activeInterviewTab === 'today' ? 'Today' : 'Upcoming interviews'}
     </h2>
+    <Link to={activeInterviewTab === 'today' ? '/interviews' : '/interviews?tab=upcoming'}>
+      {t('home.seeAll')}<ArrowRight size={17} />
+    </Link>
   </div>
 
   <div className="grid short">
