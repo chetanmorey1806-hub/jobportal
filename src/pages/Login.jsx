@@ -1,7 +1,7 @@
 import { APP_NAME } from '../config';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Lock, LogIn, Mail, ShieldCheck } from 'lucide-react';
+import { Lock, Mail, ShieldCheck } from 'lucide-react';
 import AuthShell from '../components/AuthShell';
 import Input from '../components/Input';
 import NotSetUp from '../components/NotSetUp';
@@ -25,7 +25,7 @@ export default function Login() {
   };
 
   return (
-    <AuthShell icon={LogIn} title="Welcome" subtitle="Log in to apply for jobs and track your interviews.">
+    <AuthShell logo title="Welcome" subtitle="Log in to apply for jobs and track your interviews.">
       <form className="auth2-form" onSubmit={submit} noValidate>
         {!configured && <NotSetUp />}
         <Input label="Email" icon={Mail} type="email" autoComplete="email" inputMode="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />

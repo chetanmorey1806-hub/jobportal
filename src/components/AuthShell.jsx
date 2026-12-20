@@ -11,7 +11,8 @@ const POINTS = [
 
 // Shared frame for Log in and Register: a benefits panel on wide screens, a friendly header on phones.
 // `points` and `heading` replace the student benefits (used by the company sign-up page).
-export default function AuthShell({ icon: Icon, title, subtitle, children, heading, points = POINTS }) {
+// `logo` shows the JobNexa24 logo in place of the icon (Log in page).
+export default function AuthShell({ icon: Icon, logo, title, subtitle, children, heading, points = POINTS }) {
   return (
     <div className="auth2">
       <aside className="auth2-side">
@@ -36,7 +37,9 @@ export default function AuthShell({ icon: Icon, title, subtitle, children, headi
       <div className="auth2-main">
         <div className="auth2-panel">
           <div className="auth2-head">
-            <span className="auth2-icon"><Icon size={24} /></span>
+            {logo
+              ? <span className="auth2-icon auth2-logo"><img src="/logo.png" alt="JobNexa24" width="32" height="40" /></span>
+              : <span className="auth2-icon"><Icon size={24} /></span>}
             <h1>{title}</h1>
             <p>{subtitle}</p>
           </div>
