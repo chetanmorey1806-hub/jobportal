@@ -36,3 +36,11 @@ for Production and Preview, then redeploy (Vite reads them at build time).
 - The free limit (5) is enforced in the `apply_direct` SQL function. If you change
   `FREE_APPLICATIONS` in `src/config.js`, change the 5 in `supabase/schema.sql` too and run it again.
 - Students log in with email and password. "Forgot password" sends a reset link.
+
+## Notifications (job alerts, application status, interview reminders)
+
+1. SQL Editor: run `supabase/notifications.sql` (after `employers.sql`, `walkin.sql` and `online-interview.sql`).
+2. Vercel → Environment Variables (Production), copy from your local `.env`: `VAPID_PRIVATE_KEY`, `CRON_SECRET`.
+   Also needed: `SUPABASE_SERVICE_ROLE_KEY`, and `GMAIL_USER` + `GMAIL_APP_PASSWORD` for email (see `api/_mail.js`).
+   Optional: `SITE_URL` (default https://jobnexa24.com), `MAIL_DAILY_LIMIT` (default 300).
+3. Redeploy. `vercel.json` runs `/api/deliver` every day at about 7:30 am and 6 pm India time.

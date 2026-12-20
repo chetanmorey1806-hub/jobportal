@@ -1,3 +1,7 @@
 {
-  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }],
+  "crons": [
+    { "path": "/api/deliver", "schedule": "0 2 * * *" },
+    { "path": "/api/deliver", "schedule": "30 12 * * *" }
+  ]
 }

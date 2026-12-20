@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import BrandName from './BrandName';
 import MobileMenu from './MobileMenu';
 import ProfileMenu from './ProfileMenu';
+import NotificationBell from './NotificationBell';
 import { useLang } from '../i18n';
 import { useScrollDir } from '../lib/useScrollDir';
 import { useReveal } from '../lib/useReveal';
@@ -77,7 +78,10 @@ export default function Layout() {
   </Link>
 )}
           {loading ? null : user ? (
-            <ProfileMenu />
+            <>
+              {user.role === 'student' && <NotificationBell userId={user.id} />}
+              <ProfileMenu />
+            </>
           ) : (
             <>
               <Link to="/employer" className="link-strong for-emp">For employers</Link>

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { FREE_APPLICATIONS, SUBSCRIPTION_ENABLED } from '../config';
 import { jobById } from '../data/jobs';
+import { syncPush, unlinkPush } from '../lib/push';
 import * as api from '../lib/api';
 
 const Ctx = createContext(null);
@@ -60,6 +61,10 @@ export function AuthProvider({ children }) {
     });
     return () => { alive = false; stop(); };
   }, [load, notify]);
+
+  // Keep phone notifications linked to the student who is logged in here.
+  const studentId = user?.role === 'student' ? user.id : null;
+  useEffect(() => { if (studentId) syncPush(); }, [studentId]);
 
   const value = useMemo(() => {
     const me = () => {
@@ -129,7 +134,7 @@ export function AuthProvider({ children }) {
         noteOpen(authUser.id, 'login');
         await load(authUser);
       },
-      async logout() { await api.signOut(); setUser(null); },
+      async logout() { if (user?.role === 'student') await unlinkPush(); await api.signOut(); setUser(null); },
       sendReset: api.sendReset,
       setPassword: api.setPassword,
       resumeLink: api.resumeLink,

@@ -15,6 +15,7 @@ import { formatTime, friendlyDate, postedLabel } from '../lib/dates';
 import ProfileProgress from '../components/ProfileProgress';
 import HeroSlider from '../components/HeroSlider';
 import HomeReviews from '../components/HomeReviews';
+import AlertPrompt from '../components/AlertPrompt';
 import CountUp from '../components/CountUp';
 import { EXAMS } from '../data/govt';
 import { Award, BadgeCheck, Rocket, Target } from 'lucide-react';
@@ -123,6 +124,7 @@ export default function Home() {
 </div>
         <HeroSlider />
         {user && user.role !== 'employer' && <ProfileProgress user={user} compact />}
+        {user?.role === 'student' && <AlertPrompt userId={user.id} />}
         {(app.can || app.ios) && (
           <div className="banner install-card">
             <p><b>{t('pwa.title')}</b><span>{app.can ? t('pwa.why') : t('pwa.ios')}</span></p>

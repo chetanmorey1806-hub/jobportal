@@ -25,6 +25,7 @@ import Applicants from './pages/employer/Applicants';
 import CompanyProfile from './pages/employer/CompanyProfile';
 import Admin from './pages/employer/Admin';
 import Reviews from './pages/Reviews';
+import Notifications from './pages/Notifications';
 
 // Student pages. A company account is sent to its dashboard instead.
 function Private({ children }) {
@@ -88,6 +89,7 @@ export default function App() {
         <Route path="reviews" element={<Reviews />} />
         <Route path="subscription" element={SUBSCRIPTION_ENABLED ? <Subscription /> : <Navigate to="/" replace />} />
         <Route path="applied-jobs" element={<Private><AppliedJobs /></Private>} />
+        <Route path="notifications" element={<Private><Notifications /></Private>} />
         <Route path="saved-jobs" element={<Private><SavedJobs /></Private>} />
         {/* Old address: send ?tab=saved to Saved jobs, everything else to Applied jobs */}
         <Route path="my-jobs" element={<OldMyJobs />} />

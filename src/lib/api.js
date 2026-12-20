@@ -351,21 +351,27 @@ export async function myPostedJobs(employerId) {
 }
 
 export async function createPostedJob(employerId, f) {
-  return toPosted(check(await jobsQuery(() => db().from('posted_jobs').insert({ ...jobRow(f), employer_id: employerId, company: '-' }).select(cols()).single())));
+  const job = toPosted(check(await jobsQuery(() => db().from('posted_jobs').insert({ ...jobRow(f), employer_id: employerId, company: '-' }).select(cols()).single())));
+  if (job.status === 'approved') deliver(); // posted by an admin: live at once
+  return job;
 }
 export async function updatePostedJob(dbId, f) {
   return toPosted(check(await jobsQuery(() => db().from('posted_jobs').update(jobRow(f)).eq('id', dbId).select(cols()).single())));
 }
 export async function setPostedStatus(dbId, status, reason = null) {
-  return toPosted(check(await jobsQuery((c) => db().from('posted_jobs').update({ status, reject_reason: reason }).eq('id', dbId).select(c).single())));
+  const job = toPosted(check(await jobsQuery((c) => db().from('posted_jobs').update({ status, reject_reason: reason }).eq('id', dbId).select(c).single())));
+  if (job.status === 'approved') deliver(); // job alerts
+  return job;
 }
 export const deletePostedJob = async (dbId) => check(await db().from('posted_jobs').delete().eq('id', dbId));
 
 export async function jobApplicants(dbId) {
   return check(await db().rpc('job_applicants', { p_job: dbId })) || [];
 }
-export const setApplicantStatus = async (dbId, studentId, status) =>
+export async function setApplicantStatus(dbId, studentId, status) {
   check(await db().rpc('set_applicant_status', { p_job: dbId, p_student: studentId, p_status: status }));
+  if (['shortlisted', 'interview', 'selected'].includes(status)) deliver();
+}
 
 // ---------- Admin ----------
 export const adminStats = async () => check(await db().rpc('admin_stats'));
@@ -438,4 +444,35 @@ export async function setReviewHidden(userId, hidden) {
 }
 export async function adminDeleteReview(userId) {
   check(await db().rpc('admin_delete_review', { p_user: userId }));
+}
+
+// ---------- Notifications (supabase/notifications.sql, api/deliver.js) ----------
+export async function listNotifications(userId, limit = 50) {
+  return check(await db().from('notifications').select('id, kind, title, body, url, created_at, read_at')
+    .eq('user_id', userId).order('created_at', { ascending: false }).limit(limit));
+}
+// 0 when the tables are not set up yet.
+export async function unreadNotifications(userId) {
+  const { count, error } = await db().from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId).is('read_at', null);
+  return error ? 0 : count || 0;
+}
+export const markNotificationsRead = async () => check(await db().rpc('mark_notifications_read'));
+
+// null = the student has not set a job alert yet.
+export async function getPrefs(userId) {
+  return check(await db().from('notification_prefs').select('alerts_on, cities, categories, level, email_on').eq('user_id', userId).maybeSingle());
+}
+export async function savePrefs(userId, prefs) {
+  check(await db().from('notification_prefs').upsert({ user_id: userId, ...prefs, updated_at: new Date().toISOString() }));
+}
+export const savePush = async (s) => check(await db().rpc('save_push', { p_endpoint: s.endpoint, p_p256dh: s.keys.p256dh, p_auth: s.keys.auth }));
+export const removePush = async (endpoint) => check(await db().rpc('remove_push', { p_endpoint: endpoint }));
+
+// Asks the server to send waiting notifications now. A failure is fine: the daily run sends them.
+async function deliver() {
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (token) fetch('/api/deliver', { method: 'POST', keepalive: true, headers: { authorization: `Bearer ${token}` } }).catch(() => {});
+  } catch { /* ignore */ }
 }

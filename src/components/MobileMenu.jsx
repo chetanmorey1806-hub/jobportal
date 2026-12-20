@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, Building2, CirclePlus, LayoutDashboard, ShieldCheck, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Search, BookOpen, UserRoundPlus, X, Mail, Star } from 'lucide-react';
+import { Bell, Bookmark, Building2, CirclePlus, LayoutDashboard, ShieldCheck, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Search, BookOpen, UserRoundPlus, X, Mail, Star } from 'lucide-react';
 import { SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, SUPPORT_EMAIL  } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../i18n';
@@ -22,6 +22,7 @@ const GROUPS = [
   ['menu.account', [
     ['/applied-jobs', ClipboardList, 'menu.applied'],
     ['/saved-jobs', Bookmark, 'menu.saved'],
+    ['/notifications', Bell, 'Job alerts'],
     ['/profile', CircleUserRound, 'menu.profile'],
     ...(SUBSCRIPTION_ENABLED ? [['/subscription', Crown, 'menu.subscription']] : []),
   ]],

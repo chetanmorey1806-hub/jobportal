@@ -1,0 +1,43 @@
+/* Bell in the header and the /notifications page. */
+.bell { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); }
+.bell:hover { background: var(--blue-soft); color: var(--blue); }
+.bell-n { position: absolute; top: 3px; right: 1px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 99px; background: #d92d20; color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+
+.nt-page { display: grid; gap: 16px; }
+.nt-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--blue-soft); color: var(--blue); }
+.nt-ic.status { background: #e3f6ec; color: #0b6b48; }
+.nt-ic.reminder { background: #fff3d6; color: #8a5200; }
+.nt-phone { display: flex; align-items: center; gap: 14px; padding: 18px; }
+.nt-phone > div { flex: 1; min-width: 0; }
+.nt-phone h2 { margin: 0; font-size: 17px; }
+.nt-phone p { margin: 2px 0 0; color: var(--mid); font-size: 14px; }
+
+.nt-list { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.nt-list li + li { border-top: 1px solid var(--line); }
+.nt-list a { display: flex; gap: 14px; padding: 14px 18px; color: var(--ink); text-decoration: none; }
+.nt-list a:hover { background: var(--bg-hover, #f6f8fd); }
+.nt-list a.new { background: #f3f7ff; }
+.nt-list a > span:last-child { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; font-size: 14.5px; }
+.nt-list small { display: flex; gap: 8px; align-items: center; color: var(--mid); font-size: 12.5px; }
+.nt-list em { padding: 1px 8px; border-radius: 99px; background: var(--blue); color: #fff; font-style: normal; font-weight: 700; font-size: 11px; }
+
+.nt-form { display: grid; gap: 16px; }
+.nt-form h2, .nt-form > .muted { margin: 0; }
+.nt-form > .btn { justify-self: start; }
+.nt-check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.nt-check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--blue); }
+.nt-check small { display: block; color: var(--mid); font-size: 13px; }
+.nt-set { border: 0; margin: 0; padding: 0; min-width: 0; }
+.nt-set legend { padding: 0; margin-bottom: 8px; font-weight: 600; }
+.nt-set legend small { color: var(--mid); font-weight: 400; }
+.nt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.nt-chips label { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1.5px solid #cfd6e6; border-radius: 99px; background: #fff; font-size: 14px; cursor: pointer; }
+.nt-chips label.on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); font-weight: 700; }
+.nt-chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.nt-chips label:has(input:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+@media (max-width: 599px) {
+  .nt-phone { flex-wrap: wrap; }
+  .nt-phone .btn { width: 100%; }
+  .nt-form > .btn { justify-self: stretch; }
+}

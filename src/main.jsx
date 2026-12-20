@@ -14,6 +14,7 @@ import './polish.css';
 import './employer.css';
 import './ui.css';
 import './reviews.css';
+import './notifications.css';
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>

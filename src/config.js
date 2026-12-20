@@ -10,3 +10,5 @@ export const SUBSCRIPTION_PRICE = 199;
 export const SUBSCRIPTION_DAYS = 30;
 export const UPCOMING_DAYS = 7;
 export const MAX_RESUME_KB = 1024;
+// Public half of the phone-notification key (safe to share). The private half is VAPID_PRIVATE_KEY in Vercel.
+export const VAPID_PUBLIC_KEY = 'BKZJx-LoIyphfouAmhCGxb_X9V7ni6bQf_u_kuu6ZZBlbOAgW00ULGOHJw2kYdE9tItrYzSYKB0z03CsFF45jIA';

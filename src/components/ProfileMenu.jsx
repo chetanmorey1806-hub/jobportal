@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, Building2, ChevronDown, CirclePlus, CircleUserRound, ClipboardList, Crown, LayoutDashboard, LogOut, ShieldCheck, Star } from 'lucide-react';
+import { Bell, Bookmark, Building2, ChevronDown, CirclePlus, CircleUserRound, ClipboardList, Crown, LayoutDashboard, LogOut, ShieldCheck, Star } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { SUBSCRIPTION_ENABLED } from '../config';
 
@@ -51,6 +51,7 @@ export default function ProfileMenu() {
               <Link role="menuitem" to="/profile"><CircleUserRound size={18} />My profile</Link>
               <Link role="menuitem" to="/applied-jobs"><ClipboardList size={18} />Applied jobs</Link>
               <Link role="menuitem" to="/saved-jobs"><Bookmark size={18} />Saved jobs</Link>
+              <Link role="menuitem" to="/notifications"><Bell size={18} />Job alerts</Link>
               <Link role="menuitem" to="/reviews"><Star size={18} />Rate JobNexa24</Link>
               {SUBSCRIPTION_ENABLED && (
                 <Link role="menuitem" to="/subscription">

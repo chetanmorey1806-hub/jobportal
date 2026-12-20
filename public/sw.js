@@ -45,3 +45,29 @@ self.addEventListener('fetch', (e) => {
     return hit || fresh;
   }));
 });
+
+// Phone notifications sent by api/deliver.js: { title, body, url, tag }
+self.addEventListener('push', (e) => {
+  let n = {};
+  try { n = e.data.json(); } catch { /* show the default text */ }
+  e.waitUntil(self.registration.showNotification(n.title || 'JobNexa24', {
+    body: n.body || 'You have a new update.',
+    icon: '/icons/icon-192.png',
+    badge: '/favicon-32.png',
+    tag: n.tag,
+    data: { url: n.url || '/notifications' },
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || '/', self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (tabs) => {
+    const tab = tabs.find((t) => new URL(t.url).origin === url.origin);
+    if (tab) {
+      try { await tab.navigate(url.href); return await tab.focus(); } catch { /* open a new one */ }
+    }
+    return self.clients.openWindow(url.href);
+  }));
+});
