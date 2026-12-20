@@ -5,7 +5,7 @@ import StatCard from '../../components/StatCard';
 import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobsContext';
 import { adminCompanies, adminJobs, adminStats, deletePostedJob, setCompanyStatus, setPostedStatus } from '../../lib/api';
-import { expText, shortDate, walkinDay, walkinTime } from '../../components/PostedJobDetail';
+import { expText, interviewName, isOnline, shortDate, walkinDay, walkinTime } from '../../components/PostedJobDetail';
 import { jobState } from './EmployerHome';
 import AdminStudents from './AdminStudents';
 import AdminApplications from './AdminApplications';
@@ -40,7 +40,7 @@ function JobRow({ job, onDone }) {
         <h3>{job.title}</h3>
         <p className="muted-dark"><b>{job.company}</b> · {job.city} · {job.type} · {job.mode}</p>
         <p className="muted">{[job.salary, expText(job.minExp), `${job.openings} ${job.openings === 1 ? 'opening' : 'openings'}`, `last date ${shortDate(job.lastDate)}`].filter(Boolean).join(' · ')}</p>
-        {job.walkinDate && <p className="muted walkin-line">Walk-in {walkinDay(job.walkinDate)}{walkinTime(job) ? `, ${walkinTime(job)}` : ''} · {job.walkinVenue || job.city}</p>}
+        {job.walkinDate && <p className="muted walkin-line">{interviewName(job, true)} {walkinDay(job.walkinDate)}{walkinTime(job) ? `, ${walkinTime(job)}` : ''} · {job.walkinVenue || (isOnline(job) ? 'Online' : job.city)}</p>}
         <p className="muted">Sent {shortDate(job.createdAt)}{job.updatedAt !== job.createdAt ? ' (edited)' : ''}</p>
         {job.status === 'rejected' && job.rejectReason && <p className="error">Reason: {job.rejectReason}</p>}
         <button type="button" className="linkish" aria-expanded={more} onClick={() => setMore(!more)}>{more ? 'Hide details' : 'Read full job'}</button>

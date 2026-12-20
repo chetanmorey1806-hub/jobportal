@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { BadgeCheck, CalendarDays, CircleCheck, MapPin } from 'lucide-react';
+import { BadgeCheck, CalendarDays, CircleCheck, MapPin, Video } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { postedLabel } from '../lib/dates';
-import { shortDate, upcomingWalkin } from './PostedJobDetail';
+import { interviewName, isOnline, shortDate, upcomingWalkin } from './PostedJobDetail';
 import CompanyLogo from './CompanyLogo';
 import SaveButton from './SaveButton';
 
@@ -23,7 +23,7 @@ export default function RealJobCard({ job, to, selected, replace }) {
           <h3><Link className="stretch" to={to || `/jobs/${job.id}`} replace={replace} preventScrollReset aria-current={selected || undefined}>{job.title}</Link></h3>
           <p className="co-name">{job.company}</p>
           {job.posted && <span className="verified"><BadgeCheck size={14} />JobNexa24 Verified</span>}
-          {upcomingWalkin(job) && <span className="walkin-chip"><CalendarDays size={13} />Walk-in {shortDate(job.walkinDate).replace(/ \d{4}$/, '')}</span>}
+          {upcomingWalkin(job) && <span className={`walkin-chip${isOnline(job) ? ' online' : ''}`}>{isOnline(job) ? <Video size={13} /> : <CalendarDays size={13} />}{interviewName(job, true)} {shortDate(job.walkinDate).replace(/ \d{4}$/, '')}</span>}
         </div>
         <SaveButton job={job} />
       </div>

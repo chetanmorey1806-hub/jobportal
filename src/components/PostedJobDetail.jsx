@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BadgeCheck, CalendarClock, CalendarDays, CircleCheck, Clock, FileText, GraduationCap, MapPin, UsersRound } from 'lucide-react';
+import { BadgeCheck, CalendarClock, CalendarDays, CircleCheck, Clock, FileText, GraduationCap, MapPin, UsersRound, Video } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getPostedJob } from '../lib/api';
 import { postedLabel } from '../lib/dates';
@@ -21,6 +21,9 @@ export function walkinTime(job) {
 }
 // Walk-in that has not happened yet (today counts).
 export const upcomingWalkin = (job) => Boolean(job.walkinDate) && job.walkinDate >= new Date().toLocaleDateString('en-CA');
+export const isOnline = (job) => job.interviewMode === 'online';
+// 'Online interview' or 'Walk-in interview'; short form for chips and list lines.
+export const interviewName = (job, short) => (isOnline(job) ? 'Online interview' : short ? 'Walk-in' : 'Walk-in interview');
 export const STATUS_TEXT = { applied: 'Applied', shortlisted: 'Shortlisted', interview: 'Interview', selected: 'Selected', rejected: 'Not selected' };
 
 function ApplyPosted({ job, onClose }) {
@@ -143,14 +146,18 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1' }) {
       </div>
       <div className="detail-body">
         {job.walkinDate && (
-          <div className={`walkin-box${upcomingWalkin(job) ? '' : ' past'}`}>
-            <span className="walkin-ic"><CalendarDays size={22} /></span>
+          <div className={`walkin-box${isOnline(job) ? ' online' : ''}${upcomingWalkin(job) ? '' : ' past'}`}>
+            <span className="walkin-ic">{isOnline(job) ? <Video size={22} /> : <CalendarDays size={22} />}</span>
             <div>
-              <p className="walkin-tag">{upcomingWalkin(job) ? 'Walk-in interview' : 'Walk-in interview (date passed)'}</p>
+              <p className="walkin-tag">{interviewName(job)}{upcomingWalkin(job) ? '' : ' (date passed)'}</p>
               <b>{walkinDay(job.walkinDate)}</b>
               {walkinTime(job) && <span><Clock size={15} />{walkinTime(job)}</span>}
-              <span><MapPin size={15} />{job.walkinVenue || `${job.company}, ${job.city}`}</span>
-              {upcomingWalkin(job) && <small>Carry your resume and a photo ID. You can apply here first so the company knows you are coming.</small>}
+              {isOnline(job)
+                ? <span><Video size={15} />{job.walkinVenue || 'Online. The company shares the joining details with applicants.'}</span>
+                : <span><MapPin size={15} />{job.walkinVenue || `${job.company}, ${job.city}`}</span>}
+              {upcomingWalkin(job) && <small>{isOnline(job)
+                ? 'Apply here first so the company can send you the joining details. Keep your resume ready and join from a quiet place.'
+                : 'Carry your resume and a photo ID. You can apply here first so the company knows you are coming.'}</small>}
             </div>
           </div>
         )}

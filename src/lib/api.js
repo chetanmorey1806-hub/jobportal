@@ -209,16 +209,18 @@ export const savePrep = async (id, data) => check(await db().from('prep_progress
 
 // ---------- Jobs posted on JobNexa24 by companies (supabase/employers.sql) ----------
 const JOB_COLS = 'id, employer_id, company, title, city, mode, type, category, min_exp, salary_min, salary_max, openings, qualification, skills, description, last_date, status, reject_reason, created_at, updated_at, approved_at';
-// Walk-in columns come from supabase/walkin.sql. Until it is run, jobs load and save without them.
+// Walk-in columns come from supabase/walkin.sql, interview_mode from supabase/online-interview.sql.
+// Until they are run, jobs load and save without them.
 let walkinReady = true;
-const cols = () => (walkinReady ? `${JOB_COLS}, walkin_date, walkin_from, walkin_to, walkin_venue` : JOB_COLS);
-const noWalkin = (e) => e && /walkin/.test(e.message || '') && ['42703', 'PGRST204'].includes(e.code);
-// Runs a posted_jobs query; if the walk-in columns are missing it retries once without them.
+let onlineReady = true;
+const cols = () => (walkinReady ? `${JOB_COLS}, walkin_date, walkin_from, walkin_to, walkin_venue${onlineReady ? ', interview_mode' : ''}` : JOB_COLS);
+const missingCol = (e, re) => e && re.test(e.message || '') && ['42703', 'PGRST204'].includes(e.code);
+// Runs a posted_jobs query; if newer columns are missing it retries without them.
 async function jobsQuery(run) {
-  const res = await run(cols());
-  if (!walkinReady || !noWalkin(res.error)) return res;
-  walkinReady = false;
-  return run(cols());
+  let res = await run(cols());
+  if (onlineReady && missingCol(res.error, /interview_mode/)) { onlineReady = false; res = await run(cols()); }
+  if (walkinReady && missingCol(res.error, /walkin/)) { walkinReady = false; onlineReady = false; res = await run(cols()); }
+  return res;
 }
 const walkClock = (t) => (t ? String(t).slice(0, 5) : '');
 const rupees = (n) => `₹${Number(n).toLocaleString('en-IN')}`;
@@ -257,6 +259,7 @@ export function toPosted(r) {
     walkinFrom: walkClock(r.walkin_from),
     walkinTo: walkClock(r.walkin_to),
     walkinVenue: r.walkin_venue || '',
+    interviewMode: r.walkin_date ? r.interview_mode || 'walkin' : '',
     status: r.status,
     rejectReason: r.reject_reason || '',
     postedAt,
@@ -311,7 +314,13 @@ export async function saveEmployer(id, f) {
   }).eq('id', id));
 }
 
-const jobRow = (f) => ({
+function jobRow(f) {
+  if (f.walkinDate && f.interviewMode === 'online' && !(walkinReady && onlineReady)) {
+    throw new Error('Online interview is not set up yet. Ask the admin to run supabase/online-interview.sql, or choose walk-in.');
+  }
+  return jobFields(f);
+}
+const jobFields = (f) => ({
   title: f.title.trim(), city: f.city.trim(), mode: f.mode, type: f.type, category: f.category,
   min_exp: Number(f.minExp) || 0,
   salary_min: f.salaryMin ? Number(f.salaryMin) : null,
@@ -327,6 +336,7 @@ const jobRow = (f) => ({
     walkin_to: (f.walkinDate && f.walkinTo) || null,
     walkin_venue: (f.walkinDate && f.walkinVenue.trim()) || null,
   }),
+  ...(walkinReady && onlineReady && { interview_mode: f.walkinDate ? f.interviewMode || 'walkin' : null }),
 });
 
 export async function myPostedJobs(employerId) {

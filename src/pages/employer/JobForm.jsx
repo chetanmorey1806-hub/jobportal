@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MapPin, Video } from 'lucide-react';
 import Input from '../../components/Input';
 import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobsContext';
@@ -17,13 +17,13 @@ const EXP = [['0', 'Fresher (0 years)'], ['1', '1+ year'], ['2', '2+ years'], ['
 const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
 const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
 const EMPTY = { title: '', city: '', mode: 'On-site', type: 'Full-time', category: '', minExp: '0', salaryMin: '', salaryMax: '', openings: '1', qualification: '', skills: '', description: '', lastDate: '',
-  walkin: false, walkinDate: '', walkinFrom: '', walkinTo: '', walkinVenue: '' };
+  walkin: false, interviewMode: 'walkin', walkinDate: '', walkinFrom: '', walkinTo: '', walkinVenue: '' };
 
 const fromJob = (j) => ({
   title: j.title, city: j.city, mode: j.mode, type: j.type, category: j.category, minExp: String(j.minExp),
   salaryMin: j.salaryMin ? String(j.salaryMin) : '', salaryMax: j.salaryMax ? String(j.salaryMax) : '', openings: String(j.openings),
   qualification: j.qualification, skills: j.skills, description: j.description, lastDate: j.lastDate,
-  walkin: Boolean(j.walkinDate), walkinDate: j.walkinDate, walkinFrom: j.walkinFrom, walkinTo: j.walkinTo, walkinVenue: j.walkinVenue,
+  walkin: Boolean(j.walkinDate), interviewMode: j.interviewMode || 'walkin', walkinDate: j.walkinDate, walkinFrom: j.walkinFrom, walkinTo: j.walkinTo, walkinVenue: j.walkinVenue,
 });
 
 function checkJob(f) {
@@ -37,8 +37,8 @@ function checkJob(f) {
   if (!f.lastDate) e.lastDate = 'Pick the last date to apply.';
   else if (f.lastDate < today()) e.lastDate = 'The last date cannot be in the past.';
   if (f.walkin) {
-    if (!f.walkinDate) e.walkinDate = 'Pick the walk-in interview date.';
-    else if (f.walkinDate < today()) e.walkinDate = 'The walk-in date cannot be in the past.';
+    if (!f.walkinDate) e.walkinDate = 'Pick the interview date.';
+    else if (f.walkinDate < today()) e.walkinDate = 'The interview date cannot be in the past.';
     if (f.walkinFrom && f.walkinTo && f.walkinTo <= f.walkinFrom) e.walkinTo = 'Must be later than the start time.';
   }
   return e;
@@ -138,16 +138,26 @@ export default function JobForm() {
             <label className="pj-switch">
               <input type="checkbox" checked={f.walkin} onChange={(e) => setF({ ...f, walkin: e.target.checked, walkinDate: f.walkinDate || (e.target.checked ? f.lastDate : '') })} />
               <span className="pj-switch-ui" aria-hidden="true" />
-              <span className="pj-switch-text"><CalendarDays size={18} /><span><b>Walk-in interview</b><small>Students can come directly on a date for the interview</small></span></span>
+              <span className="pj-switch-text"><CalendarDays size={18} /><span><b>Interview date</b><small>Set a walk-in or online interview date for students</small></span></span>
             </label>
             {f.walkin && (
               <div className="pj-walkin-fields">
-                <Input label="Walk-in interview date" type="date" min={today()} {...bind('walkinDate')} />
+                <div className="pj-imode" role="radiogroup" aria-label="Interview type">
+                  {[['walkin', MapPin, 'Walk-in', 'At your office'], ['online', Video, 'Online', 'Video or phone call']].map(([v, Icon, title, sub]) => (
+                    <label key={v} className={f.interviewMode === v ? 'on' : ''}>
+                      <input type="radio" name="interviewMode" value={v} checked={f.interviewMode === v} onChange={() => setF({ ...f, interviewMode: v })} />
+                      <Icon size={20} /><span><b>{title}</b><small>{sub}</small></span>
+                    </label>
+                  ))}
+                </div>
+                <Input label={f.interviewMode === 'online' ? 'Online interview date' : 'Walk-in interview date'} type="date" min={today()} {...bind('walkinDate')} />
                 <div className="pj-row">
                   <Input label="From (optional)" type="time" {...bind('walkinFrom')} />
                   <Input label="To (optional)" type="time" {...bind('walkinTo')} />
                 </div>
-                <Input label="Venue address (optional)" placeholder="Office address, floor, landmark" maxLength={300} {...bind('walkinVenue')} />
+                {f.interviewMode === 'online'
+                  ? <Input label="How to join (optional)" placeholder="For example: Google Meet, link sent to shortlisted students" maxLength={300} hint="Students see this on the job page." {...bind('walkinVenue')} />
+                  : <Input label="Venue address (optional)" placeholder="Office address, floor, landmark" maxLength={300} {...bind('walkinVenue')} />}
               </div>
             )}
           </div>

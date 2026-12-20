@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, BriefcaseBusiness, Building2, CalendarClock, CalendarDays, CirclePlus, ClipboardCheck, GraduationCap, Hourglass, LogIn, MapPin, Megaphone, Pencil, Phone, Radio, ShieldCheck, Sparkles, UsersRound } from 'lucide-react';
+import { ArrowRight, BadgeCheck, BriefcaseBusiness, Building2, CalendarClock, CalendarDays, CirclePlus, ClipboardCheck, GraduationCap, Hourglass, LogIn, MapPin, Megaphone, Pencil, Phone, Radio, ShieldCheck, Sparkles, UsersRound, Video } from 'lucide-react';
 import StatCard from '../../components/StatCard';
 import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobsContext';
 import { myPostedJobs, setPostedStatus } from '../../lib/api';
-import { shortDate, walkinDay, walkinTime } from '../../components/PostedJobDetail';
+import { interviewName, isOnline, shortDate, walkinDay, walkinTime } from '../../components/PostedJobDetail';
 
 const todayKey = () => new Date().toLocaleDateString('en-CA');
 // What the company sees for each job.
@@ -139,7 +139,7 @@ function Dashboard() {
                 <h3>{j.title}</h3>
                 <p className="muted-dark"><MapPin size={15} /> {j.city} · {j.type} · {j.mode}</p>
                 <p className="muted"><CalendarClock size={15} /> Last date {shortDate(j.lastDate)} · Posted {shortDate(j.createdAt)}</p>
-                {j.walkinDate && <p className="muted walkin-line"><CalendarDays size={15} /> Walk-in {walkinDay(j.walkinDate)}{walkinTime(j) ? `, ${walkinTime(j)}` : ''}</p>}
+                {j.walkinDate && <p className="muted walkin-line">{isOnline(j) ? <Video size={15} /> : <CalendarDays size={15} />} {interviewName(j, true)} {walkinDay(j.walkinDate)}{walkinTime(j) ? `, ${walkinTime(j)}` : ''}</p>}
                 {j.status === 'rejected' && j.rejectReason && <p className="error">Reason: {j.rejectReason}. Edit the job and save to send it again.</p>}
               </div>
               <div className="emp-job-side">
