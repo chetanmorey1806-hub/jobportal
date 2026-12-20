@@ -1,17 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CalendarPlus, BookOpen } from 'lucide-react';
-import InterviewCard from '../components/InterviewCard';
 import InterviewForm from '../components/InterviewForm';
 import MyInterviewCard from '../components/MyInterviewCard';
 import { UPCOMING_DAYS } from '../config';
 import { useAuth } from '../context/AuthContext';
-import { jobs } from '../data/jobs';
 import { addDays, friendlyDate, fromKey, startOfDay, toKey } from '../lib/dates';
 import { isToday, isUpcoming, myInterviews } from '../lib/interviews';
-
-const samples = jobs.map((job) => ({ job, date: job.interview.date, time: job.interview.time }))
-  .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
 export default function Interviews() {
   const { user } = useAuth();
@@ -29,9 +24,8 @@ export default function Interviews() {
 
   const mine = myInterviews(user);
   const pick = (list) => (upcomingTab ? list.filter((i) => isUpcoming(i) && (!day || i.date === day)) : list.filter(isToday));
-  const count = (test) => mine.filter(test).length + samples.filter(test).length;
+  const count = (test) => mine.filter(test).length;
   const shown = pick(mine);
-  const shownSamples = pick(samples);
   const later = mine.filter((i) => !isToday(i) && !isUpcoming(i) && i.date > toKey(new Date()));
   const week = Array.from({ length: UPCOMING_DAYS }, (_, i) => toKey(addDays(startOfDay(), i + 1)));
   const byDay = [...new Set(shown.map((i) => i.date))];
@@ -82,28 +76,6 @@ export default function Interviews() {
           )}
           {upcomingTab && !day && later.length > 0 && <><h3 className="day-head">Later</h3><div className="grid">{later.map((i) => <MyInterviewCard key={i.id} item={i} />)}</div></>}
         </section>
-
-       {shownSamples.length > 0 && (
-  <section>
-    <div className="sec-head">
-      <h2>
-        {upcomingTab
-          ? `Upcoming ${UPCOMING_DAYS} Days Interviews (${shownSamples.length})`
-          : `Today's Interviews (${shownSamples.length})`}
-      </h2>
-    </div>
-
-    <p className="muted">
-      Sample examples to see how it works, not real vacancies.
-    </p>
-
-    <div className="grid">
-      {shownSamples.map(({ job }) => (
-        <InterviewCard key={job.id} job={job} />
-      ))}
-    </div>
-  </section>
-)}
 
         <Link to="/prepare" className="prep-strip"><BookOpen size={22} /><span><b>Prepare for your interview</b>Questions, quizzes and mock interviews</span></Link>
       </div>

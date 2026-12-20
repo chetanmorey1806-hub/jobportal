@@ -14,69 +14,48 @@
     <meta name="description" content="Search jobs and government exams, build your resume, and track today's and upcoming interviews." />
     <link rel="preload" as="image" href="/splash.jpg" />
     <style>
-      /* #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 60% at 50% 100%, #0050e0 0%, transparent 60%), linear-gradient(#01206f, #012a8f 55%, #0040c4); transition: opacity .45s ease; }
+      /* Splash: the JobNexa24 poster with a spinning loader, shown for 3 seconds when the app opens.
+         The poster fills the screen with no plain blue bands on any device:
+         - phones: fills edge to edge; only plain background at the sides is cut
+         - tablets (portrait): fills the screen, a little of the top/bottom background is cut
+         - computers and landscape: whole poster in the middle, the same poster blurred behind it */
+      #splash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: #0a2a9a; transition: opacity .45s ease; }
       #splash.splash-out { opacity: 0; pointer-events: none; }
-      #splash .splash-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-      @media (max-aspect-ratio: 10/16) { #splash .splash-img { object-fit: cover; } }
-      html.splash-on, html.splash-on body { overflow: hidden; } */
+      #splash::before { content: ''; position: absolute; inset: -40px; background: url(/splash.jpg) center / cover no-repeat; filter: blur(70px) brightness(.8) saturate(1.15); }
+      #splash .splash-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+      @media (orientation: portrait) and (max-aspect-ratio: 10/13) {
+        #splash::before { display: none; }
+        #splash .splash-img { object-fit: cover; object-position: 50% 40%; }
+      }
+      @media (orientation: portrait) and (max-aspect-ratio: 10/16) {
+        #splash .splash-img { object-position: 50% 50%; }
+      }
+      /* Very tall phones: widen up to 19% (the name stays whole), close the rest by a few % of height */
+      @media (orientation: portrait) and (max-aspect-ratio: 9/16) {
+        #splash .splash-img { left: 50%; right: auto; width: min(119vw, 56.28vh); width: min(119vw, 56.28dvh); max-width: none; transform: translateX(-50%); object-fit: fill; }
+      }
 
-#splash {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  width: 100%;
-  height: 100%;
-  background:
-    radial-gradient(120% 60% at 50% 100%, #0050e0 0%, transparent 60%),
-    linear-gradient(#01206f, #012a8f 55%, #0040c4);
-  transition: opacity .45s ease;
-}
+      /* Loader: a white ring spinning on the wave at the bottom of the poster */
+      #splash .splash-load { position: absolute; left: 50%; bottom: calc(2.5% + env(safe-area-inset-bottom)); width: 50px; height: 50px; translate: -50% 0; border-radius: 50%;
+        background: rgb(4 20 90 / .55); box-shadow: 0 6px 20px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(255 255 255 / .2); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+      #splash .splash-load::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 4px solid rgb(255 255 255 / .25); border-top-color: #fff; border-right-color: #5fb3ff;
+        animation: splash-spin .8s linear infinite; }
+      @keyframes splash-spin { to { rotate: 360deg; } }
+      @media (prefers-reduced-motion: reduce) { #splash .splash-load::before { animation-duration: 2.4s; } }
 
-#splash.splash-out {
-  opacity: 0;
-  pointer-events: none;
-}
-
-#splash .splash-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center center;
-  display: block;
-}
-
-/* Mobile screens */
-@media (max-width: 768px) {
-  #splash .splash-img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: center center;
-  }
-}
-
-html.splash-on,
-html.splash-on body {
-  overflow: hidden;
-  width: 100%;
-}
-
+      html.splash-on, html.splash-on body { overflow: hidden; width: 100%; }
     </style>
     <title>JobNexa24: Find, Apply, Grow. Jobs and interviews for students</title>
   </head>
   <body>
-    <!-- Splash: the JobNexa24 poster, shown for 2 seconds every time the app opens. -->
+    <!-- Splash: the JobNexa24 poster with a loader, shown for 3 seconds every time the app opens. -->
     <div id="splash" aria-hidden="true">
       <img src="/splash.jpg" alt="JobNexa24: Smart Job Portal for a Better Tomorrow" class="splash-img" />
+      <span class="splash-load" role="progressbar" aria-label="Loading"></span>
     </div>
     <script>
-      // Every time the app opens: the poster shows for 2 full seconds, then the app.
-      // The 2 seconds start once the poster has loaded, so a slow connection never skips it.
+      // Every time the app opens: the poster shows for 3 full seconds, then the app.
+      // The 3 seconds start once the poster has loaded, so a slow connection never skips it.
       (function () {
         var el = document.getElementById('splash');
         var img = el.querySelector('img');
@@ -88,9 +67,9 @@ html.splash-on body {
           document.documentElement.classList.remove('splash-on');
           setTimeout(function () { el.remove(); }, 450);
         }
-        function start() { setTimeout(hide, 2000); }
+        function start() { setTimeout(hide, 3000); }
         if (img.complete && img.naturalWidth) start(); else { img.onload = start; img.onerror = hide; }
-        setTimeout(hide, 6000); // never keep the student waiting longer than this
+        setTimeout(hide, 7000); // never keep the student waiting longer than this
       })();
     </script>
     <div id="root"></div>

@@ -5,14 +5,12 @@ import MyInterviewCard from '../components/MyInterviewCard';
 import RealJobCard from '../components/RealJobCard';
 import { useJobs } from '../context/JobsContext';
 import { mixCompanies, uniqueValues } from '../lib/realSearch';
-import InterviewCard from '../components/InterviewCard';
 import CompanyLogo from '../components/CompanyLogo';
 import SearchBar from '../components/SearchBar';
 import { FREE_APPLICATIONS, SUBSCRIPTION_DAYS, SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, UPCOMING_DAYS } from '../config';
 import { useAuth } from '../context/AuthContext';
-import { jobs } from '../data/jobs';
 import { countdown, isToday, isUpcoming, myInterviews, startsAt } from '../lib/interviews';
-import { daysFromToday, formatTime, friendlyDate, postedLabel } from '../lib/dates';
+import { formatTime, friendlyDate, postedLabel } from '../lib/dates';
 import ProfileProgress from '../components/ProfileProgress';
 import HeroSlider from '../components/HeroSlider';
 import CountUp from '../components/CountUp';
@@ -46,18 +44,14 @@ export default function Home() {
   const { user, premium, freeLeft } = useAuth();
   const { t } = useLang();
   const app = useInstall();
-  const today = jobs.filter((j) => daysFromToday(j.interview.date) === 0);
-  const upcoming = jobs.filter((j) => { const n = daysFromToday(j.interview.date); return n > 0 && n <= UPCOMING_DAYS; });
   const { jobs: live, posted, status, reload } = useJobs();
   const own = myInterviews(user);
   const ownToday = own.filter(isToday);
   const ownUpcoming = own.filter(isUpcoming);
   const next = own.find((i) => startsAt(i) > new Date());
-  // Own interviews and sample ones together, earliest date and time first.
-  const byTime = (mine, samples) => [
-    ...mine.map((i) => ({ key: i.id, at: i.date + i.time, el: <MyInterviewCard key={i.id} item={i} /> })),
-    ...samples.map((j) => ({ key: j.id, at: j.interview.date + j.interview.time, el: <InterviewCard key={j.id} job={j} /> })),
-  ].sort((x, y) => x.at.localeCompare(y.at)).map((x) => x.el);
+  // The student's own interviews, earliest date and time first.
+  const byTime = (list) => [...list].sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time))
+    .map((i) => <MyInterviewCard key={i.id} item={i} />);
   const outside = live.filter((j) => !j.posted); // JobNexa24 jobs have their own section above
   const fresher = mixCompanies(outside.filter((j) => j.entry), 6);
   const latest = mixCompanies(outside, 9, 1);
@@ -159,11 +153,11 @@ export default function Home() {
 
        {/* <section>
           <div className="sec-head">
-            <h2>{t('home.today')} <span className="count">{today.length + ownToday.length}</span></h2>
-            <Link to="/interviews?tab=upcoming">{t('home.upcoming', { n: UPCOMING_DAYS })} ({upcoming.length + ownUpcoming.length})<ArrowRight size={17} /></Link>
+            <h2>{t('home.today')} <span className="count">{ownToday.length}</span></h2>
+            <Link to="/interviews?tab=upcoming">{t('home.upcoming', { n: UPCOMING_DAYS })} ({ownUpcoming.length})<ArrowRight size={17} /></Link>
           </div>
-          <div className="grid short">{ownToday.map((i) => <MyInterviewCard key={i.id} item={i} />)}{today.map((j) => <InterviewCard key={j.id} job={j} />)}</div>
-          {!today.length && !ownToday.length && <p className="muted">{t('home.noToday')}</p>}
+          <div className="grid short">{ownToday.map((i) => <MyInterviewCard key={i.id} item={i} />)}</div>
+          {!ownToday.length && <p className="muted">{t('home.noToday')}</p>}
         </section> */}
 
 <section className="home-interviews">
@@ -178,7 +172,7 @@ export default function Home() {
     >
       <span className="tab-label">Today</span>
       <span className="tab-count">
-        {today.length + ownToday.length}
+        {ownToday.length}
       </span>
     </button>
 
@@ -189,7 +183,7 @@ export default function Home() {
     >
       <span className="tab-label">Upcoming 7 days</span>
       <span className="tab-count">
-        {upcoming.length + ownUpcoming.length}
+        {ownUpcoming.length}
       </span>
     </button>
 
@@ -206,17 +200,17 @@ export default function Home() {
   </div>
 
   <div className="grid short">
-    {activeInterviewTab === 'today' ? byTime(ownToday, today) : byTime(ownUpcoming, upcoming)}
+    {activeInterviewTab === 'today' ? byTime(ownToday) : byTime(ownUpcoming)}
   </div>
 
   {/* Empty Message */}
   {activeInterviewTab === 'today' &&
-    !today.length && !ownToday.length && (
+    !ownToday.length && (
       <p className="muted">No interviews scheduled for today.</p>
     )}
 
   {activeInterviewTab === 'upcoming' &&
-    !upcoming.length && !ownUpcoming.length && (
+    !ownUpcoming.length && (
       <p className="muted">No upcoming interviews in the next 7 days.</p>
     )}
 

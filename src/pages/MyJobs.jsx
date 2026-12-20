@@ -3,10 +3,7 @@ import { BadgeCheck, Bookmark, ClipboardCheck } from 'lucide-react';
 import { STATUS_TEXT } from '../components/PostedJobDetail';
 import RealJobCard from '../components/RealJobCard';
 import TrackedCard from '../components/TrackedCard';
-import JobCard from '../components/JobCard';
 import { useAuth } from '../context/AuthContext';
-import { jobById } from '../data/jobs';
-import { formatTime, friendlyDate, isPast } from '../lib/dates';
 
 const shortDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -24,10 +21,9 @@ function Empty({ icon: Icon, title, text }) {
 // /applied-jobs: jobs the student applied to, with the interview date for each.
 export function AppliedJobs() {
   const { user } = useAuth();
-  const applied = user.applications.map((a) => ({ ...a, job: jobById(a.jobId) })).filter((a) => a.job);
   const tracked = user.tracked || [];
   const posted = (user.postedApps || []).filter((a) => a.job);
-  const count = applied.length + tracked.length + posted.length;
+  const count = tracked.length + posted.length;
 
   return (
     <>
@@ -52,19 +48,6 @@ export function AppliedJobs() {
           </article>
         ))}
         {tracked.map((t) => <TrackedCard key={t.job.id} item={t} />)}
-        {applied.map((a) => (
-          <article className="card row-card" key={a.jobId}>
-            <div>
-              <span className="chip sample">Sample</span>
-              <h3><Link className="stretch" to={`/jobs/${a.jobId}`}>{a.job.title}</Link></h3>
-              <p className="muted-dark">{a.job.company}, {a.job.city}</p>
-            </div>
-            <div className="row-side">
-              <p><b>{isPast(a.interviewDate, a.interviewTime) ? 'Interview was' : 'Interview'}:</b> {friendlyDate(a.interviewDate)}, {formatTime(a.interviewTime)}</p>
-              <p className="muted">Applied on {shortDate(a.appliedAt)}</p>
-            </div>
-          </article>
-        ))}
         {!count && <Empty icon={ClipboardCheck} title="No applications yet" text="Apply to a job and it will show here with its interview date." />}
       </div>
     </>
@@ -74,9 +57,8 @@ export function AppliedJobs() {
 // /saved-jobs: jobs the student bookmarked to look at later.
 export function SavedJobs() {
   const { user } = useAuth();
-  const saved = user.saved.map(jobById).filter(Boolean);
   const savedReal = user.savedReal || [];
-  const count = saved.length + savedReal.length;
+  const count = savedReal.length;
 
   return (
     <>
@@ -87,7 +69,7 @@ export function SavedJobs() {
         </div>
       </div>
       <div className="wrap lift">
-        {count > 0 && <div className="grid">{savedReal.map((j) => <RealJobCard key={j.id} job={j} />)}{saved.map((j) => <JobCard key={j.id} job={j} />)}</div>}
+        {count > 0 && <div className="grid">{savedReal.map((j) => <RealJobCard key={j.id} job={j} />)}</div>}
         {!count && <Empty icon={Bookmark} title="No saved jobs yet" text="Tap the bookmark on any job to keep it here." />}
       </div>
     </>
