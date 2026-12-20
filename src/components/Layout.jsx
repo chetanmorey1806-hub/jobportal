@@ -8,6 +8,7 @@ import MobileMenu from './MobileMenu';
 import ProfileMenu from './ProfileMenu';
 import NotificationBell from './NotificationBell';
 import ScrollExtras from './ScrollExtras';
+import ThemeToggle from './ThemeToggle';
 import { useLang } from '../i18n';
 import { useScrollDir } from '../lib/useScrollDir';
 import { useReveal } from '../lib/useReveal';
@@ -75,6 +76,7 @@ export default function Layout() {
           <NavLink to="/resume" className="nav-xl">{t('nav.resume')}</NavLink>
         </nav>
         <div className="top-right">
+          <ThemeToggle />
           {SUBSCRIPTION_ENABLED && !loading && (!user || !premium) && (
             <Link to="/subscription" className={`plan-pill ${user ? '' : 'guest'}`}>
               <Crown size={16} color="#FFD700" fill="#FFD700" strokeWidth={2} />

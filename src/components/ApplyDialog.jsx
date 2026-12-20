@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatTime, friendlyDate } from '../lib/dates';
 import { MOBILE_RE } from '../lib/validate';
 import Dialog from './Dialog';
+import { celebrate } from '../lib/celebrate';
 
 export default function ApplyDialog({ job, onClose, limitReached }) {
   const { user, premium, unlimited, freeLeft, apply, uploadResume, notify } = useAuth();
@@ -47,6 +48,7 @@ export default function ApplyDialog({ job, onClose, limitReached }) {
     try {
       await apply(job.id, { mobile, note: note.trim() });
       notify('Application sent');
+      celebrate();
       onClose();
     } catch (err) {
       if (err.message === 'LIMIT') setLimit(true);

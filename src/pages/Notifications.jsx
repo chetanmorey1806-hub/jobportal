@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { getPrefs, listNotifications, markNotificationsRead, savePrefs } from '../lib/api';
 import { pushState, turnOffPush, turnOnPush } from '../lib/push';
 import { JOB_CATEGORIES } from './employer/JobForm';
+import Skeleton from '../components/Skeleton';
 
 const ICONS = { job: BriefcaseBusiness, status: CircleCheckBig, reminder: CalendarClock };
 const LEVELS = [['any', 'All jobs'], ['fresher', 'Fresher jobs'], ['experienced', 'Experienced jobs']];
@@ -127,7 +128,7 @@ export default function Notifications() {
       <div className="band"><div className="wrap narrow"><h1>Notifications</h1><p>Job alerts, application updates and interview reminders</p></div></div>
       <div className="wrap narrow lift nt-page">
         {fail ? <p className="notice">Notifications could not be loaded. Please try again later.</p>
-          : !data ? <p className="empty" role="status">Loading…</p> : (
+          : !data ? <Skeleton label="Loading notifications" count={3} /> : (
             <>
               <PhoneCard />
               {data.list.length > 0 ? (

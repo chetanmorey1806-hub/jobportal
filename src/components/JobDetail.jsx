@@ -7,6 +7,7 @@ import { experience, place, salary } from '../lib/format';
 import ApplyDialog from './ApplyDialog';
 import CompanyLogo from './CompanyLogo';
 import SaveButton from './SaveButton';
+import { celebrate } from '../lib/celebrate';
 
 const Fact = ({ icon: Icon, label, children }) => (
   <div className="fact"><Icon size={20} /><div><b>{label}</b><span>{children}</span></div></div>
@@ -28,6 +29,7 @@ export default function JobDetail({ job, as: Heading = 'h1' }) {
     try {
       await apply(job.id, { mobile: user.mobile, note: '' });
       notify(unlimited ? 'Application sent' : `Application sent. ${freeLeft - 1} free left`);
+      celebrate();
     } catch (e) {
       if (e.message === 'LIMIT') setOpen('limit');
       else notify(e.message);

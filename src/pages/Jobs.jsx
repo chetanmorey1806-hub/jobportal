@@ -8,6 +8,7 @@ import { useJobs } from '../context/JobsContext';
 import { filterReal, uniqueValues } from '../lib/realSearch';
 import { EXPERIENCE_OPTIONS } from '../lib/search';
 import { useMedia } from '../lib/useMedia';
+import Skeleton from '../components/Skeleton';
 
 const PAGE = 24;
 const same = (list) => list.map((x) => [x, x]);
@@ -62,7 +63,7 @@ export default function Jobs() {
       <div className="wrap">
         <h1 className="sr">Job search results</h1>
 
-        {status === 'loading' && !live.length && <p className="empty" role="status">Loading live jobs. The first load can take about 20 seconds.</p>}
+        {status === 'loading' && !live.length && <><p className="muted sk-note">Loading live jobs. The first load can take about 20 seconds.</p><Skeleton label="Loading live jobs" count={5} /></>}
         {status === 'error' && !live.length && (
           <div className="empty"><h2>Live jobs could not load</h2><p>Check your internet connection and try again.</p><button type="button" className="btn" onClick={reload}>Try again</button></div>
         )}

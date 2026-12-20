@@ -86,3 +86,46 @@ main:focus { outline: 0; }
   .ripple { display: none; }
   .to-top { transition: opacity .2s !important; translate: none; scale: 1; }
 }
+
+/* ---- Applied! confetti (src/lib/celebrate.js) ---- */
+.confetti-canvas { position: fixed; inset: 0; z-index: 200; width: 100vw; height: 100vh; pointer-events: none; }
+.celebrate-tick {
+  position: fixed; left: 50%; top: 42%; z-index: 201; translate: -50% -50%; pointer-events: none;
+  display: grid; justify-items: center; gap: 8px; padding: 22px 30px 18px; border-radius: 22px;
+  background: rgb(255 255 255 / .96); box-shadow: 0 24px 60px -14px rgb(13 27 76 / .45);
+  animation: mo-tick-in .45s cubic-bezier(.2, 1.5, .4, 1) both, mo-tick-out .35s ease-in 1.3s forwards;
+}
+.celebrate-tick b { font: 800 20px/1 var(--display, inherit); color: #0f9d6b; }
+.celebrate-tick svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.celebrate-tick circle { stroke: #34d399; stroke-width: 3; stroke-dasharray: 151; stroke-dashoffset: 151; animation: mo-draw .5s ease-out .1s forwards; }
+.celebrate-tick path { stroke: #0f9d6b; stroke-width: 4; stroke-dasharray: 36; stroke-dashoffset: 36; animation: mo-draw .3s ease-out .5s forwards; }
+@keyframes mo-tick-in { from { opacity: 0; scale: .5; } }
+@keyframes mo-tick-out { to { opacity: 0; scale: .9; } }
+@keyframes mo-draw { to { stroke-dashoffset: 0; } }
+
+/* ---- Skeleton loading (src/components/Skeleton.jsx) ---- */
+.sk-list { display: grid; gap: 14px; }
+.sk-wrap { padding-block: 24px; }
+.sk-note { margin: 18px 0 12px; }
+.sk-card { padding: 18px; display: grid; gap: 14px; animation: ui-fade .4s calc(var(--sk-i, 0) * 80ms) both; }
+.sk-card:hover { transform: none !important; }
+.sk-row { display: flex; align-items: center; gap: 14px; }
+.sk-lines { flex: 1; display: grid; gap: 9px; }
+.sk {
+  display: block; border-radius: 8px;
+  background: linear-gradient(90deg, #eef1f7 25%, #f8f9fc 45%, #eef1f7 65%) 0 0 / 200% 100%;
+  animation: ui-shimmer 1.3s linear infinite;
+}
+.sk-logo { width: 46px; height: 46px; border-radius: 12px; flex: none; }
+.sk-l1 { height: 14px; width: 62%; }
+.sk-l2 { height: 11px; width: 38%; }
+.sk-l3 { height: 11px; width: 100%; }
+.sk-l4 { height: 11px; width: 70%; }
+.sk-chips { display: flex; gap: 8px; }
+.sk-chip { width: 74px; height: 24px; border-radius: 99px; }
+.sk-btn { width: 160px; height: 44px; border-radius: 10px; margin-top: 6px; }
+.sk-detail { gap: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sk, .sk-card { animation: none !important; }
+}

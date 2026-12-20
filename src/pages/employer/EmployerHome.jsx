@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobsContext';
 import { myPostedJobs, setPostedStatus } from '../../lib/api';
 import { interviewName, isOnline, shortDate, walkinDay, walkinTime } from '../../components/PostedJobDetail';
+import Skeleton from '../../components/Skeleton';
 
 const todayKey = () => new Date().toLocaleDateString('en-CA');
 // What the company sees for each job.
@@ -121,7 +122,7 @@ function Dashboard() {
 
         <div className="sec-head"><h2>Your jobs</h2><Link to="/employer/profile">Company details</Link></div>
         {error && <p className="error" role="alert">{error}</p>}
-        {!jobs && !error && <p className="empty" role="status">Loading your jobs…</p>}
+        {!jobs && !error && <Skeleton label="Loading your jobs" count={3} />}
         {jobs?.length === 0 && (
           <div className="empty">
             <BriefcaseBusiness size={40} className="empty-ic" />

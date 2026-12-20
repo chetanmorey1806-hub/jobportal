@@ -4,6 +4,7 @@ import { LogIn, MessageSquareHeart, PenLine, Send, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { deleteMyReview, myReview, publicReviews, reviewSummary, saveReview } from '../lib/api';
 import { ReviewCard, StarPicker, Stars } from '../components/Stars';
+import Skeleton from '../components/Skeleton';
 
 const PAGE = 12;
 const MAX = 1000;
@@ -163,7 +164,7 @@ export default function Reviews() {
               ) : null}
             </div>
             <div className="sec-head"><h2>Latest reviews</h2></div>
-            {!list ? <p className="empty" role="status">Loading reviews…</p>
+            {!list ? <Skeleton label="Loading reviews" count={3} />
               : list.length === 0 ? <p className="muted">No written reviews yet. Be the first to share your experience.</p>
                 : (
                   <div className="review-grid">

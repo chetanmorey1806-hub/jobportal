@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Dark mode: <html data-theme="dark">, switched by ThemeToggle.jsx and saved in
+   localStorage ('jn-theme'). Loaded last, so it wins over every other sheet.
+   The navy hero and page headers stay as they are; white surfaces turn deep navy.
+   ========================================================================== */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0a0f1f;
+  --surface: #121a31;
+  --surface-2: #18213d;
+  --ink: #e7eaf6;
+  --mid: #a4acc8;
+  --line: #27315a;
+  --soft: #18213d;
+  --blue: #7ea4ff;
+  --blue-dark: #a3bdff;
+  --blue-soft: #1c2a57;
+  --green: #4ade9a;
+  --green-soft: #12352a;
+  --red: #ff8a80;
+  --gold: #3a2e12;
+  --field: #3a4572;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / .3), 0 6px 18px rgb(0 0 0 / .25);
+  --shadow-hover: 0 6px 12px rgb(0 0 0 / .3), 0 18px 40px rgb(0 0 0 / .45);
+  --lift: 0 10px 28px rgb(0 0 0 / .35);
+}
+html[data-theme='dark'] body { background: var(--bg) !important; color: var(--ink); }
+
+/* ---- Raised surfaces: cards, panels, header, bars, menus, dialogs ---- */
+html[data-theme='dark'] :is(
+  .card, .detail, .detail-head, .cat, .samples, .topic, .banner, .govt-card, .notice-link, .pp, .mini, .prep-strip,
+  .quick, .auth2-form, .auth2-main, .auth2, .lift > .note:first-child, .main-plan, .rp-box, .apply-job, .applicant-note,
+  .ap-job, .ap-grid div, .st-grid div, .govt-facts div, .pj-facts li, .rp-list li, .gv-note, .gv-search, .search-strip,
+  .interview-tabs, .lift > .tabs:first-child, .track, .walkin-box.past, .walkin-box.online.past, .slide-cta, .st,
+  .ar-card .review-text, .ap-note blockquote, .nt-list a.new, .admin-more, .plan-list small
+) {
+  background: var(--surface) !important;
+  border-color: var(--line) !important;
+  color: var(--ink);
+}
+html[data-theme='dark'] .banner { background: linear-gradient(135deg, #16224a, #121a31) !important; }
+html[data-theme='dark'] :is(.card, .cat, .topic, .banner, .govt-card, .notice-link) { box-shadow: var(--shadow-soft); }
+html[data-theme='dark'] :is(a.card, .job-card, .int-card, .row-card, .topic, .next-int, .notice-link, .govt-card, .pp.compact, .cat):hover {
+  border-color: #3d4f8f !important;
+}
+html[data-theme='dark'] .top,
+html[data-theme='dark'] .top.scrolled { background: rgb(12 18 38 / .86) !important; border-bottom-color: var(--line) !important; }
+html[data-theme='dark'] .bottom-nav { background: rgb(14 20 40 / .94) !important; border-color: var(--line) !important; }
+html[data-theme='dark'] .foot { background: #0d1328 !important; color: var(--mid); border-color: var(--line) !important; }
+html[data-theme='dark'] :is(.drawer, .pmenu-pop, .dialog, .apply-bar) { background: var(--surface) !important; color: var(--ink); border-color: var(--line) !important; }
+html[data-theme='dark'] .dialog::backdrop { background: rgb(0 0 0 / .65); }
+html[data-theme='dark'] :is(.drawer-hint, .drawer-tag, .drawer-out, .drawer-group a:active) { background: var(--surface-2) !important; }
+html[data-theme='dark'] main { background: transparent; }
+
+/* ---- Small tinted chips, pills, icon boxes ---- */
+html[data-theme='dark'] :is(
+  .chip, .chip.sample, .chip.strong, .pill, .count, .tab-count, .tabs button, .tabs button .count, .lift > .tabs:first-child button,
+  .topic .chip, .topic-meta .chip, .topic-meta span, .walkin-chip, .gv-chip, .gv-chip span, .nt-chips label, .ap-filters button,
+  .pj-imode label, .week button, .opts button, .steps i, .gv-steps li span, .plan-pill, .plan-pill.gold, .popular a,
+  .cat svg, .qk, .qk.gold, .qk.rose, .govt-ic, .drawer-ic, .st-icon, .st-icon.mail, .auth2-icon, .fact > svg, .next-int .ic.rose,
+  .nt-ic.reminder, .auth2-perks span, .auth2-demo, .icon-btn:hover, .detail .icon-btn, .art-orb, .slider-dots i
+) {
+  background-color: var(--soft) !important;
+  border-color: var(--line) !important;
+  color: inherit;
+}
+html[data-theme='dark'] .chip, html[data-theme='dark'] .pill { color: var(--ink); }
+html[data-theme='dark'] :is(.tabs button[aria-pressed='true'], .search-strip .pill.on, .pj-imode label.on, .pj-walkin.on) {
+  background: var(--blue-soft) !important; color: #fff !important; border-color: #3d5bb8 !important;
+}
+html[data-theme='dark'] .cat:hover svg { background: #2556e0 !important; color: #fff !important; }
+html[data-theme='dark'] .hero .popular a { background: rgb(255 255 255 / .1) !important; color: #e3e9ff; }
+
+/* ---- Form fields ---- */
+html[data-theme='dark'] :is(
+  .field input:not(.sr), .field select, .field textarea, .int-form input, .govt-filter select, .gv-filter select,
+  .pj-form select, .ap-status select, .applicant-status select, .search-field, .search-field.experience-field, .file-pick, .st-search
+) {
+  background: #0e1530 !important;
+  border-color: var(--field) !important;
+  color: var(--ink) !important;
+}
+html[data-theme='dark'] .field input[readonly] { background: var(--surface-2) !important; color: var(--mid) !important; }
+html[data-theme='dark'] :is(option, .search-select option, .search-strip .pill option) { background: #121a31; color: var(--ink); }
+html[data-theme='dark'] ::placeholder { color: #7480a8; }
+html[data-theme='dark'] .hero .search-field { border-color: transparent !important; }
+html[data-theme='dark'] .hero .search-field > svg { color: #8fb0ff; }
+
+/* ---- Buttons: keep white-on-blue readable ---- */
+html[data-theme='dark'] .btn { background: #2556e0; border-color: #2556e0; }
+html[data-theme='dark'] .btn:hover { background: #3466f0; }
+html[data-theme='dark'] :is(.btn.ghost, .btn.line, .banner .btn) { background: transparent !important; color: var(--blue) !important; border-color: #34427a !important; }
+html[data-theme='dark'] :is(.btn.ghost, .btn.line):hover { background: var(--blue-soft) !important; }
+html[data-theme='dark'] .btn.done { background: var(--green-soft) !important; border-color: var(--green-soft) !important; color: var(--green) !important; }
+html[data-theme='dark'] .hero-cta .btn, html[data-theme='dark'] .hero .search .btn { color: #0d1b4c !important; }
+
+/* ---- Text colours that were dark-on-light ---- */
+html[data-theme='dark'] :is(h1, h2, h3, h4, b, strong) { color: inherit; }
+html[data-theme='dark'] .logo, html[data-theme='dark'] .logo .brand-name { color: #e7eaf6 !important; }
+html[data-theme='dark'] .logo .brand-num { color: #8fb6ff !important; }
+html[data-theme='dark'] .top-nav a { color: var(--ink); }
+html[data-theme='dark'] .top-nav a.active { color: #fff; }
+html[data-theme='dark'] .top-nav a::before { background: var(--blue-soft); }
+html[data-theme='dark'] .muted, html[data-theme='dark'] .hint { color: var(--mid); }
+html[data-theme='dark'] :is(.error, .auth2-form .field small.error, .auth2-form .error[role], .int-err, .opts .wrong, .st-rejected) {
+  background: #3a1518 !important; color: #ffb4ab !important;
+}
+html[data-theme='dark'] .pmenu-pop .pmenu-out { color: #ff8a80; }
+html[data-theme='dark'] .pmenu-pop .pmenu-out:hover { background: #3a1518; }
+html[data-theme='dark'] .pmenu-btn .avatar { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px #34427a; }
+html[data-theme='dark'] .skip:focus { background: var(--surface); }
+
+/* ---- Paper and pictures stay light so they read like the real thing ---- */
+html[data-theme='dark'] .cv-paper { background: #fff !important; color: #151b33 !important; }
+html[data-theme='dark'] .cv-paper * { color: inherit; }
+
+/* ---- New bits from motion.css ---- */
+html[data-theme='dark'] .sk { background: linear-gradient(90deg, #1a2342 25%, #243058 45%, #1a2342 65%) 0 0 / 200% 100%; }
+html[data-theme='dark'] .celebrate-tick { background: rgb(18 26 49 / .97); }
+html[data-theme='dark'] .celebrate-tick b { color: #4ade9a; }
+html[data-theme='dark'] .toast { background: #1c2a57 !important; }
+@media (hover: hover) {
+  html[data-theme='dark'] main :is(.card, .govt-card, .topic):hover {
+    background-image: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), rgb(126 164 255 / .1), transparent 65%) !important;
+  }
+}
+
+/* ---- The switch itself ---- */
+.theme-btn {
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 1.5px solid #c9d6fb; border-radius: 50%;
+  background: transparent; color: var(--ink); overflow: hidden; transition: border-color .2s, background-color .2s;
+}
+.theme-btn:hover { background: var(--blue-soft); border-color: var(--blue); }
+.theme-btn svg { animation: theme-spin .5s var(--ui-ease, ease-out); }
+html[data-theme='dark'] .theme-btn { border-color: #34427a; color: #ffd166; }
+@keyframes theme-spin { from { rotate: -120deg; scale: .4; opacity: 0; } }
+/* Smooth colour change while switching (class is added for a moment only). */
+html.theme-fade, html.theme-fade * { transition: background-color .35s, border-color .35s, color .35s !important; }
+@media (prefers-reduced-motion: reduce) { .theme-btn svg { animation: none; } html.theme-fade, html.theme-fade * { transition: none !important; } }
+
+/* ---- Fixes after checking screenshots ---- */
+/* Headings and labels that used navy text on white */
+html[data-theme='dark'] :is(
+  .ap-job h3 a, .el-end b, .el-h, .el-steps h2, .emp-stats b, .emp-stats .stat-card b, .gv-head h2, .int-empty b,
+  .pmenu-head .pmenu-reg b, .prep-strip b, .rb-set h2, .rb-set h3, .reg-card p b, .walkin-box b,
+  .topics .topic b, .topics .topic h2, .topics .topic h3, .drawer-extra .btn.line
+) { color: var(--ink) !important; }
+html[data-theme='dark'] .menu-btn { color: var(--ink) !important; }
+html[data-theme='dark'] .bottom-nav a.active { color: #fff !important; }
+/* Govt exam fact boxes (education, age): tinted glass instead of pale cream */
+html[data-theme='dark'] .gv-facts div { background: color-mix(in srgb, var(--c, #7ea4ff) 14%, transparent) !important; }
+html[data-theme='dark'] .gv-card { box-shadow: var(--shadow-soft) !important; }
+/* Navy logo mark: lifted so it shows on the dark header */
+html[data-theme='dark'] .logo-img { filter: brightness(2.4) saturate(1.3) drop-shadow(0 0 6px rgb(126 164 255 / .35)); }

@@ -11,6 +11,10 @@
     <meta name="apple-mobile-web-app-title" content="JobNexa24" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Saved dark mode is applied before anything paints, so the page never flashes white.
+      try { if (localStorage.getItem('jn-theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; document.querySelector('meta[name="theme-color"]').content = '#0a0f1f'; } } catch (e) {}
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="JobNexa24" />
     <meta property="og:title" content="JobNexa24: Find, Apply, Grow" />

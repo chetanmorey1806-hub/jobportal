@@ -9,6 +9,8 @@ import Dialog from './Dialog';
 import SaveButton from './SaveButton';
 import ShareJob from './ShareJob';
 import ReportJob from './ReportJob';
+import { celebrate } from '../lib/celebrate';
+import Skeleton from './Skeleton';
 
 export const shortDate = (d) => new Date(d.length === 10 ? `${d}T00:00:00` : d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 export const expText = (n) => (n ? `${n}+ ${n === 1 ? 'year' : 'years'} experience` : 'Freshers can apply');
@@ -52,6 +54,7 @@ function ApplyPosted({ job, onClose }) {
     try {
       await applyPosted(job, note.trim());
       notify('Application sent to the company');
+      celebrate();
       onClose();
     } catch (err) { setError(err.message); setBusy(false); }
   };
@@ -97,7 +100,7 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1' }) {
   const job = summary || full;
   if (!job) return error
     ? <div className="empty"><h1>{error}</h1><Link className="btn" to="/jobs">See all jobs</Link></div>
-    : <p className="empty" role="status">Loading job…</p>;
+    : <Skeleton kind="detail" label="Loading job…" />;
 
   const mine = user?.postedApps?.find((a) => a.jobId === job.id);
   const open4students = job.status === 'approved' && job.lastDate >= new Date().toLocaleDateString('en-CA');

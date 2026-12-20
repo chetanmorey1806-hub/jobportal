@@ -7,6 +7,7 @@ import CompanyLogo from './CompanyLogo';
 import SaveButton from './SaveButton';
 import ShareJob from './ShareJob';
 import ReportJob from './ReportJob';
+import Skeleton from './Skeleton';
 
 const SHORT = 8;
 
@@ -63,7 +64,7 @@ export default function RealJobDetail({ id, summary, as: Heading = 'h1' }) {
   const job = summary || full;
   if (!job) return error
     ? <div className="empty"><h1>{error}</h1><Link className="btn" to="/jobs">See all jobs</Link></div>
-    : <p className="empty" role="status">Loading job…</p>;
+    : <Skeleton kind="detail" label="Loading job…" />;
 
   const applied = user?.tracked?.some((t) => t.job.id === id);
   const mark = () => {
