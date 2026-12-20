@@ -7,6 +7,8 @@ import { postedLabel } from '../lib/dates';
 import CompanyLogo from './CompanyLogo';
 import Dialog from './Dialog';
 import SaveButton from './SaveButton';
+import ShareJob from './ShareJob';
+import ReportJob from './ReportJob';
 
 export const shortDate = (d) => new Date(d.length === 10 ? `${d}T00:00:00` : d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 export const expText = (n) => (n ? `${n}+ ${n === 1 ? 'year' : 'years'} experience` : 'Freshers can apply');
@@ -143,6 +145,7 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1' }) {
           {action}
           <SaveButton job={job} />
         </div>
+        {open4students && <ShareJob job={job} />}
       </div>
       <div className="detail-body">
         {job.walkinDate && (
@@ -169,7 +172,7 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1' }) {
         {skills.length > 0 && <><h3>Skills</h3><div className="chips">{skills.map((x) => <span className="chip" key={x}>{x}</span>)}</div></>}
         <h3>Job description</h3>
         <p className="pj-desc">{job.description}</p>
-        <p className="muted safe">Stay safe: never pay anyone to get a job or an interview. Report fake jobs to support.</p>
+        <ReportJob job={job} />
         <p className="muted src">{job.postedAt && <>{postedLabel(job.postedDaysAgo)}. </>}Posted by {job.company} on JobNexa24.</p>
       </div>
       {open && <ApplyPosted job={job} onClose={() => setOpen(false)} />}

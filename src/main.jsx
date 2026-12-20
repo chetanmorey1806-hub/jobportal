@@ -15,6 +15,7 @@ import './employer.css';
 import './ui.css';
 import './reviews.css';
 import './notifications.css';
+import './reports.css';
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>

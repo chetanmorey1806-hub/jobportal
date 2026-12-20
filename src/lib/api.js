@@ -1,5 +1,5 @@
 // Every call to Supabase lives here. Tables and rules: supabase/schema.sql.
-import { MAX_RESUME_KB } from '../config';
+import { MAX_RESUME_KB, SUPPORT_EMAIL } from '../config';
 import { supabase } from './supabase';
 
 export const configured = Boolean(supabase);
@@ -476,3 +476,21 @@ async function deliver() {
     if (token) fetch('/api/deliver', { method: 'POST', keepalive: true, headers: { authorization: `Bearer ${token}` } }).catch(() => {});
   } catch { /* ignore */ }
 }
+
+// ---------- Job reports (supabase/job-reports.sql) ----------
+export async function reportJob(job, reason, details) {
+  const res = await db().rpc('report_job', { p_job: job.id, p_reason: reason, p_details: details, p_title: job.title, p_company: job.company });
+  if (res.error?.code === 'PGRST202') throw new Error(`Reporting is not available right now. Please email ${SUPPORT_EMAIL}.`);
+  check(res);
+}
+// 0 when job-reports.sql has not been run yet.
+export async function adminReportCount() {
+  const { data, error } = await db().rpc('admin_report_count');
+  return error ? 0 : data || 0;
+}
+export async function adminReports(open) {
+  const res = await db().rpc('admin_reports', { p_open: open });
+  if (res.error?.code === 'PGRST202') throw new Error('Reports are not set up yet. Run supabase/job-reports.sql in Supabase.');
+  return check(res) || [];
+}
+export const closeReports = async (jobRef, status) => check(await db().rpc('admin_close_reports', { p_job: jobRef, p_status: status }));

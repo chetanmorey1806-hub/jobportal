@@ -5,6 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import { postedLabel } from '../lib/dates';
 import CompanyLogo from './CompanyLogo';
 import SaveButton from './SaveButton';
+import ShareJob from './ShareJob';
+import ReportJob from './ReportJob';
 
 const SHORT = 8;
 
@@ -89,6 +91,7 @@ export default function RealJobDetail({ id, summary, as: Heading = 'h1' }) {
           </a>
           <SaveButton job={job} />
         </div>
+        <ShareJob job={job} />
       </div>
       <div className="detail-body">
         {!loading && <div className={`track ${clicked && !applied ? 'ask' : ''}`}>
@@ -98,7 +101,7 @@ export default function RealJobDetail({ id, summary, as: Heading = 'h1' }) {
               ? <><p>{clicked ? 'Did you finish applying?' : 'Already applied on their site?'}</p><button type="button" className="btn ghost" onClick={mark}>Mark as applied</button></>
               : <p>You do not need an account here to apply. <Link to="/login" state={{ from: loc.pathname + loc.search }}>Log in</Link> only if you want to track it.</p>}
         </div>}
-        <p className="muted safe">Stay safe: never pay anyone to get a job or an interview.</p>
+        <ReportJob job={job} />
         <h3>Full job description</h3>
         {full ? <Blocks blocks={full.blocks} /> : error ? <p>{error} You can still open the original listing with the apply button.</p> : <p className="muted" role="status">Loading description…</p>}
         <p className="muted src">
