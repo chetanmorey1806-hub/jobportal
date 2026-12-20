@@ -1,5 +1,5 @@
-// POST /api/notify { jobId } — when a student applies to a JobNexa24 job, emails the company that posted it
-// and the admin (jobnexa24@gmail.com by default).
+// POST /api/notify { jobId } — when a student applies to a JobNexa24 job, emails the company that posted it,
+// the admin (jobnexa24@gmail.com by default) and the student (a copy of what they applied to and when).
 // Called by the student's browser right after apply_posted() succeeds (src/lib/api.js).
 // Setup: see api/_mail.js. Without it this does nothing, and applying still works.
 import { adminEmail, bodyOf, esc, istTime, layout, mailReady, sendMail, siteUrl, supa, tokenOf } from './_mail.js';
@@ -83,6 +83,27 @@ export default async function handler(req, res) {
         footer: 'Automatic alert from JobNexa24. Reply to this email to write to the student.',
       }),
     }));
+
+    // Student email: which company and job they applied to, and when.
+    if (student.email) {
+      mails.push(sendMail({
+        to: student.email,
+        replyTo: adminEmail(),
+        subject: `Application sent: ${job.title} at ${job.company}`,
+        html: layout({
+          heading: 'Your application has been sent',
+          intro: `Hello ${esc(String(p.name || '').trim().split(/\s+/)[0])}, you applied to <b>${esc(job.title)}</b> at <b>${esc(job.company)}</b> on ${istTime(appliedAt || Date.now())} (India time). The company has received your details${p.resume_path ? ' and resume' : ''}.`,
+          rows: [
+            ['Company', job.company], ['Job', job.title], ['Location', [job.city, job.mode].filter(Boolean).join(' · ')],
+            ['Job type', job.type], ['Applied on', `${istTime(appliedAt || Date.now())} (India time)`],
+            ['Registration no.', p.reg_no], ['Resume', p.resume_path ? 'Sent with your application' : 'Not added. Add it in your profile.'],
+            ['Your message', note],
+          ],
+          button: { href: `${site}/applied-jobs`, text: 'Track your application' },
+          footer: 'The company will contact you if you are shortlisted. You can see the status any time under Applied jobs. All the best!',
+        }),
+      }));
+    }
 
     const results = await Promise.allSettled(mails);
     const failed = results.filter((r) => r.status === 'rejected');
