@@ -386,6 +386,14 @@ export async function logEvent(userId, kind) {
     const { deviceInfo } = await import('./device');
     await supabase.from('login_events').insert({ user_id: userId, kind, ...(await deviceInfo()) });
   } catch { /* table not set up yet, or offline */ }
+  // Email the admin about student registrations and logins (api/student-alert.js), in the background.
+  if (kind === 'register' || kind === 'login') {
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (token) fetch('/api/student-alert', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify({ kind }) }).catch(() => {});
+    } catch { /* ignore */ }
+  }
 }
 
 export const adminStudentSummary = async () => check(await db().rpc('admin_student_summary'));
