@@ -9,6 +9,7 @@ import ProfileMenu from './ProfileMenu';
 import NotificationBell from './NotificationBell';
 import ScrollExtras from './ScrollExtras';
 import ThemeToggle from './ThemeToggle';
+import OfflineBanner from './OfflineBanner';
 import { buzz } from '../lib/haptic';
 import { useLang } from '../i18n';
 import { useScrollDir } from '../lib/useScrollDir';
@@ -133,6 +134,7 @@ export default function Layout() {
       )}
 
       {!focusPage && <ScrollExtras />}
+      <OfflineBanner />
 
       <div role="status" aria-live="polite">{toast && <div className="toast" key={toast.at}>{toast.text}</div>}</div>
     </>

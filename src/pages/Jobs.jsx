@@ -9,6 +9,7 @@ import { filterReal, uniqueValues } from '../lib/realSearch';
 import { EXPERIENCE_OPTIONS } from '../lib/search';
 import { useMedia } from '../lib/useMedia';
 import Skeleton from '../components/Skeleton';
+import PullRefresh from '../components/PullRefresh';
 
 const PAGE = 24;
 const same = (list) => list.map((x) => [x, x]);
@@ -46,6 +47,7 @@ export default function Jobs() {
 
   return (
     <>
+      <PullRefresh onRefresh={reload} />
       <div className="search-strip">
         <SearchBar />
         <div className="pills" role="group" aria-label="Filters">
