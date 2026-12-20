@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { UserRoundPlus, ArrowRight, BadgeIndianRupee, Calculator, Code, GraduationCap, HardHat, Headphones, HeartPulse, Megaphone, Palette, Truck, UsersRound, FolderOpen, BriefcaseBusiness, ChartColumn, Boxes, Settings2, CalendarCheck2, CalendarClock, Sparkles, LaptopMinimal, Landmark, FileText, Download , BookOpen,Flame,TrendingUp,CalendarDays} from 'lucide-react';
 import MyInterviewCard from '../components/MyInterviewCard';
+import DriveCard, { interviewDrives } from '../components/DriveCard';
 import RealJobCard from '../components/RealJobCard';
 import { useJobs } from '../context/JobsContext';
 import { mixCompanies, uniqueValues } from '../lib/realSearch';
@@ -50,8 +51,12 @@ export default function Home() {
   const ownUpcoming = own.filter(isUpcoming);
   const next = own.find((i) => startsAt(i) > new Date());
   // The student's own interviews, earliest date and time first.
-  const byTime = (list) => [...list].sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time))
-    .map((i) => <MyInterviewCard key={i.id} item={i} />);
+  // Company walk-in and online interview dates (jobs posted on JobNexa24) change every day on their own.
+  const drives = interviewDrives(posted);
+  const todayList = [...ownToday, ...drives.filter(isToday)];
+  const upcomingList = [...ownUpcoming, ...drives.filter(isUpcoming)];
+  const byTime = (list) => [...list].sort((x, y) => (x.date + (x.time || '')).localeCompare(y.date + (y.time || '')))
+    .map((i) => (i.job ? <DriveCard key={`drive-${i.job.id}`} drive={i} /> : <MyInterviewCard key={i.id} item={i} />));
   const outside = live.filter((j) => !j.posted); // JobNexa24 jobs have their own section above
   const fresher = mixCompanies(outside.filter((j) => j.entry), 6);
   const latest = mixCompanies(outside, 9, 1);
@@ -171,9 +176,7 @@ export default function Home() {
       onClick={() => setActiveInterviewTab('today')}
     >
       <span className="tab-label">Today</span>
-      <span className="tab-count">
-        {ownToday.length}
-      </span>
+      {todayList.length > 0 && <span className="tab-count">{todayList.length}</span>}
     </button>
 
     <button
@@ -182,9 +185,7 @@ export default function Home() {
       onClick={() => setActiveInterviewTab('upcoming')}
     >
       <span className="tab-label">Upcoming 7 days</span>
-      <span className="tab-count">
-        {ownUpcoming.length}
-      </span>
+      {upcomingList.length > 0 && <span className="tab-count">{upcomingList.length}</span>}
     </button>
 
   </div>
@@ -200,19 +201,22 @@ export default function Home() {
   </div>
 
   <div className="grid short">
-    {activeInterviewTab === 'today' ? byTime(ownToday) : byTime(ownUpcoming)}
+    {activeInterviewTab === 'today' ? byTime(todayList) : byTime(upcomingList)}
   </div>
 
   {/* Empty Message */}
-  {activeInterviewTab === 'today' &&
-    !ownToday.length && (
-      <p className="muted">No interviews scheduled for today.</p>
-    )}
-
-  {activeInterviewTab === 'upcoming' &&
-    !ownUpcoming.length && (
-      <p className="muted">No upcoming interviews in the next 7 days.</p>
-    )}
+  {!(activeInterviewTab === 'today' ? todayList : upcomingList).length && (
+    <div className="card int-empty">
+      <span className="int-empty-ic"><CalendarDays size={22} /></span>
+      <div>
+        <b>{activeInterviewTab === 'today' ? 'No interviews today' : 'No interviews in the next 7 days'}</b>
+        <p>New walk-in and online interviews from companies show here every day.{activeInterviewTab === 'today' && upcomingList.length ? ' See the upcoming ones.' : ''}</p>
+      </div>
+      {activeInterviewTab === 'today' && upcomingList.length
+        ? <button type="button" className="btn ghost small" onClick={() => setActiveInterviewTab('upcoming')}>Upcoming<ArrowRight size={16} /></button>
+        : <Link className="btn ghost small" to="/jobs">Find jobs<ArrowRight size={16} /></Link>}
+    </div>
+  )}
 
 </section>
 
