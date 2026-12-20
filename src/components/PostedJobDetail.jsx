@@ -102,8 +102,22 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1' }) {
   if (loading) action = null;
   else if (mine) action = <p className="green job-line"><CircleCheck size={18} />You applied on {shortDate(mine.appliedAt)}. Status: <b>{STATUS_TEXT[mine.status] || 'Applied'}</b></p>;
   else if (!open4students) action = <p className="muted">Applications for this job are closed.</p>;
-  else if (!user) action = <Link className="btn" to="/login" state={{ from: loc.pathname + loc.search }}>Log in to apply</Link>;
-  else if (user.role === 'employer') action = <p className="muted">You are logged in as a company. Students apply here.</p>;
+  else if (!user) {
+    action = (
+      <div className="apply-wrap">
+        <Link className="btn" to="/login" state={{ from: loc.pathname + loc.search }}>Apply now</Link>
+        <small className="muted">Log in or register to apply</small>
+      </div>
+    );
+  } else if (user.role === 'employer') {
+    // Companies and admin see the same button students get, switched off.
+    action = (
+      <div className="apply-wrap">
+        <button type="button" className="btn" disabled title="Students apply with this button">Apply now</button>
+        <small className="muted">Preview: students see this Apply button. You are logged in as {user.isAdmin ? 'admin' : 'a company'}.</small>
+      </div>
+    );
+  }
   else action = <button type="button" className="btn" onClick={() => setOpen(true)}>Apply now</button>;
 
   return (

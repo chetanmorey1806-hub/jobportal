@@ -383,3 +383,9 @@ export async function adminStudents(q = '', limit = 50, offset = 0) {
   return check(await db().rpc('admin_students', { p_q: q, p_limit: limit, p_offset: offset })) || [];
 }
 export const adminStudentEvents = async (id) => check(await db().rpc('admin_student_events', { p_user: id })) || [];
+
+// ---------- Admin: all applications (supabase/admin-applications.sql) ----------
+export const adminApplicationSummary = async () => check(await db().rpc('admin_application_summary'));
+export async function adminApplications(q = '', status = '', limit = 50, offset = 0) {
+  return check(await db().rpc('admin_applications', { p_q: q, p_status: status, p_limit: limit, p_offset: offset })) || [];
+}

@@ -137,3 +137,63 @@
 .detail-body .pj-facts { padding-left: 0; }
 .walkin-chip { display: flex; width: fit-content; align-items: center; gap: 4px; margin: 5px 0 0; padding: 2px 8px; border-radius: 99px; background: #fff1dc; color: #b45309; font-size: 12px; font-weight: 700; }
 .walkin-line { color: #b45309 !important; font-weight: 600; }
+
+/* Apply button with a small line under it (guests, company preview) */
+.apply-wrap { display: grid; gap: 4px; justify-items: start; }
+.apply-wrap small { font-size: 12.5px; line-height: 1.35; }
+.apply-wrap .btn:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 639px) { .apply-bar .apply-wrap { flex: 1; } .apply-bar .apply-wrap .btn { width: 100%; justify-content: center; } }
+
+/* ---------- Admin → Applications ---------- */
+.ap-filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 4px 0 10px; padding-bottom: 2px; }
+.ap-filters::-webkit-scrollbar { display: none; }
+.ap-filters button { flex: none; min-height: 38px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 99px; background: #fff; color: var(--ink); font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.ap-filters button[aria-pressed='true'] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.ap-card { --acc: #f59e0b; position: relative; display: grid; gap: 14px; margin-bottom: 14px; padding: 18px 18px 16px 22px; overflow: hidden; }
+.ap-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--acc); }
+.ap-shortlisted, .ap-interview { --acc: #1d4fd7; }
+.ap-selected { --acc: #0f9d6b; }
+.ap-rejected { --acc: #dc2626; }
+.ap-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ap-when { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-size: 13.5px; font-weight: 700; }
+.ap-when svg { color: var(--blue); }
+.ap-job { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #f5f8ff; border: 1px solid #dde6fb; }
+.ap-job-ic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--ui-grad, #1d4fd7); color: #fff; }
+.ap-label { margin: 0; color: var(--mid); font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.ap-job h3 { margin: 1px 0 2px; font-size: 17px; }
+.ap-job h3 a { color: var(--navy); text-decoration: none; }
+.ap-job h3 a:hover { text-decoration: underline; }
+.ap-co { margin: 0; color: var(--ink); font-size: 14px; }
+.ap-co svg { vertical-align: -2px; margin-right: 4px; }
+.ap-co svg { color: var(--blue); }
+.ap-meta { margin: 3px 0 0; color: var(--mid); font-size: 13px; }
+.ap-student { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.ap-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ap-avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #c084fc); color: #fff; font-weight: 800; font-size: 18px; }
+.ap-who h4 { margin: 0; font-size: 16.5px; color: var(--ink); }
+.ap-who p { margin: 2px 0 0; font-size: 13px; }
+.ap-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; margin: 0; }
+.ap-grid div { padding: 8px 11px; border-radius: 10px; background: var(--soft); min-width: 0; }
+.ap-grid .wide { grid-column: 1 / -1; }
+.ap-grid dt { color: var(--mid); font-size: 12px; font-weight: 600; }
+.ap-grid dd { margin: 1px 0 0; color: var(--ink); font-weight: 700; font-size: 14px; overflow-wrap: anywhere; }
+.ap-note p { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; color: var(--mid); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; }
+.ap-note p svg { color: var(--blue); }
+.ap-note blockquote { margin: 0; padding: 10px 12px; border-left: 3px solid #c9d6fb; border-radius: 0 10px 10px 0; background: #fbfcff; color: var(--ink); font-size: 14.5px; white-space: pre-wrap; }
+.ap-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ap-foot .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-status { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; font-weight: 700; font-size: 14px; }
+.ap-status select { min-height: 42px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-weight: 700; }
+.ap-foot small { flex-basis: 100%; text-align: right; }
+.ap-empty { display: grid; justify-items: center; gap: 8px; padding: 30px 20px; text-align: center; color: var(--mid); }
+.ap-empty svg { color: var(--blue); }
+.ap-empty p { margin: 0; }
+@media (max-width: 600px) {
+  .ap-card { padding: 16px 14px 14px 18px; }
+  .ap-grid { grid-template-columns: 1fr 1fr; }
+  .ap-student .st-actions { width: 100%; justify-content: flex-start; }
+  .ap-foot .btn { width: 100%; justify-content: center; }
+  .ap-status { margin-left: 0; width: 100%; justify-content: space-between; }
+  .ap-status select { flex: 1; max-width: 220px; }
+  .ap-foot small { text-align: left; }
+}
