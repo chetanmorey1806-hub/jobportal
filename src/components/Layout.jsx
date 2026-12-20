@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck2, Crown, House, Landmark, Search, BookOpen } from 'lucide-react';
 import { APP_NAME,SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, SUPPORT_EMAIL, TAGLINE } from '../config';
@@ -7,6 +7,7 @@ import BrandName from './BrandName';
 import MobileMenu from './MobileMenu';
 import ProfileMenu from './ProfileMenu';
 import NotificationBell from './NotificationBell';
+import ScrollExtras from './ScrollExtras';
 import { useLang } from '../i18n';
 import { useScrollDir } from '../lib/useScrollDir';
 import { useReveal } from '../lib/useReveal';
@@ -43,6 +44,15 @@ export default function Layout() {
   // Always show the bar again when the page changes.
   useEffect(() => { document.documentElement.classList.remove('nav-tucked'); }, [loc.pathname]);
   useEffect(() => { document.documentElement.classList.toggle('nav-tucked', scroll.dir === 'down'); }, [scroll.dir]);
+  // New page: content fades in softly (restart the animation without remounting the page).
+  const mainRef = useRef(null);
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    el.classList.remove('page-in');
+    void el.offsetWidth;
+    el.classList.add('page-in');
+  }, [loc.pathname]);
 
   return (
     <>
@@ -93,7 +103,7 @@ export default function Layout() {
       </header>
       )}
 
-      <main id="main" className={focusPage ? 'main-focus' : undefined}><Outlet /></main>
+      <main id="main" ref={mainRef} tabIndex={-1} className={focusPage ? 'main-focus' : undefined}><Outlet /></main>
 
       {!focusPage && <footer className="foot">
         <span>© {new Date().getFullYear()} {APP_NAME}. {TAGLINE}</span>
@@ -118,6 +128,8 @@ export default function Layout() {
           ))}
         </nav>
       )}
+
+      {!focusPage && <ScrollExtras />}
 
       <div role="status" aria-live="polite">{toast && <div className="toast" key={toast.at}>{toast.text}</div>}</div>
     </>

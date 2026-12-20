@@ -17,6 +17,10 @@ import './reviews.css';
 import './notifications.css';
 import './reports.css';
 import './legal.css';
+import './motion.css';
+import { installMotion } from './lib/motion';
+
+installMotion();
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>

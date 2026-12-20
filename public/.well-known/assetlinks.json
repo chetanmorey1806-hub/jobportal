@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.jobnexa24.app",
+      "sha256_cert_fingerprints": [
+        "B0:C9:1C:4B:F4:B7:5B:E1:38:C9:E4:BC:EC:D1:A5:11:FC:B1:44:8B:A3:82:83:F8:C7:94:BD:2E:65:A2:DB:8F"
+      ]
+    }
+  }
+]

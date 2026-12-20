@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bookmark } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -7,6 +8,7 @@ export default function SaveButton({ job }) {
   const navigate = useNavigate();
   const loc = useLocation();
   const live = job.real || job.posted; // live and company-posted jobs keep a small copy when saved
+  const [pop, setPop] = useState(0);
   const saved = Boolean(live ? user?.savedReal?.some((x) => x.id === job.id) : user?.saved.includes(job.id));
 
   const click = () => {
@@ -15,14 +17,16 @@ export default function SaveButton({ job }) {
     try {
       if (live) toggleSaveReal(job);
       else toggleSave(job.id);
+      setPop(saved ? 0 : Date.now());
       notify(saved ? 'Removed from saved jobs' : 'Job saved');
     } catch (e) { notify(e.message); }
   };
 
   return (
-    <button type="button" className={`icon-btn ${saved ? 'on' : ''}`} onClick={click} aria-pressed={saved}
+    <button type="button" className={`icon-btn save-btn ${saved ? 'on' : ''} ${pop ? 'pop' : ''}`} onClick={click} aria-pressed={saved}
       aria-label={`${saved ? 'Remove saved job' : 'Save job'}: ${job.title}`}>
-      <Bookmark size={21} fill={saved ? 'currentColor' : 'none'} />
+      <Bookmark key={pop} size={21} fill={saved ? 'currentColor' : 'none'} />
+      {pop > 0 && <span className="save-burst" key={`b${pop}`} aria-hidden="true" />}
     </button>
   );
 }
