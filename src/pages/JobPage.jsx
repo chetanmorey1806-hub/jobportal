@@ -15,8 +15,8 @@ export default function JobPage() {
   return (
     <div className="wrap narrow">
       <button type="button" className="back" onClick={back}><ArrowLeft size={19} />Back</button>
-      {posted ? <PostedJobDetail key={id} id={id} summary={jobs.find((j) => j.id === id)} />
-        : <RealJobDetail key={id} id={id} summary={jobs.find((j) => j.id === id)} />}
+      {posted ? <PostedJobDetail key={id} id={id} summary={jobs.find((j) => j.id === id)} remember />
+        : <RealJobDetail key={id} id={id} summary={jobs.find((j) => j.id === id)} remember />}
     </div>
   );
 }

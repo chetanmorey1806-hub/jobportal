@@ -1,6 +1,9 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CircleCheck, CircleDashed } from 'lucide-react';
 import { useLang } from '../i18n';
+import { celebrate } from '../lib/celebrate';
+import ProgressRing from './ProgressRing';
 
 // Each item counts the same. Name, email and mobile are required at sign-up, so a new account starts above zero.
 const ITEMS = [
@@ -24,23 +27,20 @@ export function profileScore(u) {
 export default function ProfileProgress({ user, compact = false }) {
   const { t } = useLang();
   const { percent, missing } = profileScore(user);
+  // Reaching 100% while on the profile page earns a small celebration (once per climb, not on every visit).
+  const before = useRef(percent);
+  useEffect(() => {
+    if (!compact && percent === 100 && before.current < 100) celebrate('Profile complete!');
+    before.current = percent;
+  }, [percent, compact]);
   if (compact && percent === 100) return null;
-
-  const bar = (
-    <div className="ready big pp-bar">
-      <span className="bar" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={t('pp.label')}>
-        <i style={{ width: `${percent}%`, background: percent < 50 ? '#d97706' : undefined }} />
-      </span>
-      {percent}%
-    </div>
-  );
 
   if (compact) {
     return (
       <Link to="/profile" className="card pp compact">
+        <ProgressRing percent={percent} label={t('pp.label')} size={58} />
         <span className="grow">
           <b>{t('pp.title', { n: percent })}</b>
-          {bar}
           <span className="muted">{t('pp.nudge')}</span>
         </span>
         <ArrowRight size={20} />
@@ -49,9 +49,11 @@ export default function ProfileProgress({ user, compact = false }) {
   }
 
   return (
-    <div className="card pad pp">
-      <h2>{percent === 100 ? t('pp.done') : t('pp.title', { n: percent })}</h2>
-      {bar}
+    <div className={`card pad pp ${percent === 100 ? 'pp-full' : ''}`}>
+      <div className="pp-top">
+        <ProgressRing percent={percent} label={t('pp.label')} size={76} />
+        <h2>{percent === 100 ? t('pp.done') : t('pp.title', { n: percent })}</h2>
+      </div>
       {missing.length > 0 && (
         <>
           <p className="muted">{t('pp.add')}</p>

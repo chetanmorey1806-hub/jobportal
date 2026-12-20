@@ -9,6 +9,7 @@ import ProfileMenu from './ProfileMenu';
 import NotificationBell from './NotificationBell';
 import ScrollExtras from './ScrollExtras';
 import ThemeToggle from './ThemeToggle';
+import { buzz } from '../lib/haptic';
 import { useLang } from '../i18n';
 import { useScrollDir } from '../lib/useScrollDir';
 import { useReveal } from '../lib/useReveal';
@@ -126,7 +127,7 @@ export default function Layout() {
         <nav className="bottom-nav" aria-label="Quick links" style={{ '--i': Math.max(active, 0), '--n': TABS.length }} data-active={active >= 0 || undefined}>
           <span className="tab-glider" aria-hidden="true" />
           {TABS.map(([to, Icon, label]) => (
-            <NavLink key={to} to={to} end={to === '/'}><span className="tab-ic"><Icon size={21} strokeWidth={1.9} /></span>{t(label)}</NavLink>
+            <NavLink key={to} to={to} end={to === '/'} onClick={() => buzz('tap')}><span className="tab-ic"><Icon size={21} strokeWidth={1.9} /></span>{t(label)}</NavLink>
           ))}
         </nav>
       )}

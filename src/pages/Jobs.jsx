@@ -93,8 +93,8 @@ export default function Jobs() {
                 </div>
                 {wide && (
                   <div className="split-detail">
-                    {active.posted ? <PostedJobDetail key={active.id} id={active.id} summary={active} as="h2" />
-                      : <RealJobDetail key={active.id} id={active.id} summary={active} as="h2" />}
+                    {active.posted ? <PostedJobDetail key={active.id} id={active.id} summary={active} as="h2" remember={params.get('job') === active.id} />
+                      : <RealJobDetail key={active.id} id={active.id} summary={active} as="h2" remember={params.get('job') === active.id} />}
                   </div>
                 )}
               </div>

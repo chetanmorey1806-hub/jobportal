@@ -1,14 +1,18 @@
 // Confetti and a big tick after a job application goes through.
 // Draws on a throwaway canvas that removes itself; skipped for people who ask for less motion.
+import { buzz } from './haptic';
+
 const COLORS = ['#1d4fd7', '#5b5cf0', '#ffb52e', '#ff8a3d', '#34d399', '#f472b6'];
 
-export function celebrate() {
+export function celebrate(text = 'Applied!') {
+  buzz('success');
   if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const tick = document.createElement('div');
   tick.className = 'celebrate-tick';
   tick.setAttribute('aria-hidden', 'true');
-  tick.innerHTML = '<svg viewBox="0 0 52 52" width="52" height="52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><b>Applied!</b>';
+  tick.innerHTML = '<svg viewBox="0 0 52 52" width="52" height="52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><b></b>';
+  tick.querySelector('b').textContent = text;
   document.body.appendChild(tick);
   setTimeout(() => tick.remove(), 1700);
 

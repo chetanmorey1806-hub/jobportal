@@ -11,6 +11,7 @@ import ShareJob from './ShareJob';
 import ReportJob from './ReportJob';
 import { celebrate } from '../lib/celebrate';
 import Skeleton from './Skeleton';
+import { rememberJob } from '../lib/recent';
 
 export const shortDate = (d) => new Date(d.length === 10 ? `${d}T00:00:00` : d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 export const expText = (n) => (n ? `${n}+ ${n === 1 ? 'year' : 'years'} experience` : 'Freshers can apply');
@@ -81,7 +82,7 @@ function ApplyPosted({ job, onClose }) {
 }
 
 // A job that a company posted on JobNexa24. Students apply right here.
-export default function PostedJobDetail({ id, summary, as: Heading = 'h1' }) {
+export default function PostedJobDetail({ id, summary, as: Heading = 'h1', remember = false }) {
   const { user, loading } = useAuth();
   const [full, setFull] = useState(null);
   const [error, setError] = useState('');
@@ -98,6 +99,7 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1' }) {
   }, [id, summary]);
 
   const job = summary || full;
+  useEffect(() => { if (remember && job) rememberJob(job); }, [remember, job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!job) return error
     ? <div className="empty"><h1>{error}</h1><Link className="btn" to="/jobs">See all jobs</Link></div>
     : <Skeleton kind="detail" label="Loading job…" />;

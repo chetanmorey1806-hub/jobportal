@@ -8,6 +8,7 @@ import SaveButton from './SaveButton';
 import ShareJob from './ShareJob';
 import ReportJob from './ReportJob';
 import Skeleton from './Skeleton';
+import { rememberJob } from '../lib/recent';
 
 const SHORT = 8;
 
@@ -39,7 +40,7 @@ function Blocks({ blocks: all }) {
 }
 
 // `summary` is the list entry (may be missing when a job link is opened directly).
-export default function RealJobDetail({ id, summary, as: Heading = 'h1' }) {
+export default function RealJobDetail({ id, summary, as: Heading = 'h1', remember = false }) {
   const { user, loading, trackJob, notify } = useAuth();
   const [full, setFull] = useState(null);
   const [error, setError] = useState('');
@@ -62,6 +63,7 @@ export default function RealJobDetail({ id, summary, as: Heading = 'h1' }) {
   }, [id]);
 
   const job = summary || full;
+  useEffect(() => { if (remember && job) rememberJob(job); }, [remember, job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!job) return error
     ? <div className="empty"><h1>{error}</h1><Link className="btn" to="/jobs">See all jobs</Link></div>
     : <Skeleton kind="detail" label="Loading job…" />;

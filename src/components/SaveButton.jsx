@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Bookmark } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { buzz } from '../lib/haptic';
 
 export default function SaveButton({ job }) {
   const { user, loading, toggleSave, toggleSaveReal, notify } = useAuth();
@@ -18,6 +19,7 @@ export default function SaveButton({ job }) {
       if (live) toggleSaveReal(job);
       else toggleSave(job.id);
       setPop(saved ? 0 : Date.now());
+      buzz(saved ? 'tap' : 'save');
       notify(saved ? 'Removed from saved jobs' : 'Job saved');
     } catch (e) { notify(e.message); }
   };
