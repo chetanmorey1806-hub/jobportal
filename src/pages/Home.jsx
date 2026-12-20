@@ -53,6 +53,11 @@ export default function Home() {
   const ownToday = own.filter(isToday);
   const ownUpcoming = own.filter(isUpcoming);
   const next = own.find((i) => startsAt(i) > new Date());
+  // Own interviews and sample ones together, earliest date and time first.
+  const byTime = (mine, samples) => [
+    ...mine.map((i) => ({ key: i.id, at: i.date + i.time, el: <MyInterviewCard key={i.id} item={i} /> })),
+    ...samples.map((j) => ({ key: j.id, at: j.interview.date + j.interview.time, el: <InterviewCard key={j.id} job={j} /> })),
+  ].sort((x, y) => x.at.localeCompare(y.at)).map((x) => x.el);
   const outside = live.filter((j) => !j.posted); // JobNexa24 jobs have their own section above
   const fresher = mixCompanies(outside.filter((j) => j.entry), 6);
   const latest = mixCompanies(outside, 9, 1);
@@ -64,7 +69,6 @@ export default function Home() {
         <div className="hero-fx" aria-hidden="true"><i className="orb o1" /><i className="orb o2" /><i className="orb o3" /><span className="hero-grid" /></div>
         <div className="hero-in">
         <div className="hero-copy">
-        <p className="hero-badge"><span className="pulse-dot" />Free for every student · Unlimited applications</p>
         {user && <p className="hello">{t('home.hi', { name: user.name.trim().split(/\s+/)[0] })}</p>}
         <h1>{t('home.find')} <em className="shine">{t('home.firstJob')}</em>{t('home.findEnd')}</h1>
         <p className="hero-sub">{live.length ? t('home.live', { n: live.length.toLocaleString('en-IN') }) : t('home.liveNone')}</p>
@@ -81,7 +85,6 @@ export default function Home() {
         <ul className="hero-stats" aria-label="JobNexa24 in numbers">
           <li><b><CountUp value={live.length} />+</b><span>Live jobs</span></li>
           <li><b><CountUp value={EXAMS.length} />+</b><span>Govt exams</span></li>
-          <li><b><CountUp value={100} />%</b><span>Free</span></li>
           <li><b><CountUp value={5} /> min</b><span>Resume</span></li>
         </ul>
         </div>
@@ -203,27 +206,7 @@ export default function Home() {
   </div>
 
   <div className="grid short">
-    {activeInterviewTab === 'today' ? (
-      <>
-        {ownToday.map((i) => (
-          <MyInterviewCard key={i.id} item={i} />
-        ))}
-
-        {today.map((j) => (
-          <InterviewCard key={j.id} job={j} />
-        ))}
-      </>
-    ) : (
-      <>
-        {ownUpcoming.map((i) => (
-          <MyInterviewCard key={i.id} item={i} />
-        ))}
-
-        {upcoming.map((j) => (
-          <InterviewCard key={j.id} job={j} />
-        ))}
-      </>
-    )}
+    {activeInterviewTab === 'today' ? byTime(ownToday, today) : byTime(ownUpcoming, upcoming)}
   </div>
 
   {/* Empty Message */}

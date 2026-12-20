@@ -63,7 +63,7 @@ export default function Profile() {
             <span>Registration number</span>
             <b>{user.regNo}</b>
           </p>
-          <span className="reg-free">Free account · Unlimited applications</span>
+          <span className="reg-free">Unlimited applications</span>
         </div>
       )}
 

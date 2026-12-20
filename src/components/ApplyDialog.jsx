@@ -73,7 +73,7 @@ export default function ApplyDialog({ job, onClose, limitReached }) {
           <textarea rows={3} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
         <p className="hint">Interview: {friendlyDate(job.interview.date)}, {formatTime(job.interview.time)}.{' '}
-          {unlimited ? (premium ? 'Premium: unlimited applications.' : 'Free for every student. Apply to as many jobs as you like.') : `This uses 1 of your ${freeLeft} remaining free applications.`}</p>
+          {unlimited ? (premium ? 'Premium: unlimited applications.' : 'Apply to as many jobs as you like.') : `This uses 1 of your ${freeLeft} remaining free applications.`}</p>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn block" disabled={busy}>{busy ? 'Please wait…' : 'Submit application'}</button>
       </form>

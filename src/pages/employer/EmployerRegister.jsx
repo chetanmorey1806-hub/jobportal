@@ -9,7 +9,7 @@ import { emailRegistered } from '../../lib/api';
 import { EMAIL_RE, MOBILE_RE } from '../../lib/validate';
 
 export const EMPLOYER_POINTS = [
-  [Megaphone, 'Post vacancies free and reach active job seekers'],
+  [Megaphone, 'Post vacancies and reach active job seekers'],
   [UsersRound, 'See every applicant with registration number and resume'],
   [ClipboardCheck, 'Shortlist, call for interview and select in one place'],
   [ShieldCheck, 'Every job is checked by JobNexa24 before it goes live'],
@@ -72,7 +72,7 @@ export default function EmployerRegister() {
     <AuthShell
       icon={confirmFor ? MailCheck : Building2}
       title={confirmFor ? 'Check your email' : 'Register your company'}
-      subtitle={confirmFor ? 'One last step before you post jobs.' : 'Free for companies. Post jobs and hire students.'}
+      subtitle={confirmFor ? 'One last step before you post jobs.' : 'Post jobs and hire students.'}
       heading="Hire freshers and students from across Maharashtra"
       points={EMPLOYER_POINTS}
     >

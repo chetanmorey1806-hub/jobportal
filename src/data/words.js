@@ -23,10 +23,10 @@ const en = {
   // Home
   'home.hi': 'Hi {name}', 'home.find': 'Find your', 'home.firstJob': 'first job', 'home.findEnd': '',
   'home.live': '{n} live jobs in India from official listings', 'home.liveNone': 'Live jobs in India from official listings',
-  'home.create': 'Create your free account', 'home.createWhy': 'Save jobs, track interviews and apply faster',
+  'home.create': 'Create your account', 'home.createWhy': 'Save jobs, track interviews and apply faster',
   'quick.freshers': 'Freshers', 'quick.govt': 'Govt jobs', 'quick.resume': 'Resume', 'quick.remote': 'Remote', 'quick.interviews': 'Interviews', 'quick.prepare': 'Prepare',
   'home.govtTitle': 'Government jobs and exams', 'home.govtSub': 'MPSC, Police Bharti, SSC, Bank, Railway and more',
-  'home.resumeTitle': 'Make your resume for free', 'home.resumeSub': 'Fill a form, download a clean PDF in minutes',
+  'home.resumeTitle': 'Make your resume', 'home.resumeSub': 'Fill a form, download a clean PDF in minutes',
   'home.freeLeft': '{n} of {total} free direct applications left', 'home.freeFirst': 'First {total} direct applications are free',
   'home.after': 'After that, ₹{price} for {days} days. This portal never charges for live jobs', 'home.seePlan': 'See plan',
   'home.today': 'Today’s interviews', 'home.upcoming': 'Upcoming {n} days', 'home.noToday': 'No interviews today. Check the upcoming list.',

@@ -16,7 +16,7 @@ export default function Prepare() {
       <div className="band">
         <div className="wrap">
           <h1>Interview preparation</h1>
-          <p>{total} questions, quizzes and mock interviews, free for every student</p>
+          <p>{total} questions, quizzes and mock interviews for every student</p>
         </div>
       </div>
       <div className="wrap lift">

@@ -74,7 +74,7 @@ export default function Register() {
       const { resume, ...form } = f;
       const r = await register(form, resume);
       if (r.needsConfirm) { setConfirmFor(f.email.trim()); return; }
-      notify(r.resumeError ? `Account created. Resume not saved: ${r.resumeError}` : (SUBSCRIPTION_ENABLED ? `Welcome! You have ${FREE_APPLICATIONS} free applications` : 'Welcome! Apply to as many jobs as you like, free'));
+      notify(r.resumeError ? `Account created. Resume not saved: ${r.resumeError}` : (SUBSCRIPTION_ENABLED ? `Welcome! You have ${FREE_APPLICATIONS} free applications` : 'Welcome! Apply to as many jobs as you like'));
     } catch (err) { setFail(err.message); }
     setBusy(false);
   };
@@ -82,14 +82,14 @@ export default function Register() {
   return (
     <AuthShell
       icon={confirmFor ? MailCheck : UserRoundPlus}
-      title={confirmFor ? 'Check your email' : 'Create your free account'}
+      title={confirmFor ? 'Check your email' : 'Create your account'}
       subtitle={confirmFor ? 'One last step to start applying.' : 'It takes 2 minutes. No fees for live jobs.'}
     >
       {!confirmFor && (
         <p className="auth2-perks">
-          <span><BriefcaseBusiness size={14} />{SUBSCRIPTION_ENABLED ? `${FREE_APPLICATIONS} free applications` : 'Unlimited free applications'}</span>
+          <span><BriefcaseBusiness size={14} />{SUBSCRIPTION_ENABLED ? `${FREE_APPLICATIONS} free applications` : 'Unlimited applications'}</span>
           <span><CalendarCheck2 size={14} />Interview tracker</span>
-          <span><BookOpen size={14} />Free practice</span>
+          <span><BookOpen size={14} />Interview practice</span>
         </p>
       )}
       {confirmFor ? (

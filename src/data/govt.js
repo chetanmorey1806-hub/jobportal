@@ -171,6 +171,6 @@ export function levelFor(qualification = '') {
 // Where to see every new notification in one place.
 export const NOTICE_SITES = [
   { name: 'Staff Selection Commission', site: 'https://ssc.gov.in', about: { en: 'Notices for all SSC central government exams', mr: 'सर्व SSC केंद्र सरकारी परीक्षांच्या सूचना' } },
-  { name: 'National Career Service', site: 'https://www.ncs.gov.in', about: { en: 'Government job portal with free registration', mr: 'मोफत नोंदणीसह सरकारी नोकरी पोर्टल' } },
+  { name: 'National Career Service', site: 'https://www.ncs.gov.in', about: { en: 'Government job portal for all job seekers', mr: 'सर्व नोकरी शोधणाऱ्यांसाठी सरकारी नोकरी पोर्टल' } },
   { name: 'MPSC', site: 'https://mpsc.gov.in', about: { en: 'All Maharashtra state exam notices', mr: 'महाराष्ट्र राज्य परीक्षांच्या सर्व सूचना' } },
 ];

@@ -114,7 +114,7 @@
 .hero .popular a:hover { transform: translateY(-2px); }
 .hero-cta .gold-btn { background: var(--ui-gold) !important; border: 0 !important; box-shadow: 0 12px 26px -10px rgb(255 138 61 / .9); }
 
-.hero-stats { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 620px; }
+.hero-stats { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 480px; }
 .hero-stats li { padding: 11px 12px; border-radius: 16px; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background-color .25s, transform .25s; }
 .hero-stats li:hover { background: rgb(255 255 255 / .14); transform: translateY(-2px); }
 .hero-stats b { display: block; font: 800 22px/1.1 var(--display); color: #fff; }
@@ -387,4 +387,44 @@
 @media (max-width: 359px) {
   .interview-tab { gap: 5px; padding: 13px 4px; font-size: 13px; letter-spacing: -.01em; }
   .interview-tab .tab-count { min-width: 22px; height: 22px; padding: 0 6px; font-size: 11.5px; }
+}
+
+/* ---------- Bottom bar (phones): sliding gradient pill, bouncing active icon ---------- */
+@keyframes nav-pop { 0% { scale: .6; rotate: -12deg; } 55% { scale: 1.18; rotate: 6deg; } 100% { scale: 1; rotate: 0deg; } }
+@keyframes nav-glow { 0%, 100% { opacity: .55; } 50% { opacity: .9; } }
+@media (max-width: 767px) {
+  .bottom-nav {
+    background: rgb(255 255 255 / .92) !important;
+    -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px);
+    border-top: 1px solid rgb(13 27 76 / .06) !important;
+    box-shadow: 0 -10px 30px -12px rgb(13 27 76 / .18) !important;
+  }
+  .bottom-nav a::before { display: none !important; }            /* old top line */
+  .bottom-nav a { position: relative; z-index: 1; color: #6b7290 !important; font-weight: 600; transition: color .25s; }
+  .bottom-nav a.active { color: var(--blue) !important; font-weight: 800; }
+
+  /* The pill that slides to the active tab */
+  .tab-glider { position: absolute; z-index: 0; top: 3px; left: 0; width: calc(100% / var(--n)); height: 30px; pointer-events: none;
+    transform: translateX(calc(var(--i) * 100%)); transition: transform .5s cubic-bezier(.34, 1.4, .5, 1), opacity .2s; opacity: 0; }
+  .bottom-nav[data-active] .tab-glider { opacity: 1; }
+  .tab-glider::before { content: ''; position: absolute; inset: 0; margin: 0 auto; width: 54px; border-radius: 99px; background: linear-gradient(135deg, #1d4fd7, #6d5cf6); box-shadow: 0 8px 18px -6px rgb(29 79 215 / .7); }
+  .tab-glider::after { content: ''; position: absolute; left: 50%; top: 100%; width: 34px; height: 12px; translate: -50% 2px; border-radius: 50%; background: rgb(29 79 215 / .35); filter: blur(8px); animation: nav-glow 2.4s ease-in-out infinite; }
+
+  .bottom-nav .tab-ic, .bottom-nav a.active .tab-ic, .bottom-nav a.active:active .tab-ic {
+    width: 54px !important; height: 30px !important; background: none !important; box-shadow: none !important; color: inherit; transition: transform .25s var(--ui-ease), color .25s;
+  }
+  .bottom-nav a.active .tab-ic { color: #fff !important; transform: translateY(-1px); }
+  .bottom-nav a.active .tab-ic svg { animation: nav-pop .55s var(--ui-ease) both; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .2)); }
+  .bottom-nav a:not(.active):active .tab-ic { transform: scale(.86); }
+  .bottom-nav a:not(.active):hover .tab-ic { color: var(--blue); }
+  /* Without an active tab (other pages) the active icon keeps a soft pill of its own */
+  .bottom-nav:not([data-active]) a.active .tab-ic { color: var(--blue) !important; }
+}
+@media (max-width: 767px) and (max-height: 480px) {
+  /* Landscape: icon sits beside its label, so the active icon carries its own pill */
+  .tab-glider { display: none; }
+  .bottom-nav a.active .tab-ic { width: 40px !important; height: 26px !important; border-radius: 99px; background: linear-gradient(135deg, #1d4fd7, #6d5cf6) !important; box-shadow: 0 6px 14px -6px rgb(29 79 215 / .7) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-glider, .tab-glider::after, .bottom-nav a.active .tab-ic svg { animation: none !important; transition: none !important; }
 }

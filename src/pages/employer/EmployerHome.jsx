@@ -21,7 +21,7 @@ export function jobState(j) {
 
 // Shown at /employer when nobody (or a student) is logged in.
 const FEATURES = [
-  [Megaphone, 'blue', 'Post vacancies free', 'Reach active students and freshers looking for their first job.'],
+  [Megaphone, 'blue', 'Post vacancies', 'Reach active students and freshers looking for their first job.'],
   [UsersRound, 'violet', 'See every applicant', 'Registration number, contact details and resume in one list.'],
   [ClipboardCheck, 'green', 'Shortlist and select', 'Move people to interview or selected with one tap.'],
   [ShieldCheck, 'gold', 'Checked before it goes live', 'Our team reviews every job, so students trust what they see.'],
@@ -37,9 +37,9 @@ function Landing({ student }) {
     <>
       <div className="band el-band">
         <div className="wrap narrow el-hero">
-          <p className="el-badge"><Sparkles size={15} />100% free for companies</p>
+          <p className="el-badge"><Sparkles size={15} />Hire freshers and interns</p>
           <h1>Hire on <em>JobNexa24</em></h1>
-          <p className="el-sub">Post vacancies free. Students apply with their registration number and resume.</p>
+          <p className="el-sub">Post vacancies and get applications with registration number and resume.</p>
           {!student && (
             <div className="el-cta">
               <Link className="btn gold-btn" to="/employer/register"><Building2 size={18} />Register your company</Link>
@@ -74,7 +74,7 @@ function Landing({ student }) {
         </div>
         {!student && (
           <div className="card el-end">
-            <div><b>Ready to post your first vacancy?</b><p>It is free. No payment, no limits.</p></div>
+            <div><b>Ready to post your first vacancy?</b><p>Post in a few minutes and start getting applications.</p></div>
             <Link className="btn" to="/employer/register">Get started<ArrowRight size={18} /></Link>
           </div>
         )}

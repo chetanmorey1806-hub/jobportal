@@ -5,7 +5,7 @@ import { ArrowRight, Award, BadgeCheck, BellRing, BookOpenCheck, BriefcaseBusine
 
 // Each slide: theme, headline, text, button, and the icons drawn on the right.
 const SLIDES = [
-  { tone: 'ocean', tag: 'Jobs', title: 'Your first job starts here', text: 'Fresh openings from real companies, every day. Apply free, as many as you like.',
+  { tone: 'ocean', tag: 'Jobs', title: 'Your first job starts here', text: 'Fresh openings from real companies, every day. Apply to as many as you like.',
     cta: ['Find jobs', '/jobs'], main: BriefcaseBusiness, orbit: [Rocket, BadgeCheck, Building2] },
   { tone: 'emerald', tag: 'Government jobs', title: 'Never miss a sarkari bharti', text: 'MPSC, Police Bharti, SSC, Railway, Bank and more, with eligibility and official links.',
     cta: ['See govt jobs', '/govt-jobs'], main: Landmark, orbit: [BellRing, ScrollText, Award] },

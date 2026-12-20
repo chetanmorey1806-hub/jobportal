@@ -37,7 +37,7 @@ export default function Login() {
         {error && <p className="error" role="alert">{error}</p>}
         <button className="btn block" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
         <p className="auth2-or">New to {APP_NAME}?</p>
-        <Link className="btn ghost auth2-alt" to="/register" state={state}>Create a free account</Link>
+        <Link className="btn ghost auth2-alt" to="/register" state={state}>Create an account</Link>
       </form>
       <p className="auth2-safe"><ShieldCheck size={16} />Your resume and details stay private.</p>
     </AuthShell>

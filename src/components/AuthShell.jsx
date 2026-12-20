@@ -5,7 +5,7 @@ import './auth.css';
 const POINTS = [
   [BriefcaseBusiness, 'Live jobs from official company pages'],
   [CalendarCheck2, 'Today’s and next 7 days’ interviews in one place'],
-  [BookOpen, 'Free interview practice: questions, quizzes, mock'],
+  [BookOpen, 'Interview practice: questions, quizzes, mock'],
   [ShieldCheck, 'Your resume and details stay private'],
 ];
 

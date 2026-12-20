@@ -71,7 +71,7 @@ export default function ResetPassword() {
         <Link className="text-link back-login" to="/login"><ArrowLeft size={16} />Back to log in</Link>
       </form>
       {error.startsWith('This email is not registered') && (
-        <p className="auth2-safe">New here? <Link to="/register">Create a free account</Link></p>
+        <p className="auth2-safe">New here? <Link to="/register">Create an account</Link></p>
       )}
     </AuthShell>
   );
