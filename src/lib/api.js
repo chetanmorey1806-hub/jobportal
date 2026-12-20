@@ -407,3 +407,35 @@ export const adminApplicationSummary = async () => check(await db().rpc('admin_a
 export async function adminApplications(q = '', status = '', limit = 50, offset = 0) {
   return check(await db().rpc('admin_applications', { p_q: q, p_status: status, p_limit: limit, p_offset: offset })) || [];
 }
+
+// ---------- Student reviews of JobNexa24 (supabase/reviews.sql) ----------
+// The public calls return null when reviews.sql is not installed yet, so pages simply hide the section.
+export async function reviewSummary() {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('review_summary');
+  return error ? null : data;
+}
+export async function publicReviews(limit = 20, offset = 0) {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('public_reviews', { p_limit: limit, p_offset: offset });
+  return error ? null : data || [];
+}
+export async function myReview(userId) {
+  const { data, error } = await db().from('app_reviews').select('rating, comment, hidden, updated_at').eq('user_id', userId).maybeSingle();
+  return error ? null : data;
+}
+export async function saveReview(rating, comment) {
+  check(await db().rpc('save_review', { p_rating: rating, p_comment: comment }));
+}
+export async function deleteMyReview() {
+  check(await db().rpc('delete_my_review'));
+}
+export async function adminReviews(q = '', filter = '', limit = 50, offset = 0) {
+  return check(await db().rpc('admin_reviews', { p_q: q, p_filter: filter, p_limit: limit, p_offset: offset })) || [];
+}
+export async function setReviewHidden(userId, hidden) {
+  check(await db().rpc('admin_set_review_hidden', { p_user: userId, p_hidden: hidden }));
+}
+export async function adminDeleteReview(userId) {
+  check(await db().rpc('admin_delete_review', { p_user: userId }));
+}

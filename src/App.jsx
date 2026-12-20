@@ -24,6 +24,7 @@ import JobForm from './pages/employer/JobForm';
 import Applicants from './pages/employer/Applicants';
 import CompanyProfile from './pages/employer/CompanyProfile';
 import Admin from './pages/employer/Admin';
+import Reviews from './pages/Reviews';
 
 // Student pages. A company account is sent to its dashboard instead.
 function Private({ children }) {
@@ -84,6 +85,7 @@ export default function App() {
         <Route path="prepare/:topic" element={<PrepTopic />} />
         <Route path="govt-jobs" element={<GovtJobs />} />
         <Route path="resume" element={<ResumeBuilder />} />
+        <Route path="reviews" element={<Reviews />} />
         <Route path="subscription" element={SUBSCRIPTION_ENABLED ? <Subscription /> : <Navigate to="/" replace />} />
         <Route path="applied-jobs" element={<Private><AppliedJobs /></Private>} />
         <Route path="saved-jobs" element={<Private><SavedJobs /></Private>} />

@@ -14,6 +14,7 @@ import { countdown, isToday, isUpcoming, myInterviews, startsAt } from '../lib/i
 import { formatTime, friendlyDate, postedLabel } from '../lib/dates';
 import ProfileProgress from '../components/ProfileProgress';
 import HeroSlider from '../components/HeroSlider';
+import HomeReviews from '../components/HomeReviews';
 import CountUp from '../components/CountUp';
 import { EXAMS } from '../data/govt';
 import { Award, BadgeCheck, Rocket, Target } from 'lucide-react';
@@ -250,6 +251,7 @@ export default function Home() {
           </div>
         </section>}
 
+        {user?.role !== 'employer' && <HomeReviews />}
       </div>
     </>
   );

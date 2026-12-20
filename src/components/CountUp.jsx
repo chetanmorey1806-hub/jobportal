@@ -5,6 +5,7 @@ const still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matc
 // A number that counts up from 0 when it first comes into view.
 export default function CountUp({ value, duration = 1100, suffix = '' }) {
   const target = Number(value) || 0;
+  const dec = Number.isInteger(target) ? 0 : 1; // 4.3 stays 4.3
   const [n, setN] = useState(still() ? target : 0);
   const ref = useRef(null);
   const done = useRef(false);
@@ -17,7 +18,7 @@ export default function CountUp({ value, duration = 1100, suffix = '' }) {
       const from = done.current ? n : 0;
       const tick = (now) => {
         const p = Math.min(1, (now - start) / duration);
-        setN(Math.round(from + (target - from) * (1 - (1 - p) ** 3)));
+        setN(Math.round((from + (target - from) * (1 - (1 - p) ** 3)) * 10 ** dec) / 10 ** dec);
         if (p < 1) raf = requestAnimationFrame(tick);
       };
       raf = requestAnimationFrame(tick);
@@ -30,5 +31,5 @@ export default function CountUp({ value, duration = 1100, suffix = '' }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, duration]);
 
-  return <span ref={ref}>{n.toLocaleString('en-IN')}{suffix}</span>;
+  return <span ref={ref}>{n.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec })}{suffix}</span>;
 }

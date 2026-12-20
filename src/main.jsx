@@ -13,6 +13,7 @@ import { LangProvider } from './i18n';
 import './polish.css';
 import './employer.css';
 import './ui.css';
+import './reviews.css';
 
 createRoot(document.getElementById('root')).render(
   <BrowserRouter>
