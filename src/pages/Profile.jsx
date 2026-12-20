@@ -104,6 +104,7 @@ export default function Profile() {
         <button className="btn" disabled={busy}>{busy ? t('prof.saving') : t('prof.save')}</button>
       </form>
       <button type="button" className="btn ghost logout" onClick={async () => { await logout(); window.location.assign('/'); }}><LogOut size={18} />{t('auth.logout')}</button>
+      <p className="legal-links"><Link to="/privacy">Privacy Policy</Link><Link to="/delete-account">Delete account</Link></p>
     </div>
     </>
   );

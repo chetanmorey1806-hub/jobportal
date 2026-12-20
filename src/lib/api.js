@@ -494,3 +494,15 @@ export async function adminReports(open) {
   return check(res) || [];
 }
 export const closeReports = async (jobRef, status) => check(await db().rpc('admin_close_reports', { p_job: jobRef, p_status: status }));
+
+// ---------- Delete my account (api/delete-account.js) ----------
+export async function deleteAccount(password) {
+  const { data } = await db().auth.getSession();
+  if (!data.session) throw new Error('Please log in again.');
+  let res;
+  try {
+    res = await fetch('/api/delete-account', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${data.session.access_token}` }, body: JSON.stringify({ password }) });
+  } catch { throw new Error('No connection. Check your internet and try again.'); }
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Your account could not be deleted. Please try again.');
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => {}); // the login no longer exists on the server
+}

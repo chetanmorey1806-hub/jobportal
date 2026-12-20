@@ -1,0 +1,12 @@
+/* Privacy Policy and Delete account. */
+.legal { display: grid; gap: 16px; }
+.legal h2 { margin: 26px 0 8px; font-size: 19px; }
+.legal .card > h2:first-child { margin-top: 0; }
+.legal p, .legal li { line-height: 1.65; overflow-wrap: anywhere; }
+.legal p { margin: 0 0 12px; }
+.legal ul { margin: 0 0 12px; padding-left: 20px; }
+.legal li { margin-bottom: 8px; }
+.legal form .nt-check { margin: 4px 0 16px; }
+.legal-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 20px; margin: 18px 0 0; font-size: 14px; }
+.legal-links a { display: inline-flex; align-items: center; min-height: 40px; color: var(--mid); }
+.auth2-legal { margin: 10px 0 0; color: var(--mid); font-size: 13px; text-align: center; }

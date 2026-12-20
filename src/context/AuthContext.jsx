@@ -135,6 +135,13 @@ export function AuthProvider({ children }) {
         await load(authUser);
       },
       async logout() { if (user?.role === 'student') await unlinkPush(); await api.signOut(); setUser(null); },
+      async deleteAccount(password) {
+        const { id } = me();
+        await api.deleteAccount(password);
+        await unlinkPush(); // the server side is gone already; this clears the browser
+        try { [`jk-resume-${id}`, `jn-open-${id}`].forEach((k) => localStorage.removeItem(k)); } catch { /* private mode */ }
+        setUser(null);
+      },
       sendReset: api.sendReset,
       setPassword: api.setPassword,
       resumeLink: api.resumeLink,

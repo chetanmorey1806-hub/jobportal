@@ -101,6 +101,7 @@ export default function EmployerRegister() {
           <Link className="btn ghost auth2-alt" to="/login" state={{ from: '/employer' }}>Company log in</Link>
         </form>
       )}
+      <p className="auth2-legal">By creating an account you agree to our <Link to="/privacy" target="_blank">Privacy Policy</Link>.</p>
       <p className="auth2-safe"><ShieldCheck size={16} />Looking for a job? <Link to="/register">Create a student account</Link></p>
     </AuthShell>
   );

@@ -26,6 +26,8 @@ import CompanyProfile from './pages/employer/CompanyProfile';
 import Admin from './pages/employer/Admin';
 import Reviews from './pages/Reviews';
 import Notifications from './pages/Notifications';
+import Privacy from './pages/Privacy';
+import DeleteAccount from './pages/DeleteAccount';
 
 // Student pages. A company account is sent to its dashboard instead.
 function Private({ children }) {
@@ -86,6 +88,8 @@ export default function App() {
         <Route path="prepare/:topic" element={<PrepTopic />} />
         <Route path="govt-jobs" element={<GovtJobs />} />
         <Route path="resume" element={<ResumeBuilder />} />
+        <Route path="privacy" element={<Privacy />} />
+        <Route path="delete-account" element={<DeleteAccount />} />
         <Route path="reviews" element={<Reviews />} />
         <Route path="subscription" element={SUBSCRIPTION_ENABLED ? <Subscription /> : <Navigate to="/" replace />} />
         <Route path="applied-jobs" element={<Private><AppliedJobs /></Private>} />

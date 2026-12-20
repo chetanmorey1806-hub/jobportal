@@ -105,6 +105,8 @@ export default function Layout() {
         {SUBSCRIPTION_ENABLED && <Link to="/subscription">{t('menu.subscription')}</Link>}
         <Link to="/reviews">Student reviews</Link>
         <Link to="/employer">For employers: post a job</Link>
+        <Link to="/privacy">Privacy Policy</Link>
+        <Link to="/delete-account">Delete account</Link>
         <a href={`mailto:${SUPPORT_EMAIL}`}>Support: {SUPPORT_EMAIL}</a>
       </footer>}
 

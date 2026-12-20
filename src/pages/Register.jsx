@@ -150,6 +150,7 @@ export default function Register() {
         <Link className="btn ghost auth2-alt" to="/login" state={state}>Log in</Link> */}
       </form>
       )}
+      <p className="auth2-legal">By creating an account you agree to our <Link to="/privacy" target="_blank">Privacy Policy</Link>.</p>
       <p className="auth2-safe"><ShieldCheck size={16} />Your resume and details stay private.</p>
     </AuthShell>
   );

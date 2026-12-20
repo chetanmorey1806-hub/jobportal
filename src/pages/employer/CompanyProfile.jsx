@@ -58,6 +58,7 @@ export default function CompanyProfile() {
           {fail && <p className="error" role="alert">{fail}</p>}
           <button className="btn block" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
         </form>
+        <p className="legal-links"><Link to="/privacy">Privacy Policy</Link><Link to="/delete-account">Delete account</Link></p>
       </div>
     </>
   );
