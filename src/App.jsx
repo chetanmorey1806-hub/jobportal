@@ -26,6 +26,7 @@ import Applicants from './pages/employer/Applicants';
 import CompanyProfile from './pages/employer/CompanyProfile';
 import Admin from './pages/employer/Admin';
 import Reviews from './pages/Reviews';
+import Experiences from './pages/Experiences';
 import Notifications from './pages/Notifications';
 import Privacy from './pages/Privacy';
 import DeleteAccount from './pages/DeleteAccount';
@@ -74,8 +75,13 @@ function OldMyJobs() {
 }
 
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  // Remember who invited this visitor until they register and log in (see AuthContext).
+  useEffect(() => {
+    const ref = new URLSearchParams(search).get('ref');
+    if (ref && /^JN24\d{2,7}$/i.test(ref)) localStorage.setItem('jn-ref', ref.toUpperCase());
+  }, [search]);
 
   return (
     <Routes>
@@ -93,6 +99,7 @@ export default function App() {
         <Route path="privacy" element={<Privacy />} />
         <Route path="delete-account" element={<DeleteAccount />} />
         <Route path="reviews" element={<Reviews />} />
+        <Route path="experiences" element={<Experiences />} />
         <Route path="subscription" element={SUBSCRIPTION_ENABLED ? <Subscription /> : <Navigate to="/" replace />} />
         <Route path="applied-jobs" element={<Private><AppliedJobs /></Private>} />
         <Route path="notifications" element={<Private><Notifications /></Private>} />

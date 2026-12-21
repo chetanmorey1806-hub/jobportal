@@ -377,6 +377,65 @@ export async function setApplicantStatus(dbId, studentId, status) {
   if (['shortlisted', 'interview', 'selected'].includes(status)) deliver();
 }
 
+// ---------- Interview RSVP and messages to applicants (supabase/rsvp-messages.sql) ----------
+// { count, me } or null when the job is hidden or the file has not been run yet.
+export async function walkinGoing(dbId) {
+  const { data, error } = await db().rpc('walkin_going', { p_job: dbId });
+  return error ? null : data;
+}
+export const rsvpWalkin = async (dbId, going) => check(await db().rpc('rsvp_walkin', { p_job: dbId, p_going: going }));
+export async function messageApplicants(dbId, audience, body, withLocation) {
+  const n = check(await db().rpc('message_applicants', { p_job: dbId, p_audience: audience, p_body: body, p_location: withLocation }));
+  deliver();
+  return n;
+}
+export async function jobMessages(dbId) {
+  const { data, error } = await db().from('job_messages').select('id, audience, body, with_location, recipients, created_at')
+    .eq('job_id', dbId).order('created_at', { ascending: false }).limit(20);
+  return error ? [] : data;
+}
+
+// ---------- Interview experiences and invites (supabase/experiences-invites.sql) ----------
+// null = the file has not been run yet.
+export async function publicExperiences({ company = '', q = '', limit = 20, offset = 0 } = {}) {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('public_experiences', { p_company: company, p_q: q, p_limit: limit, p_offset: offset });
+  return error ? null : data;
+}
+export async function experienceCount(company) {
+  if (!supabase || !company) return 0;
+  const { data, error } = await supabase.rpc('experience_count', { p_company: company });
+  return error ? 0 : data || 0;
+}
+export async function myExperiences(userId) {
+  const { data, error } = await db().from('interview_experiences')
+    .select('id, company, role, status, reject_reason, created_at').eq('user_id', userId).order('created_at', { ascending: false });
+  return error ? [] : data;
+}
+export const saveExperience = async (f) => check(await db().rpc('save_experience', {
+  p_company: f.company.trim(), p_role: f.role.trim(), p_city: f.city.trim(), p_month: f.month ? `${f.month}-01` : null,
+  p_rounds: Number(f.rounds), p_result: f.result, p_difficulty: Number(f.difficulty), p_questions: f.questions.trim(),
+  p_tips: f.tips.trim(), p_show_name: f.showName,
+}));
+export const deleteMyExperience = async (id) => check(await db().rpc('delete_my_experience', { p_id: id }));
+export const adminExperiences = async (status) => check(await db().rpc('admin_experiences', { p_status: status })) || [];
+export async function adminExperienceCount() {
+  const { data, error } = await db().rpc('admin_experience_count');
+  return error ? 0 : data || 0;
+}
+export const adminSetExperience = async (id, status, reason = null) => check(await db().rpc('admin_set_experience', { p_id: id, p_status: status, p_reason: reason }));
+export const adminDeleteExperience = async (id) => check(await db().rpc('admin_delete_experience', { p_id: id }));
+
+export async function claimReferral(code) {
+  const { data, error } = await db().rpc('claim_referral', { p_code: code });
+  if (error) throw error;
+  return data;
+}
+export async function myReferrals() {
+  const { data, error } = await db().rpc('my_referrals');
+  return error ? null : data;
+}
+
 // ---------- Admin ----------
 export const adminStats = async () => check(await db().rpc('admin_stats'));
 export const adminCompanies = async () => check(await db().rpc('admin_companies')) || [];

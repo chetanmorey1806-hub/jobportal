@@ -9,9 +9,11 @@ import Dialog from './Dialog';
 import SaveButton from './SaveButton';
 import ShareJob from './ShareJob';
 import ReportJob from './ReportJob';
+import ExperienceLink from './ExperienceLink';
 import SkillGap from './SkillGap';
 import CoverLetter from './CoverLetter';
 import CompanyMap from './CompanyMap';
+import WalkinRsvp from './WalkinRsvp';
 import { celebrate } from '../lib/celebrate';
 import Skeleton from './Skeleton';
 import { rememberJob } from '../lib/recent';
@@ -169,6 +171,7 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1', remem
               {upcomingWalkin(job) && <small>{isOnline(job)
                 ? 'Apply here first so the company can send you the joining details. Keep your resume ready and join from a quiet place.'
                 : 'Carry your resume and a photo ID. You can apply here first so the company knows you are coming.'}</small>}
+              {upcomingWalkin(job) && job.status === 'approved' && <WalkinRsvp job={job} />}
             </div>
           </div>
         )}
@@ -184,6 +187,7 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1', remem
         {!loading && open4students && !mine && <CoverLetter job={job} text={job.description} />}
         <h3>Job description</h3>
         <p className="pj-desc">{job.description}</p>
+        <ExperienceLink company={job.company} />
         <ReportJob job={job} text={job.description} />
         <p className="muted src">{job.postedAt && <>{postedLabel(job.postedDaysAgo)}. </>}Posted by {job.company} on JobNexa24.</p>
       </div>

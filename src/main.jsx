@@ -16,6 +16,7 @@ import './ui.css';
 import './reviews.css';
 import './notifications.css';
 import './reports.css';
+import './experiences.css';
 import './legal.css';
 import './motion.css';
 import './tools.css';

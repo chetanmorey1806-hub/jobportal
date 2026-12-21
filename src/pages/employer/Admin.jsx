@@ -4,15 +4,16 @@ import { Ban, Building2, Check, CirclePlus, ClipboardCheck, Globe, GraduationCap
 import StatCard from '../../components/StatCard';
 import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobsContext';
-import { adminCompanies, adminJobs, adminReportCount, adminStats, deletePostedJob, setCompanyStatus, setPostedStatus } from '../../lib/api';
+import { adminCompanies, adminExperienceCount, adminJobs, adminReportCount, adminStats, deletePostedJob, setCompanyStatus, setPostedStatus } from '../../lib/api';
 import { expText, interviewName, isOnline, shortDate, walkinDay, walkinTime } from '../../components/PostedJobDetail';
 import { jobState } from './EmployerHome';
 import AdminStudents from './AdminStudents';
 import AdminApplications from './AdminApplications';
 import AdminReviews from './AdminReviews';
 import AdminReports from './AdminReports';
+import AdminExperiences from './AdminExperiences';
 
-const TABS = [['pending', 'Waiting for approval'], ['reports', 'Reports'], ['students', 'Students'], ['applications', 'Applications'], ['approved', 'Approved'], ['rejected', 'Not approved'], ['closed', 'Closed'], ['companies', 'Companies'], ['reviews', 'Reviews']];
+const TABS = [['pending', 'Waiting for approval'], ['reports', 'Reports'], ['students', 'Students'], ['applications', 'Applications'], ['approved', 'Approved'], ['rejected', 'Not approved'], ['closed', 'Closed'], ['companies', 'Companies'], ['reviews', 'Reviews'], ['experiences', 'Experiences']];
 
 function JobRow({ job, onDone }) {
   const { notify } = useAuth();
@@ -121,11 +122,13 @@ export default function Admin() {
   const [stats, setStats] = useState(null);
   const [jobs, setJobs] = useState(null);
   const [reports, setReports] = useState(0);
+  const [experiences, setExperiences] = useState(0);
 
   const load = useCallback(() => {
     adminStats().then(setStats).catch((e) => notify(e.message));
     adminReportCount().then(setReports).catch(() => {});
-    if (!['companies', 'students', 'applications', 'reviews', 'reports'].includes(tab)) { setJobs(null); adminJobs(tab).then(setJobs).catch((e) => notify(e.message)); }
+    adminExperienceCount().then(setExperiences).catch(() => {});
+    if (!['companies', 'students', 'applications', 'reviews', 'reports', 'experiences'].includes(tab)) { setJobs(null); adminJobs(tab).then(setJobs).catch((e) => notify(e.message)); }
   }, [tab, notify]);
   useEffect(() => { load(); }, [load]);
   const done = () => { load(); reloadPosted(); };
@@ -139,7 +142,7 @@ export default function Admin() {
         </div>
       </div>
       <div className="wrap lift">
-        {stats && !['students', 'applications', 'reviews', 'reports'].includes(tab) && (
+        {stats && !['students', 'applications', 'reviews', 'reports', 'experiences'].includes(tab) && (
           <div className="emp-stats five">
             <StatCard icon={GraduationCap} value={stats.students} label="Students" tone="blue" />
             <StatCard icon={Building2} value={stats.companies} label="Companies" tone="violet" />
@@ -153,10 +156,11 @@ export default function Admin() {
             <button key={v} type="button" aria-pressed={tab === v} onClick={() => setTab(v)}>
               {t}{v === 'pending' && stats?.pending > 0 && <span className="count">{stats.pending}</span>}
               {v === 'reports' && reports > 0 && <span className="count">{reports}</span>}
+              {v === 'experiences' && experiences > 0 && <span className="count">{experiences}</span>}
             </button>
           ))}
         </div>
-        {tab === 'students' ? <AdminStudents /> : tab === 'applications' ? <AdminApplications /> : tab === 'reviews' ? <AdminReviews /> : tab === 'reports' ? <AdminReports onChange={done} /> : tab === 'companies' ? <Companies /> : !jobs ? <p className="empty" role="status">Loading jobs…</p>
+        {tab === 'students' ? <AdminStudents /> : tab === 'applications' ? <AdminApplications /> : tab === 'reviews' ? <AdminReviews /> : tab === 'reports' ? <AdminReports onChange={done} /> : tab === 'experiences' ? <AdminExperiences onChange={load} /> : tab === 'companies' ? <Companies /> : !jobs ? <p className="empty" role="status">Loading jobs…</p>
           : jobs.length === 0 ? <p className="muted">{tab === 'pending' ? 'Nothing to check. All caught up.' : 'No jobs here.'}</p>
             : jobs.map((j) => <JobRow key={j.dbId} job={j} onDone={done} />)}
       </div>

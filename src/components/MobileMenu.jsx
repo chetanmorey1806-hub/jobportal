@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, Bookmark, Building2, CirclePlus, LayoutDashboard, ShieldCheck, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Search, BookOpen, UserRoundPlus, X, Mail, Star } from 'lucide-react';
+import { Bell, Bookmark, Building2, CirclePlus, LayoutDashboard, ShieldCheck, CalendarCheck2, ChevronRight, CircleUserRound, ClipboardList, Crown, Download, FileText, GraduationCap, House, Landmark, LaptopMinimal, LogIn, LogOut, Search, BookOpen, UserRoundPlus, X, Mail, Star, MessagesSquare } from 'lucide-react';
 import { SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, SUPPORT_EMAIL  } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../i18n';
@@ -15,6 +15,7 @@ const GROUPS = [
     ['/jobs?exp=fresher', GraduationCap, 'menu.fresher'],
     ['/jobs?mode=Remote', LaptopMinimal, 'menu.remote'],
     ['/interviews', CalendarCheck2, 'nav.interviews'],
+    ['/experiences', MessagesSquare, 'Interview experiences'],
     ['/prepare',  BookOpen, 'menu.prepare'],
     ['/resume', FileText, 'nav.resume'],
     ['/reviews', Star, 'Student reviews'],

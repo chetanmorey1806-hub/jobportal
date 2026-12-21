@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BellRing, BriefcaseBusiness, CalendarClock, CircleCheckBig, Smartphone } from 'lucide-react';
+import { BellRing, BriefcaseBusiness, CalendarClock, CircleCheckBig, MessageSquareText, Smartphone } from 'lucide-react';
 import Input from '../components/Input';
 import { useAuth } from '../context/AuthContext';
 import { getPrefs, listNotifications, markNotificationsRead, savePrefs } from '../lib/api';
@@ -8,7 +8,7 @@ import { pushState, turnOffPush, turnOnPush } from '../lib/push';
 import { JOB_CATEGORIES } from './employer/JobForm';
 import Skeleton from '../components/Skeleton';
 
-const ICONS = { job: BriefcaseBusiness, status: CircleCheckBig, reminder: CalendarClock };
+const ICONS = { job: BriefcaseBusiness, status: CircleCheckBig, reminder: CalendarClock, message: MessageSquareText };
 const LEVELS = [['any', 'All jobs'], ['fresher', 'Fresher jobs'], ['experienced', 'Experienced jobs']];
 const when = (iso) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
 const toCities = (text) => [...new Set(text.split(',').map((c) => c.trim().slice(0, 35)).filter(Boolean))].slice(0, 10);

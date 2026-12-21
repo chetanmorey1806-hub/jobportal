@@ -117,6 +117,7 @@ export default function Layout() {
         <Link to="/prepare">{t('menu.prepare')}</Link>
         <Link to="/resume">{t('nav.resume')}</Link>
         {SUBSCRIPTION_ENABLED && <Link to="/subscription">{t('menu.subscription')}</Link>}
+        <Link to="/experiences">Interview experiences</Link>
         <Link to="/reviews">Student reviews</Link>
         <Link to="/employer">For employers: post a job</Link>
         <Link to="/privacy">Privacy Policy</Link>

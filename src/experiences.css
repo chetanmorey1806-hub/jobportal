@@ -1,0 +1,60 @@
+/* Interview experiences (pages/Experiences.jsx) and Invite friends (components/InviteCard.jsx) */
+.ex-search { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 8px 8px 8px 14px; border-radius: 14px; background: var(--surface, #fff); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+.ex-search svg { flex: none; color: var(--mid); }
+.ex-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; color: var(--ink); }
+.ex-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); margin-bottom: 16px; }
+.ex-card { display: grid; gap: 10px; align-content: start; padding: 18px; }
+.ex-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.ex-top h3 { margin: 0; font-size: 18px; }
+.ex-top p { margin: 2px 0 0; }
+.ex-result { flex: none; padding: 3px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: var(--soft); color: var(--mid); }
+.ex-result.selected { background: var(--green-soft); color: var(--green); }
+.ex-result.rejected { background: #fde8e6; color: var(--red); }
+.ex-result.waiting { background: var(--blue-soft); color: var(--blue-dark); }
+.ex-facts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; color: var(--mid); font-size: 13.5px; }
+.ex-facts span { display: inline-flex; align-items: center; gap: 5px; }
+.ex-level { padding: 1px 9px; border-radius: 99px; font-weight: 700; }
+.ex-level.l1 { background: var(--green-soft); color: var(--green); }
+.ex-level.l2 { background: #fff1dc; color: #8a5200; }
+.ex-level.l3 { background: #fde8e6; color: var(--red); }
+.ex-text p { margin: 0 0 8px; white-space: pre-line; line-height: 1.55; overflow-wrap: anywhere; }
+.ex-text.clipped { max-height: 11.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+.ex-tips { padding: 10px 12px; border-radius: 10px; background: #fff8e8; }
+.link-btn { justify-self: start; padding: 0; border: 0; background: none; color: var(--blue); font: inherit; font-weight: 700; cursor: pointer; }
+.ex-form { display: grid; gap: 12px; }
+.ex-form textarea { width: 100%; }
+.ex-mine { margin-bottom: 16px; }
+.ex-mine h2 { margin: 0 0 8px; font-size: 17px; }
+.ex-mine ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ex-mine li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ex-mine li > span:first-child { flex: 1; min-width: 180px; }
+.ex-mine small { flex-basis: 100%; }
+.st-approved { background: var(--green-soft); color: var(--green); }
+.ex-link { display: inline-flex; align-items: center; gap: 7px; margin: 4px 0 14px; font-weight: 700; }
+
+.invite-card { display: grid; gap: 12px; margin-bottom: 16px; padding: 18px; border-radius: 18px; background: linear-gradient(135deg, #eafbf3, #e9f2ff); border: 1px solid #c7ead9; }
+.invite-head { display: flex; gap: 14px; align-items: flex-start; }
+.invite-head > div { display: grid; gap: 3px; }
+.invite-head b { font-size: 17px; color: var(--navy); }
+.invite-head small { color: var(--mid); line-height: 1.45; }
+.invite-ic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: linear-gradient(135deg, #16a34a, #22c55e); color: #fff; }
+.invite-link { display: flex; gap: 8px; }
+.invite-link input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 14px; color: var(--ink); }
+.invite-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.invite-actions .btn { display: inline-flex; align-items: center; gap: 7px; }
+.invite-wa { background: #25d366 !important; border-color: #25d366 !important; color: #fff !important; }
+.invite-stat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.invite-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: #fff; border: 1px solid #c7ead9; font-weight: 800; color: #0b6b48; }
+.invite-bar { flex: 1; min-width: 140px; height: 8px; border-radius: 99px; background: rgb(0 0 0 / .08); overflow: hidden; }
+.invite-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #16a34a, #22c55e); }
+.invite-stat small { flex-basis: 100%; color: var(--mid); }
+
+html[data-theme='dark'] :is(.ex-search, .invite-card) { background: var(--surface) !important; border-color: var(--line) !important; }
+html[data-theme='dark'] .ex-tips { background: var(--surface-2); }
+html[data-theme='dark'] .invite-head b { color: var(--ink); }
+html[data-theme='dark'] :is(.invite-link input, .invite-badge) { background: var(--surface-2); border-color: var(--line); color: var(--ink); }
+html[data-theme='dark'] .ex-level.l2 { background: rgb(245 158 11 / .16); color: #f5c26b; }
+.ex-admin { display: grid; gap: 8px; align-content: start; }
+.ex-admin .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ex-admin .btn { display: inline-flex; align-items: center; gap: 6px; }
+.ex-admin-who { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 13px; overflow-wrap: anywhere; }

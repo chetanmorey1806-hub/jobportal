@@ -235,3 +235,28 @@
 html[data-theme='dark'] .cmap { background: var(--surface) !important; border-color: var(--line) !important; }
 html[data-theme='dark'] .cmap-head b { color: var(--ink) !important; }
 html[data-theme='dark'] .cmap-tag { color: #8fb0ff; }
+
+/* "I'm going" on interviews (WalkinRsvp.jsx) */
+.rsvp { display: grid; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px dashed #f3c98b; }
+.rsvp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rsvp-actions .btn { display: inline-flex; align-items: center; gap: 7px; }
+.walkin-box .rsvp-on { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 99px; background: #e3f6ec; color: #0b6b48; font-weight: 700; }
+.walkin-box .rsvp-on svg { color: #0b6b48; margin: 0; }
+.rsvp-count { display: flex; align-items: center; gap: 6px; margin: 0; color: #8a5200; font-size: 13.5px; font-weight: 600; }
+html[data-theme='dark'] .rsvp { border-color: var(--line); }
+html[data-theme='dark'] .rsvp-count { color: #f5c26b; }
+html[data-theme='dark'] .walkin-box .rsvp-on { background: rgb(16 185 129 / .16); color: #6ee7b7; }
+
+/* Company → applicants: interview count and messages (Applicants.jsx) */
+.ap-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; }
+.ap-going { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 99px; background: #fff1dc; color: #8a5200; font-weight: 700; font-size: 14px; }
+.ap-tools .btn { display: inline-flex; align-items: center; gap: 7px; }
+.msg-form { display: grid; gap: 12px; }
+.msg-form textarea { width: 100%; }
+.msg-check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+.msg-check input { margin-top: 3px; }
+.msg-log { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.msg-log li { padding: 10px 12px; border-radius: 12px; background: var(--soft, #f4f6fb); font-size: 14px; white-space: pre-line; }
+.msg-log small { display: block; margin-top: 4px; color: var(--mid); }
+html[data-theme='dark'] .ap-going { background: rgb(245 158 11 / .16); color: #f5c26b; }
+html[data-theme='dark'] .msg-log li { background: var(--surface-2); }

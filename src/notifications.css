@@ -7,6 +7,7 @@
 .nt-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--blue-soft); color: var(--blue); }
 .nt-ic.status { background: #e3f6ec; color: #0b6b48; }
 .nt-ic.reminder { background: #fff3d6; color: #8a5200; }
+.nt-ic.message { background: #efe9ff; color: #5b3fd6; }
 .nt-phone { display: flex; align-items: center; gap: 14px; padding: 18px; }
 .nt-phone > div { flex: 1; min-width: 0; }
 .nt-phone h2 { margin: 0; font-size: 17px; }

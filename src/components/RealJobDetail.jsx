@@ -7,6 +7,7 @@ import CompanyLogo from './CompanyLogo';
 import SaveButton from './SaveButton';
 import ShareJob from './ShareJob';
 import ReportJob from './ReportJob';
+import ExperienceLink from './ExperienceLink';
 import SkillGap from './SkillGap';
 import CoverLetter from './CoverLetter';
 import Skeleton from './Skeleton';
@@ -107,6 +108,7 @@ export default function RealJobDetail({ id, summary, as: Heading = 'h1', remembe
               ? <><p>{clicked ? 'Did you finish applying?' : 'Already applied on their site?'}</p><button type="button" className="btn ghost" onClick={mark}>Mark as applied</button></>
               : <p>You do not need an account here to apply. <Link to="/login" state={{ from: loc.pathname + loc.search }}>Log in</Link> only if you want to track it.</p>}
         </div>}
+        <ExperienceLink company={job.company} />
         <ReportJob job={job} text={text} />
         {full && <SkillGap job={job} text={text} />}
         {!loading && <CoverLetter job={job} text={text} />}

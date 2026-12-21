@@ -66,6 +66,12 @@ export function AuthProvider({ children }) {
   // Keep phone notifications linked to the student who is logged in here.
   const studentId = user?.role === 'student' ? user.id : null;
   useEffect(() => { if (studentId) syncPush(); }, [studentId]);
+  // Invite link (/register?ref=JN24..): link the friend who invited this student, once.
+  useEffect(() => {
+    const code = studentId && localStorage.getItem('jn-ref');
+    if (!code) return;
+    api.claimReferral(code).then(() => localStorage.removeItem('jn-ref')).catch(() => {});
+  }, [studentId]);
 
   const value = useMemo(() => {
     const me = () => {
