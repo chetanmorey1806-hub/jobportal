@@ -40,6 +40,7 @@ export default function Privacy() {
             <li><b>Service providers:</b> Supabase (database, login and resume storage), Vercel (website hosting), our email provider (such as Google Gmail) and the notification service of your browser (such as Google or Apple). They process data for us, and their servers may be outside India.</li>
             <li><b>The law:</b> if a court or government authority legally requires it.</li>
           </ul>
+          <p>On a job page you can open the company's location in Google Maps. The map loads only when you tap Show map or Directions, and then Google receives your request under its own privacy policy. We do not share your location with companies.</p>
           <p>A company never learns who reported its job. Some jobs open on another website. That website has its own privacy policy, and we do not send your profile there.</p>
 
           <h2>How long we keep it</h2>

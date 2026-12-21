@@ -11,6 +11,7 @@ import ShareJob from './ShareJob';
 import ReportJob from './ReportJob';
 import SkillGap from './SkillGap';
 import CoverLetter from './CoverLetter';
+import CompanyMap from './CompanyMap';
 import { celebrate } from '../lib/celebrate';
 import Skeleton from './Skeleton';
 import { rememberJob } from '../lib/recent';
@@ -164,13 +165,14 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1', remem
               {walkinTime(job) && <span><Clock size={15} />{walkinTime(job)}</span>}
               {isOnline(job)
                 ? <span><Video size={15} />{job.walkinVenue || 'Online. The company shares the joining details with applicants.'}</span>
-                : <span><MapPin size={15} />{job.walkinVenue || `${job.company}, ${job.city}`}</span>}
+                : <span><MapPin size={15} />{job.walkinVenue || job.officeAddress || `${job.company}, ${job.city}`}</span>}
               {upcomingWalkin(job) && <small>{isOnline(job)
                 ? 'Apply here first so the company can send you the joining details. Keep your resume ready and join from a quiet place.'
                 : 'Carry your resume and a photo ID. You can apply here first so the company knows you are coming.'}</small>}
             </div>
           </div>
         )}
+        <CompanyMap job={job} />
         <ul className="pj-facts">
           <li><UsersRound size={18} /><span>Openings</span><b>{job.openings}</b></li>
           <li><CalendarClock size={18} /><span>Last date to apply</span><b>{shortDate(job.lastDate)}</b></li>

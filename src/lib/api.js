@@ -209,15 +209,17 @@ export const savePrep = async (id, data) => check(await db().from('prep_progress
 
 // ---------- Jobs posted on JobNexa24 by companies (supabase/employers.sql) ----------
 const JOB_COLS = 'id, employer_id, company, title, city, mode, type, category, min_exp, salary_min, salary_max, openings, qualification, skills, description, last_date, status, reject_reason, created_at, updated_at, approved_at';
-// Walk-in columns come from supabase/walkin.sql, interview_mode from supabase/online-interview.sql.
-// Until they are run, jobs load and save without them.
+// Walk-in columns come from supabase/walkin.sql, interview_mode from supabase/online-interview.sql,
+// office_address from supabase/office-address.sql. Until they are run, jobs load and save without them.
 let walkinReady = true;
 let onlineReady = true;
-const cols = () => (walkinReady ? `${JOB_COLS}, walkin_date, walkin_from, walkin_to, walkin_venue${onlineReady ? ', interview_mode' : ''}` : JOB_COLS);
+let addressReady = true;
+const cols = () => `${JOB_COLS}${addressReady ? ', office_address' : ''}${walkinReady ? `, walkin_date, walkin_from, walkin_to, walkin_venue${onlineReady ? ', interview_mode' : ''}` : ''}`;
 const missingCol = (e, re) => e && re.test(e.message || '') && ['42703', 'PGRST204'].includes(e.code);
 // Runs a posted_jobs query; if newer columns are missing it retries without them.
 async function jobsQuery(run) {
   let res = await run(cols());
+  if (addressReady && missingCol(res.error, /office_address/)) { addressReady = false; res = await run(cols()); }
   if (onlineReady && missingCol(res.error, /interview_mode/)) { onlineReady = false; res = await run(cols()); }
   if (walkinReady && missingCol(res.error, /walkin/)) { walkinReady = false; onlineReady = false; res = await run(cols()); }
   return res;
@@ -259,6 +261,7 @@ export function toPosted(r) {
     walkinFrom: walkClock(r.walkin_from),
     walkinTo: walkClock(r.walkin_to),
     walkinVenue: r.walkin_venue || '',
+    officeAddress: r.office_address || '',
     interviewMode: r.walkin_date ? r.interview_mode || 'walkin' : '',
     status: r.status,
     rejectReason: r.reject_reason || '',
@@ -330,6 +333,7 @@ const jobFields = (f) => ({
   skills: f.skills.trim() || null,
   description: f.description.trim(),
   last_date: f.lastDate,
+  ...(addressReady && { office_address: (f.officeAddress || '').trim() || null }),
   ...(walkinReady && {
     walkin_date: f.walkinDate || null,
     walkin_from: (f.walkinDate && f.walkinFrom) || null,

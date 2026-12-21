@@ -16,13 +16,13 @@ const EXP = [['0', 'Fresher (0 years)'], ['1', '1+ year'], ['2', '2+ years'], ['
 
 const today = () => new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD, local time
 const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
-const EMPTY = { title: '', city: '', mode: 'On-site', type: 'Full-time', category: '', minExp: '0', salaryMin: '', salaryMax: '', openings: '1', qualification: '', skills: '', description: '', lastDate: '',
+const EMPTY = { title: '', city: '', mode: 'On-site', type: 'Full-time', category: '', minExp: '0', salaryMin: '', salaryMax: '', openings: '1', qualification: '', skills: '', description: '', lastDate: '', officeAddress: '',
   walkin: false, interviewMode: 'walkin', walkinDate: '', walkinFrom: '', walkinTo: '', walkinVenue: '' };
 
 const fromJob = (j) => ({
   title: j.title, city: j.city, mode: j.mode, type: j.type, category: j.category, minExp: String(j.minExp),
   salaryMin: j.salaryMin ? String(j.salaryMin) : '', salaryMax: j.salaryMax ? String(j.salaryMax) : '', openings: String(j.openings),
-  qualification: j.qualification, skills: j.skills, description: j.description, lastDate: j.lastDate,
+  qualification: j.qualification, skills: j.skills, description: j.description, lastDate: j.lastDate, officeAddress: j.officeAddress || '',
   walkin: Boolean(j.walkinDate), interviewMode: j.interviewMode || 'walkin', walkinDate: j.walkinDate, walkinFrom: j.walkinFrom, walkinTo: j.walkinTo, walkinVenue: j.walkinVenue,
 });
 
@@ -108,6 +108,8 @@ export default function JobForm() {
             <datalist id="pj-cities">{cities.map((c) => <option key={c} value={c} />)}</datalist>
             <Input label="Category" options={JOB_CATEGORIES} {...bind('category')} />
           </div>
+          <Input label="Office address (optional)" placeholder="Building, street, area, landmark" maxLength={300}
+            hint="Students see it on Google Maps and can get directions to your office." {...bind('officeAddress')} />
           <div className="pj-row">
             <div className="field"><label htmlFor="pj-mode">Work mode</label>
               <select id="pj-mode" {...bind('mode')}>{MODES.map((m) => <option key={m}>{m}</option>)}</select></div>
@@ -157,7 +159,7 @@ export default function JobForm() {
                 </div>
                 {f.interviewMode === 'online'
                   ? <Input label="How to join (optional)" placeholder="For example: Google Meet, link sent to shortlisted students" maxLength={300} hint="Students see this on the job page." {...bind('walkinVenue')} />
-                  : <Input label="Venue address (optional)" placeholder="Office address, floor, landmark" maxLength={300} {...bind('walkinVenue')} />}
+                  : <Input label="Venue address (optional)" placeholder="Office address, floor, landmark" maxLength={300} hint="Leave empty if the interview is at the office address above." {...bind('walkinVenue')} />}
               </div>
             )}
           </div>
