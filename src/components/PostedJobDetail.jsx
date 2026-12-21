@@ -9,6 +9,8 @@ import Dialog from './Dialog';
 import SaveButton from './SaveButton';
 import ShareJob from './ShareJob';
 import ReportJob from './ReportJob';
+import SkillGap from './SkillGap';
+import CoverLetter from './CoverLetter';
 import { celebrate } from '../lib/celebrate';
 import Skeleton from './Skeleton';
 import { rememberJob } from '../lib/recent';
@@ -174,10 +176,13 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1', remem
           <li><CalendarClock size={18} /><span>Last date to apply</span><b>{shortDate(job.lastDate)}</b></li>
           {job.qualification && <li><GraduationCap size={18} /><span>Qualification</span><b>{job.qualification}</b></li>}
         </ul>
-        {skills.length > 0 && <><h3>Skills</h3><div className="chips">{skills.map((x) => <span className="chip" key={x}>{x}</span>)}</div></>}
+        {user?.role === 'employer'
+          ? skills.length > 0 && <><h3>Skills</h3><div className="chips">{skills.map((x) => <span className="chip" key={x}>{x}</span>)}</div></>
+          : <SkillGap job={job} text={job.description} />}
+        {!loading && open4students && !mine && <CoverLetter job={job} text={job.description} />}
         <h3>Job description</h3>
         <p className="pj-desc">{job.description}</p>
-        <ReportJob job={job} />
+        <ReportJob job={job} text={job.description} />
         <p className="muted src">{job.postedAt && <>{postedLabel(job.postedDaysAgo)}. </>}Posted by {job.company} on JobNexa24.</p>
       </div>
       {open && <ApplyPosted job={job} onClose={() => setOpen(false)} />}

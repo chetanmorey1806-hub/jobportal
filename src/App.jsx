@@ -9,6 +9,7 @@ import Interviews from './pages/Interviews';
 import InterviewPage from './pages/InterviewPage';
 import Prepare from './pages/Prepare';
 import PrepTopic from './pages/PrepTopic';
+import DailyPractice from './pages/DailyPractice';
 import { AppliedJobs, SavedJobs } from './pages/MyJobs';
 import Subscription from './pages/Subscription';
 import { SUBSCRIPTION_ENABLED } from './config';
@@ -86,6 +87,7 @@ export default function App() {
         <Route path="interviews/:id" element={<Private><InterviewPage /></Private>} />
         <Route path="prepare" element={<Prepare />} />
         <Route path="prepare/:topic" element={<PrepTopic />} />
+        <Route path="practice" element={<DailyPractice />} />
         <Route path="govt-jobs" element={<GovtJobs />} />
         <Route path="resume" element={<ResumeBuilder />} />
         <Route path="privacy" element={<Privacy />} />

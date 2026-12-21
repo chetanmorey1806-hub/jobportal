@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BadgeCheck, Bookmark, ClipboardCheck } from 'lucide-react';
 import { STATUS_TEXT } from '../components/PostedJobDetail';
 import RealJobCard from '../components/RealJobCard';
 import TrackedCard from '../components/TrackedCard';
+import { STAGES, TrackPanel, stageOf } from '../components/AppTracker';
 import { useAuth } from '../context/AuthContext';
 
 const shortDate = (iso) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -18,37 +20,48 @@ function Empty({ icon: Icon, title, text }) {
   );
 }
 
-// /applied-jobs: jobs the student applied to, with the interview date for each.
+// /applied-jobs: jobs the student applied to, as a small status board (Applied → Test → Interview → Offer).
 export function AppliedJobs() {
   const { user } = useAuth();
-  const tracked = user.tracked || [];
-  const posted = (user.postedApps || []).filter((a) => a.job);
-  const count = tracked.length + posted.length;
+  const [show, setShow] = useState('');
+  const tracked = (user.tracked || []).map((t) => ({ kind: 'tracked', id: t.job.id, at: t.appliedAt, item: t, stage: stageOf(user, { jobId: t.job.id, interviewDate: t.interviewDate }) }));
+  const posted = (user.postedApps || []).filter((a) => a.job).map((a) => ({ kind: 'posted', id: a.jobId, at: a.appliedAt, item: a, stage: stageOf(user, { jobId: a.jobId, companyStatus: a.status }) }));
+  const all = [...posted, ...tracked];
+  const count = all.length;
+  const n = (k) => all.filter((x) => x.stage === k).length;
+  const list = show ? all.filter((x) => x.stage === show) : all;
+  const active = count - n('rejected') - n('offer');
 
   return (
     <>
       <div className="band">
         <div className="wrap band-in">
-          <div><h1>Applied jobs</h1><p>{count ? `${count} ${count === 1 ? 'job' : 'jobs'} you applied to` : 'Jobs you apply to will appear here'}</p></div>
+          <div><h1>Applied jobs</h1><p>{count ? `${count} ${count === 1 ? 'job' : 'jobs'} you applied to${active ? `, ${active} still in progress` : ''}` : 'Jobs you apply to will appear here'}</p></div>
           <Link className="btn ghost" to="/saved-jobs"><Bookmark size={18} />Saved jobs</Link>
         </div>
       </div>
       <div className="wrap lift">
-        {posted.map((a) => (
-          <article className="card row-card" key={a.jobId}>
-            <div>
+        {count > 0 && (
+          <div className="trk-board" role="group" aria-label="Show applications by stage">
+            <button type="button" aria-pressed={!show} onClick={() => setShow('')}><b>{count}</b>All</button>
+            {STAGES.map(([k, label]) => (
+              <button type="button" key={k} className={`st-${k}`} aria-pressed={show === k} onClick={() => setShow(show === k ? '' : k)}><b>{n(k)}</b>{label}</button>
+            ))}
+          </div>
+        )}
+        {list.map((x) => (x.kind === 'posted' ? (
+          <article className="card row-card trk-card" key={x.id}>
+            <div className="trk-main">
               <span className="verified"><BadgeCheck size={14} />JobNexa24 job</span>
-              <h3><Link className="stretch" to={`/jobs/${a.jobId}`}>{a.job.title}</Link></h3>
-              <p className="muted-dark">{a.job.company}, {a.job.city}</p>
-            </div>
-            <div className="row-side">
-              <p><b>Status:</b> <span className={`st st-${a.status}`}>{STATUS_TEXT[a.status] || 'Applied'}</span></p>
-              <p className="muted">Applied on {shortDate(a.appliedAt)}</p>
+              <h3><Link to={`/jobs/${x.id}`}>{x.item.job.title}</Link></h3>
+              <p className="muted-dark">{x.item.job.company}, {x.item.job.city}</p>
+              <p className="muted">Applied on {shortDate(x.at)} · Status: <span className={`st st-${x.item.status}`}>{STATUS_TEXT[x.item.status] || 'Applied'}</span></p>
+              <TrackPanel jobId={x.id} job={x.item.job} companyStatus={x.item.status} />
             </div>
           </article>
-        ))}
-        {tracked.map((t) => <TrackedCard key={t.job.id} item={t} />)}
-        {!count && <Empty icon={ClipboardCheck} title="No applications yet" text="Apply to a job and it will show here with its interview date." />}
+        ) : <TrackedCard key={x.id} item={x.item} />))}
+        {count > 0 && !list.length && <p className="empty muted">No applications at this stage.</p>}
+        {!count && <Empty icon={ClipboardCheck} title="No applications yet" text="Apply to a job and track every step here: test, interview and offer." />}
       </div>
     </>
   );

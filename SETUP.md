@@ -44,6 +44,8 @@ for Production and Preview, then redeploy (Vite reads them at build time).
    Also needed: `SUPABASE_SERVICE_ROLE_KEY`, and `GMAIL_USER` + `GMAIL_APP_PASSWORD` for email (see `api/_mail.js`).
    Optional: `SITE_URL` (default https://jobnexa24.com), `MAIL_DAILY_LIMIT` (default 300).
 3. Redeploy. `vercel.json` runs `/api/deliver` every day at about 7:30 am and 6 pm India time.
+4. For govt exam date and application tracker reminders: run `supabase/student-reminders.sql` (after `notifications.sql`).
+   Until then students can still save the dates; only the reminders are not sent.
 
 ## Job reports
 

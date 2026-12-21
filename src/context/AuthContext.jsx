@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { FREE_APPLICATIONS, SUBSCRIPTION_ENABLED } from '../config';
 import { jobById } from '../data/jobs';
 import { syncPush, unlinkPush } from '../lib/push';
+import { finishDay } from '../lib/daily';
 import * as api from '../lib/api';
 
 const Ctx = createContext(null);
@@ -214,6 +215,26 @@ export function AuthProvider({ children }) {
       toggleDone: (key) => savePrep((p) => ({ ...p, done: flip(p.done, key) })),
       saveScore: (topic, score) => savePrep((p) => ({ ...p, scores: { ...p.scores, [topic]: Math.max(score, p.scores?.[topic] ?? 0) } })),
       saveMock: (topic, good, total) => savePrep((p) => ({ ...p, mocks: [{ topic, good, total, at: new Date().toISOString() }, ...(p.mocks || [])].slice(0, 20) })),
+      // Daily practice streak (lib/daily.js).
+      finishDaily: (score) => savePrep((p) => ({ ...p, daily: finishDay(p.daily, score) })),
+
+      // Application tracker: the student's own stage, note and next date for each applied job.
+      // Kept in prep_progress so it works without a new table; supabase/student-reminders.sql reads `next`.
+      setAppTrack: (jobId, patch) => savePrep((p) => {
+        const now = { ...p.apps?.[jobId], ...patch };
+        if (now.note) now.note = now.note.slice(0, 300);
+        return { ...p, apps: { ...p.apps, [jobId]: now } };
+      }),
+
+      // Govt exam dates the student copied from the official notice (form last date, admit card, exam).
+      saveExamDates: (examId, name, dates) => savePrep((p) => ({
+        ...p,
+        exams: [
+          ...(p.exams || []).filter((x) => x.exam !== examId),
+          ...dates.filter((d) => d.date).map((d) => ({ id: `${examId}:${d.kind}`, exam: examId, name: name.slice(0, 80), kind: d.kind, date: d.date })),
+        ].sort((a, b) => a.date.localeCompare(b.date)).slice(-60),
+      })),
+      removeExamDate: (id) => savePrep((p) => ({ ...p, exams: (p.exams || []).filter((x) => x.id !== id) })),
 
       // The server checks the free limit; throws Error('LIMIT') when it is used up.
       async apply(jobId, details) {

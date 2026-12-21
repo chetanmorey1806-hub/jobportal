@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { formatTime, friendlyDate, isPast, toKey } from '../lib/dates';
 import { checkWhen } from '../lib/interviews';
 import CompanyLogo from './CompanyLogo';
+import { TrackPanel } from './AppTracker';
 
 // A real job the student applied to; the student enters the date the company gave them.
 export default function TrackedCard({ item }) {
@@ -44,6 +45,7 @@ export default function TrackedCard({ item }) {
             <button type="button" className="text-link" onClick={() => run(() => untrackJob(job.id), 'Removed')}>Remove</button>
           </div>
         )}
+        <TrackPanel jobId={job.id} job={job} interviewDate={interviewDate} />
       </div>
     </article>
   );

@@ -7,6 +7,8 @@ import CompanyLogo from './CompanyLogo';
 import SaveButton from './SaveButton';
 import ShareJob from './ShareJob';
 import ReportJob from './ReportJob';
+import SkillGap from './SkillGap';
+import CoverLetter from './CoverLetter';
 import Skeleton from './Skeleton';
 import { rememberJob } from '../lib/recent';
 
@@ -69,6 +71,7 @@ export default function RealJobDetail({ id, summary, as: Heading = 'h1', remembe
     : <Skeleton kind="detail" label="Loading job…" />;
 
   const applied = user?.tracked?.some((t) => t.job.id === id);
+  const text = full?.blocks ? full.blocks.map((b) => b.text).join(' ') : '';
   const mark = () => {
     try { trackJob(job); notify('Added to My jobs'); } catch (e) { notify(e.message); }
   };
@@ -104,7 +107,9 @@ export default function RealJobDetail({ id, summary, as: Heading = 'h1', remembe
               ? <><p>{clicked ? 'Did you finish applying?' : 'Already applied on their site?'}</p><button type="button" className="btn ghost" onClick={mark}>Mark as applied</button></>
               : <p>You do not need an account here to apply. <Link to="/login" state={{ from: loc.pathname + loc.search }}>Log in</Link> only if you want to track it.</p>}
         </div>}
-        <ReportJob job={job} />
+        <ReportJob job={job} text={text} />
+        {full && <SkillGap job={job} text={text} />}
+        {!loading && <CoverLetter job={job} text={text} />}
         <h3>Full job description</h3>
         {full ? <Blocks blocks={full.blocks} /> : error ? <p>{error} You can still open the original listing with the apply button.</p> : <p className="muted" role="status">Loading description…</p>}
         <p className="muted src">

@@ -14,6 +14,7 @@ import { countdown, isToday, isUpcoming, myInterviews, startsAt } from '../lib/i
 import { formatTime, friendlyDate, postedLabel } from '../lib/dates';
 import ProfileProgress from '../components/ProfileProgress';
 import RecentJobs from '../components/RecentJobs';
+import StreakCard from '../components/StreakCard';
 import WelcomeTour from '../components/WelcomeTour';
 import HeroSlider from '../components/HeroSlider';
 import HomeReviews from '../components/HomeReviews';
@@ -126,6 +127,7 @@ export default function Home() {
 </div>
         <HeroSlider />
         {user && user.role !== 'employer' && <ProfileProgress user={user} compact />}
+        {user?.role === 'student' && <StreakCard />}
         {user?.role !== 'employer' && <RecentJobs />}
         {user?.role !== 'employer' && <WelcomeTour />}
         {user?.role === 'student' && <AlertPrompt userId={user.id} />}

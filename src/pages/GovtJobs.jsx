@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import {
   ArrowUpRight, BadgeCheck, Banknote, BellRing, Building2, GraduationCap, Info, Landmark, LayoutGrid, ListChecks,
-  School, Search, ShieldCheck, TrainFront, UserRound, X,
+  CalendarPlus, School, Search, ShieldCheck, TrainFront, UserRound, X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { EXAMS, GROUPS, LEVELS, NOTICE_SITES, eligible, levelFor } from '../data/govt';
 import { useLang } from '../i18n';
+import { ExamDatesDialog, MyExamDates } from '../components/ExamDates';
 
 // Icon and colour for each type of government job.
 const LOOK = {
@@ -26,6 +27,9 @@ export default function GovtJobs() {
   // Start from the student's own education when we know it.
   const [level, setLevel] = useState(() => levelFor(user?.qualification));
   const [q, setQ] = useState('');
+  const [datesFor, setDatesFor] = useState(null);
+  const loc = useLocation();
+  const savedFor = (id) => (user?.prep?.exams || []).some((x) => x.exam === id && x.date >= new Date().toLocaleDateString('en-CA'));
 
   const setGroup = (g) => setParams(g ? { g } : {}, { replace: true });
   const words = q.trim().toLowerCase();
@@ -80,6 +84,7 @@ export default function GovtJobs() {
         </div>
 
         <p className="gv-note"><Info size={18} />{t('govt.disclaimer')}</p>
+        <MyExamDates />
 
         <div className="gv-grid">
           {list.map((e) => {
@@ -106,6 +111,9 @@ export default function GovtJobs() {
                 <a className="btn gv-go" href={e.site} target="_blank" rel="noopener noreferrer">
                   {t('govt.official')}<ArrowUpRight size={17} />
                 </a>
+                {user?.role === 'employer' ? null : user
+                  ? <button type="button" className="text-link gv-dates" onClick={() => setDatesFor(e)}><CalendarPlus size={16} />{savedFor(e.id) ? 'Edit my dates' : 'Add my dates & get reminders'}</button>
+                  : <Link className="text-link gv-dates" to="/login" state={{ from: loc.pathname + loc.search }}><CalendarPlus size={16} />Log in to get date reminders</Link>}
               </article>
             );
           })}
@@ -117,6 +125,8 @@ export default function GovtJobs() {
             {(q || group || level) && <button type="button" className="btn ghost" onClick={() => { setQ(''); setGroup(''); setLevel(''); }}>Show all exams</button>}
           </div>
         )}
+
+        {datesFor && <ExamDatesDialog exam={datesFor} onClose={() => setDatesFor(null)} />}
 
         <section className="gv-notices">
           <div className="sec-head"><h2>{t('govt.notices')}</h2></div>

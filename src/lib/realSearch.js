@@ -1,4 +1,5 @@
 import { matchesExperience } from './search.js';
+import { matchesSalary } from './salary.js';
 
 const alias = (s) => s.toLowerCase().replace(/bangalore/g, 'bengaluru').replace(/gurgaon/g, 'gurugram');
 
@@ -14,6 +15,7 @@ export function filterReal(jobs, params) {
       && (!get('mode') || j.mode === get('mode'))
       && (!get('cat') || j.category === get('cat'))
       && matchesExperience(j, get('exp'))
+      && matchesSalary(j, get('sal'))
       && (!get('days') || j.postedDaysAgo <= Number(get('days')));
   }); // already newest first
 }

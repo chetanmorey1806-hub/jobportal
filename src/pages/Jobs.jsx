@@ -7,6 +7,8 @@ import SearchBar from '../components/SearchBar';
 import { useJobs } from '../context/JobsContext';
 import { filterReal, uniqueValues } from '../lib/realSearch';
 import { EXPERIENCE_OPTIONS } from '../lib/search';
+import { SALARY_OPTIONS } from '../lib/salary';
+import { GraduationCap } from 'lucide-react';
 import { useMedia } from '../lib/useMedia';
 import Skeleton from '../components/Skeleton';
 import PullRefresh from '../components/PullRefresh';
@@ -22,6 +24,7 @@ export default function Jobs() {
   const filters = [
     DAYS,
     ['exp', 'Experience', EXPERIENCE_OPTIONS],
+    ['sal', 'Salary', SALARY_OPTIONS],
     ['type', 'Job type', same(uniqueValues(live, 'type'))],
     ['mode', 'Work mode', same(uniqueValues(live, 'mode'))],
     ['cat', 'Category', same(uniqueValues(live, 'category'))],
@@ -51,6 +54,10 @@ export default function Jobs() {
       <div className="search-strip">
         <SearchBar />
         <div className="pills" role="group" aria-label="Filters">
+          <button type="button" className={`pill fresher-pill ${params.get('exp') === 'fresher' ? 'on' : ''}`} aria-pressed={params.get('exp') === 'fresher'}
+            onClick={() => set('exp', params.get('exp') === 'fresher' ? '' : 'fresher')}>
+            <GraduationCap size={16} />Freshers only
+          </button>
           {filters.map(([key, label, options]) => (
             <select key={key} className={`pill ${params.get(key) ? 'on' : ''}`} aria-label={label}
               value={params.get(key) || ''} onChange={(e) => set(key, e.target.value)}>

@@ -18,6 +18,7 @@ import './notifications.css';
 import './reports.css';
 import './legal.css';
 import './motion.css';
+import './tools.css';
 import './dark.css';
 import { installMotion } from './lib/motion';
 

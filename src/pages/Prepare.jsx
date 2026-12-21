@@ -5,6 +5,7 @@ import { TOPICS } from '../data/prep';
 import { friendlyDate, formatTime } from '../lib/dates';
 import { countdown, myInterviews, startsAt } from '../lib/interviews';
 import { TOPIC_ICONS } from '../lib/topicIcons';
+import StreakCard from '../components/StreakCard';
 
 export default function Prepare() {
   const { user } = useAuth();
@@ -20,6 +21,7 @@ export default function Prepare() {
         </div>
       </div>
       <div className="wrap lift">
+        <StreakCard />
         {next ? (
           <Link to={`/interviews/${encodeURIComponent(next.id)}`} className="card next-int">
             <span className="ic"><CalendarClock size={24} /></span>

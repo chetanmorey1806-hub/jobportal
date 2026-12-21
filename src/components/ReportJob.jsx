@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Flag, ShieldAlert } from 'lucide-react';
+import { Flag, OctagonAlert, ShieldAlert } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { reportJob } from '../lib/api';
+import { SAFETY_TIPS, scamSigns } from '../lib/scam';
 import Dialog from './Dialog';
 
 export const REASONS = [
@@ -54,13 +55,25 @@ function ReportDialog({ job, onClose }) {
   );
 }
 
-// Safety note with the report button, shown on every job.
-export default function ReportJob({ job }) {
+// Safety note with the report button, shown on every job. `text` is the job description:
+// when it has warning signs of a fake job, a red box lists them first.
+export default function ReportJob({ job, text = '' }) {
   const { user, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const loc = useLocation();
+  const signs = scamSigns(`${job.title} ${job.salary || ''} ${text}`);
   return (
     <>
+    {signs.length > 0 && (
+      <div className="scam-box" role="note">
+        <OctagonAlert size={22} aria-hidden="true" />
+        <div>
+          <b>Be careful: this job shows signs of a scam</b>
+          <ul>{signs.map((s) => <li key={s}>{s}</li>)}</ul>
+          <p>Do not pay any money or share an OTP. If they ask, report the job.</p>
+        </div>
+      </div>
+    )}
     <div className="rp-box">
       <ShieldAlert size={20} aria-hidden="true" />
       <p>Stay safe: never pay anyone to get a job or an interview.</p>
@@ -68,6 +81,10 @@ export default function ReportJob({ job }) {
         ? <button type="button" className="linkish danger" onClick={() => setOpen(true)}><Flag size={15} />Report this job</button>
         : <Link className="linkish danger" to="/login" state={{ from: loc.pathname + loc.search }}><Flag size={15} />Log in to report</Link>}
     </div>
+    <details className="safe-tips">
+      <summary>How to spot a fake job: 6 tips</summary>
+      <ol>{SAFETY_TIPS.map((t) => <li key={t}>{t}</li>)}</ol>
+    </details>
     {open && <ReportDialog job={job} onClose={() => setOpen(false)} />}
     </>
   );

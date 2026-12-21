@@ -96,6 +96,8 @@ export default async function handler(req, res) {
     if (cron) {
       if (!process.env.CRON_SECRET || tokenOf(req) !== process.env.CRON_SECRET) return res.status(401).json({ error: 'Not allowed' });
       await rpc('queue_interview_reminders', {});
+      // Exam dates and tracker dates the students saved (supabase/student-reminders.sql). Skipped until that file is run.
+      await rpc('queue_student_reminders', {}).catch((e) => console.error('[deliver] student reminders', e.message));
     } else if (!(await db.userFromToken(tokenOf(req)))) return res.status(401).json({ error: 'Please log in again.' });
 
     const results = await Promise.allSettled([sendPushes(db, rpc), sendEmails(rpc, cron)]);
