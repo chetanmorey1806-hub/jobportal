@@ -4,6 +4,7 @@ import StatCard from '../../components/StatCard';
 import WhatsAppIcon from '../../components/WhatsAppIcon';
 import { useAuth } from '../../context/AuthContext';
 import { adminStudentEvents, adminStudents, adminStudentSummary } from '../../lib/api';
+import { passText } from '../../lib/validate';
 
 const PAGE = 50;
 const KIND = { register: 'Registered', login: 'Logged in', open: 'Opened the app / site' };
@@ -88,7 +89,7 @@ function StudentCard({ s }) {
       <div className="st-top">
         <div>
           <h3>{s.name} {s.reg_no && <span className="reg-pill">{s.reg_no}</span>}</h3>
-          <p className="muted-dark"><GraduationCap size={15} /> {[s.qualification, s.college, s.passout_year && `passed ${s.passout_year}`].filter(Boolean).join(', ') || 'Education not added'}
+          <p className="muted-dark"><GraduationCap size={15} /> {[s.qualification, s.college, passText(s.passout_year)].filter(Boolean).join(', ') || 'Education not added'}
             {s.city && <><MapPin size={15} /> {s.city}</>}{s.has_resume ? ' · Resume added' : ''}</p>
         </div>
         <div className="st-actions">

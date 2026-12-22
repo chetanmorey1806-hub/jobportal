@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarCheck, Download, GraduationCap, Mail, MapPin, Messag
 import Dialog from '../../components/Dialog';
 import { useAuth } from '../../context/AuthContext';
 import { getPostedJob, jobApplicants, jobMessages, messageApplicants, setApplicantStatus, walkinGoing } from '../../lib/api';
+import { passText } from '../../lib/validate';
 import { isOnline, shortDate, STATUS_TEXT, upcomingWalkin } from '../../components/PostedJobDetail';
 import { jobState } from './EmployerHome';
 
@@ -143,7 +144,7 @@ export default function Applicants() {
           <article className="card applicant" key={a.student_id}>
             <div className="applicant-main">
               <h3>{a.name} {a.reg_no && <span className="reg-pill">{a.reg_no}</span>}</h3>
-              <p className="muted-dark"><GraduationCap size={15} /> {[a.qualification, a.college, a.passout_year && `passed ${a.passout_year}`].filter(Boolean).join(', ') || 'Education not added'}</p>
+              <p className="muted-dark"><GraduationCap size={15} /> {[a.qualification, a.college, passText(a.passout_year)].filter(Boolean).join(', ') || 'Education not added'}</p>
               {a.city && <p className="muted-dark"><MapPin size={15} /> {a.city}</p>}
               {a.skills && <div className="chips">{a.skills.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 8).map((s) => <span className="chip" key={s}>{s}</span>)}</div>}
               {a.note && <p className="applicant-note">“{a.note}”</p>}

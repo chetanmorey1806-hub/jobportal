@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, FileCheck2, GraduationCap, MapPin, Search, Send, UserRoundSearch } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { inviteCandidate, myPostedJobs, searchCandidates } from '../../lib/api';
+import { PASSING_YEARS, passText } from '../../lib/validate';
 
 const live = (j) => j.status === 'approved' && j.lastDate >= new Date().toLocaleDateString('en-CA');
 
@@ -58,7 +59,7 @@ export default function Candidates() {
         <form className="card pad cd-filters" onSubmit={(e) => { e.preventDefault(); setQuery(form); }}>
           <label className="field cd-q">Skills or education<input placeholder="For example: Excel, Tally, B.Com" maxLength={80} {...field('q')} /></label>
           <label className="field">City<input placeholder="Any city" maxLength={60} {...field('city')} /></label>
-          <label className="field">Passing year<input inputMode="numeric" placeholder="Any" maxLength={4} value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value.replace(/\D/g, '') })} /></label>
+          <label className="field">Passing year<select value={form.year} onChange={(e) => setForm({ ...form, year: e.target.value })}><option value="">Any</option>{PASSING_YEARS.map((y) => <option key={y}>{y}</option>)}</select></label>
           <button className="btn"><Search size={17} />Search</button>
         </form>
 
@@ -83,7 +84,7 @@ export default function Candidates() {
                 {list.map((c) => (
                   <article className="card cd-card" key={c.id}>
                     <h3>{c.name}</h3>
-                    <p className="muted-dark"><GraduationCap size={15} />{[c.qualification, c.college, c.passout_year && `passed ${c.passout_year}`].filter(Boolean).join(', ') || 'Education not added'}</p>
+                    <p className="muted-dark"><GraduationCap size={15} />{[c.qualification, c.college, passText(c.passout_year)].filter(Boolean).join(', ') || 'Education not added'}</p>
                     {c.city && <p className="muted-dark"><MapPin size={15} />{c.city}</p>}
                     {c.skills && <div className="chips">{c.skills.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 8).map((x) => <span className="chip" key={x}>{x}</span>)}</div>}
                     {c.has_resume && <p className="cd-resume"><FileCheck2 size={15} />Resume ready</p>}

@@ -16,7 +16,7 @@ export function matchScore(job, user) {
   const city = user.city?.trim().toLowerCase();
   const where = /remote/.test(place) || (city && place.includes(city)) ? 20 : city ? 0 : 10;
 
-  const yearsOut = user.passoutYear ? Math.max(0, new Date().getFullYear() - Number(user.passoutYear)) : 0;
+  const yearsOut = /^\d{4}$/.test(user.passoutYear || '') ? Math.max(0, new Date().getFullYear() - Number(user.passoutYear)) : 0;
   const need = job.minExp;
   const exp = need == null ? 14 : need <= yearsOut ? 20 : need <= yearsOut + 1 ? 10 : 0;
 

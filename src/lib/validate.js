@@ -20,12 +20,16 @@ export function checkEducation(f) {
   const e = {};
   if (!f.qualification) e.qualification = 'Select your qualification.';
   if (!f.city.trim()) e.city = 'Enter your city.';
-  if (!PASSING_YEARS.includes(String(f.passoutYear))) e.passoutYear = `Choose the year you passed, ${PASSING_YEARS.at(-1)} to ${PASSING_YEARS[0]}.`;
+  if (!PASSING_YEARS.includes(String(f.passoutYear))) e.passoutYear = `Choose the year you passed, or "${PURSUING}" if you are still studying.`;
   return e;
 }
 
-// Only years already finished or finishing now: no future passing years like 2027 or 2028.
+// "Pursuing" for students still studying, then years already finished or finishing now (no 2027 or 2028).
+export const PURSUING = 'Pursuing';
 const THIS_YEAR = new Date().getFullYear();
-export const PASSING_YEARS = Array.from({ length: 41 }, (_, i) => String(THIS_YEAR - i));
+export const PASSING_YEARS = [PURSUING, ...Array.from({ length: 41 }, (_, i) => String(THIS_YEAR - i))];
+
+// "passed 2024" or "pursuing", for cards that show a student's education.
+export const passText = (y) => (!y ? '' : y === PURSUING ? 'pursuing' : `passed ${y}`);
 
 export const QUALIFICATIONS = ['10th pass', '12th pass', 'ITI', 'Diploma', 'B.A.', 'B.Com', 'B.Sc', 'BBA', 'BCA', 'BE / B.Tech', 'B.Pharm / D.Pharm', 'Nursing', 'B.Ed / D.Ed', 'M.Com', 'M.Sc', 'MCA', 'MBA', 'Other'];
