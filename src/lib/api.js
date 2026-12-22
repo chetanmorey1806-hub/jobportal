@@ -119,6 +119,7 @@ export async function loadAccount(authUser) {
     city: profile.city || '',
     skills: profile.skills || '',
     regNo: profile.reg_no || '',
+    openToCompanies: Boolean(profile.open_to_companies),
     resume: profile.resume_path ? { name: profile.resume_name, path: profile.resume_path } : null,
     subscription: sub ? { endsAt: sub.ends_at } : null,
     applications: apps.map((a) => ({ jobId: a.job_id, plan: a.plan, appliedAt: a.applied_at, interviewDate: a.interview_date, interviewTime: hhmm(a.interview_time) })),
@@ -355,12 +356,14 @@ export async function myPostedJobs(employerId) {
 }
 
 export async function createPostedJob(employerId, f) {
-  const job = toPosted(check(await jobsQuery(() => db().from('posted_jobs').insert({ ...jobRow(f), employer_id: employerId, company: '-' }).select(cols()).single())));
+  // company: the admin may type another company's name (supabase/admin-company.sql); companies always post as themselves.
+  const job = toPosted(check(await jobsQuery(() => db().from('posted_jobs').insert({ ...jobRow(f), employer_id: employerId, company: f.company?.trim() || '-' }).select(cols()).single())));
   if (job.status === 'approved') deliver(); // posted by an admin: live at once
   return job;
 }
 export async function updatePostedJob(dbId, f) {
-  return toPosted(check(await jobsQuery(() => db().from('posted_jobs').update(jobRow(f)).eq('id', dbId).select(cols()).single())));
+  const row = f.company?.trim() ? { ...jobRow(f), company: f.company.trim() } : jobRow(f); // company: admin only
+  return toPosted(check(await jobsQuery(() => db().from('posted_jobs').update(row).eq('id', dbId).select(cols()).single())));
 }
 export async function setPostedStatus(dbId, status, reason = null) {
   const job = toPosted(check(await jobsQuery((c) => db().from('posted_jobs').update({ status, reject_reason: reason }).eq('id', dbId).select(c).single())));
@@ -435,6 +438,32 @@ export async function myReferrals() {
   const { data, error } = await db().rpc('my_referrals');
   return error ? null : data;
 }
+
+// Admin → Post a job → Fill with AI (api/ai-fill.js). payload: { text } and/or { image: { type, data } }.
+export async function aiFillJob(payload) {
+  const { data } = await db().auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('Please log in again.');
+  let r;
+  try {
+    r = await fetch('/api/ai-fill', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` }, body: JSON.stringify(payload) });
+  } catch { throw new Error('No internet connection. Try again.'); }
+  const out = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(out.error || (r.status === 404 ? 'AI fill is not on this server yet.' : 'Something went wrong. Try again.'));
+  return out.fields;
+}
+
+// ---------- Companies find students (supabase/candidates.sql) ----------
+export const setOpenToCompanies = async (id, on) => check(await db().from('profiles').update({ open_to_companies: on }).eq('id', id));
+export async function searchCandidates({ q = '', city = '', year = '', job = null, offset = 0 }) {
+  return check(await db().rpc('search_candidates', { p_q: q, p_city: city, p_year: year, p_job: job, p_limit: 20, p_offset: offset })) || [];
+}
+export async function inviteCandidate(jobDbId, studentId) {
+  check(await db().rpc('invite_candidate', { p_job: jobDbId, p_student: studentId }));
+  deliver();
+}
+
+export const adminInsights = async (days) => check(await db().rpc('admin_insights', { p_days: days }));
 
 // ---------- Admin ----------
 export const adminStats = async () => check(await db().rpc('admin_stats'));

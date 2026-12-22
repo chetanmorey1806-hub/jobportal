@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, MapPin, Video } from 'lucide-react';
 import Input from '../../components/Input';
+import AiFill, { applyAi } from '../../components/AiFill';
 import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobsContext';
 import { cities } from '../../data/jobs';
@@ -20,7 +21,7 @@ const EMPTY = { title: '', city: '', mode: 'On-site', type: 'Full-time', categor
   walkin: false, interviewMode: 'walkin', walkinDate: '', walkinFrom: '', walkinTo: '', walkinVenue: '' };
 
 const fromJob = (j) => ({
-  title: j.title, city: j.city, mode: j.mode, type: j.type, category: j.category, minExp: String(j.minExp),
+  title: j.title, company: j.company, city: j.city, mode: j.mode, type: j.type, category: j.category, minExp: String(j.minExp),
   salaryMin: j.salaryMin ? String(j.salaryMin) : '', salaryMax: j.salaryMax ? String(j.salaryMax) : '', openings: String(j.openings),
   qualification: j.qualification, skills: j.skills, description: j.description, lastDate: j.lastDate, officeAddress: j.officeAddress || '',
   walkin: Boolean(j.walkinDate), interviewMode: j.interviewMode || 'walkin', walkinDate: j.walkinDate, walkinFrom: j.walkinFrom, walkinTo: j.walkinTo, walkinVenue: j.walkinVenue,
@@ -29,6 +30,7 @@ const fromJob = (j) => ({
 function checkJob(f) {
   const e = {};
   if (f.title.trim().length < 2) e.title = 'Enter the job title.';
+  if (f.company !== undefined && f.company.trim().length < 2) e.company = 'Enter the company name.';
   if (f.city.trim().length < 2) e.city = 'Enter the city.';
   if (!f.category) e.category = 'Pick a category.';
   if (!(Number(f.openings) >= 1)) e.openings = 'At least 1 opening.';
@@ -50,7 +52,7 @@ export default function JobForm() {
   const { user, notify } = useAuth();
   const { reloadPosted } = useJobs();
   const navigate = useNavigate();
-  const [f, setF] = useState(id ? null : { ...EMPTY, city: user.city || '', lastDate: inDays(30) });
+  const [f, setF] = useState(id ? null : { ...EMPTY, ...(user.isAdmin && { company: user.company || '' }), city: user.city || '', lastDate: inDays(30) });
   const [errors, setErrors] = useState({});
   const [fail, setFail] = useState('');
   const [busy, setBusy] = useState(false);
@@ -101,7 +103,9 @@ export default function JobForm() {
       </div>
       <div className="wrap lift narrow">
         <form className="card pj-form" onSubmit={submit} noValidate>
+          {user.isAdmin && <AiFill onFill={(a) => { setF((now) => applyAi(now, a)); setErrors({}); }} />}
           <h2>Job details</h2>
+          {user.isAdmin && <Input label="Company name" maxLength={120} hint="Admin only: post the job under the company that is hiring." {...bind('company')} />}
           <Input label="Job title" placeholder="For example: Customer Support Executive" maxLength={100} {...bind('title')} />
           <div className="pj-row">
             <Input label="City" list="pj-cities" placeholder="For example Pune" maxLength={60} {...bind('city')} />

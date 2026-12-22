@@ -162,6 +162,12 @@ export function AuthProvider({ children }) {
         setUser((now) => ({ ...now, ...fields, email: now.email }));
         return emailChanged;
       },
+      // Profile → "Let companies find me" (supabase/candidates.sql).
+      async setOpenToCompanies(on) {
+        const u = me();
+        await api.setOpenToCompanies(u.id, on);
+        setUser((now) => ({ ...now, openToCompanies: on }));
+      },
       async uploadResume(file) {
         const resume = await api.uploadResume(me().id, file);
         setUser((now) => ({ ...now, resume }));

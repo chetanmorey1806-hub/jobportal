@@ -4,6 +4,7 @@ import { BadgeCheck, Crown, FileText, LogOut, WandSparkles } from 'lucide-react'
 import Input from '../components/Input';
 import ProfileProgress from '../components/ProfileProgress';
 import InviteCard from '../components/InviteCard';
+import OpenToCompanies from '../components/OpenToCompanies';
 import { useLang } from '../i18n';
 import { FREE_APPLICATIONS, SUBSCRIPTION_ENABLED } from '../config';
 import { useAuth } from '../context/AuthContext';
@@ -68,6 +69,7 @@ export default function Profile() {
         </div>
       )}
 
+      <OpenToCompanies />
       <InviteCard />
 
       {SUBSCRIPTION_ENABLED && (

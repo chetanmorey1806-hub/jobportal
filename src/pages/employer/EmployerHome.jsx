@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, BriefcaseBusiness, Building2, CalendarClock, CalendarDays, CirclePlus, ClipboardCheck, GraduationCap, Hourglass, LogIn, MapPin, Megaphone, Pencil, Phone, Radio, ShieldCheck, Sparkles, UsersRound, Video } from 'lucide-react';
+import { ArrowRight, BadgeCheck, BriefcaseBusiness, Building2, CalendarClock, CalendarDays, CirclePlus, ClipboardCheck, GraduationCap, Hourglass, LogIn, MapPin, Megaphone, Pencil, Phone, Radio, ShieldCheck, Sparkles, UsersRound, Video, UserRoundSearch } from 'lucide-react';
 import StatCard from '../../components/StatCard';
 import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobsContext';
@@ -109,7 +109,10 @@ function Dashboard() {
             <h1>{user.company}</h1>
             <p>Company dashboard{user.isAdmin && <> · <Link className="band-link" to="/admin">Open admin panel</Link></>}</p>
           </div>
-          <Link className="btn gold-btn" to="/employer/post"><CirclePlus size={18} />Post a job</Link>
+          <div className="band-btns">
+            <Link className="btn band-ghost" to="/employer/candidates"><UserRoundSearch size={18} />Find students</Link>
+            <Link className="btn gold-btn" to="/employer/post"><CirclePlus size={18} />Post a job</Link>
+          </div>
         </div>
       </div>
       <div className="wrap lift">

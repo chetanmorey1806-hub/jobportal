@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, Bookmark, Building2, ChevronDown, CirclePlus, CircleUserRound, ClipboardList, Crown, LayoutDashboard, LogOut, ShieldCheck, Star } from 'lucide-react';
+import { Bell, Bookmark, Building2, ChevronDown, CirclePlus, CircleUserRound, ClipboardList, Crown, LayoutDashboard, LogOut, ShieldCheck, Star, UserRoundSearch } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { SUBSCRIPTION_ENABLED } from '../config';
 
@@ -44,6 +44,7 @@ export default function ProfileMenu() {
             <>
               <Link role="menuitem" to="/employer"><LayoutDashboard size={18} />Dashboard</Link>
               <Link role="menuitem" to="/employer/post"><CirclePlus size={18} />Post a job</Link>
+              <Link role="menuitem" to="/employer/candidates"><UserRoundSearch size={18} />Find students</Link>
               <Link role="menuitem" to="/employer/profile"><Building2 size={18} />Company details</Link>
             </>
           ) : (

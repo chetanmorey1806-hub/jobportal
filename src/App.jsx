@@ -23,6 +23,7 @@ import EmployerHome from './pages/employer/EmployerHome';
 import EmployerRegister from './pages/employer/EmployerRegister';
 import JobForm from './pages/employer/JobForm';
 import Applicants from './pages/employer/Applicants';
+import Candidates from './pages/employer/Candidates';
 import CompanyProfile from './pages/employer/CompanyProfile';
 import Admin from './pages/employer/Admin';
 import Reviews from './pages/Reviews';
@@ -113,6 +114,7 @@ export default function App() {
         <Route path="employer" element={<EmployerHome />} />
         <Route path="employer/register" element={<Guest><EmployerRegister /></Guest>} />
         <Route path="employer/post" element={<Employer><JobForm /></Employer>} />
+        <Route path="employer/candidates" element={<Employer><Candidates /></Employer>} />
         <Route path="employer/profile" element={<Employer><CompanyProfile /></Employer>} />
         <Route path="employer/jobs/:id" element={<Employer><Applicants /></Employer>} />
         <Route path="employer/jobs/:id/edit" element={<Employer><JobForm key="edit" /></Employer>} />

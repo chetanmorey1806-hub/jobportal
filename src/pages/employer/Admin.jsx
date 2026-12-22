@@ -12,8 +12,9 @@ import AdminApplications from './AdminApplications';
 import AdminReviews from './AdminReviews';
 import AdminReports from './AdminReports';
 import AdminExperiences from './AdminExperiences';
+import AdminInsights from './AdminInsights';
 
-const TABS = [['pending', 'Waiting for approval'], ['reports', 'Reports'], ['students', 'Students'], ['applications', 'Applications'], ['approved', 'Approved'], ['rejected', 'Not approved'], ['closed', 'Closed'], ['companies', 'Companies'], ['reviews', 'Reviews'], ['experiences', 'Experiences']];
+const TABS = [['pending', 'Waiting for approval'], ['insights', 'Insights'], ['reports', 'Reports'], ['students', 'Students'], ['applications', 'Applications'], ['approved', 'Approved'], ['rejected', 'Not approved'], ['closed', 'Closed'], ['companies', 'Companies'], ['reviews', 'Reviews'], ['experiences', 'Experiences']];
 
 function JobRow({ job, onDone }) {
   const { notify } = useAuth();
@@ -128,7 +129,7 @@ export default function Admin() {
     adminStats().then(setStats).catch((e) => notify(e.message));
     adminReportCount().then(setReports).catch(() => {});
     adminExperienceCount().then(setExperiences).catch(() => {});
-    if (!['companies', 'students', 'applications', 'reviews', 'reports', 'experiences'].includes(tab)) { setJobs(null); adminJobs(tab).then(setJobs).catch((e) => notify(e.message)); }
+    if (!['companies', 'students', 'applications', 'reviews', 'reports', 'experiences', 'insights'].includes(tab)) { setJobs(null); adminJobs(tab).then(setJobs).catch((e) => notify(e.message)); }
   }, [tab, notify]);
   useEffect(() => { load(); }, [load]);
   const done = () => { load(); reloadPosted(); };
@@ -138,11 +139,14 @@ export default function Admin() {
       <div className="band">
         <div className="wrap band-in">
           <div><h1>Admin panel</h1><p>Check company jobs before students see them.</p></div>
-          <Link className="btn gold-btn" to="/employer/post"><CirclePlus size={18} />Post a job</Link>
+          <div className="band-btns">
+            <Link className="btn band-ghost" to="/employer/candidates">Find students</Link>
+            <Link className="btn gold-btn" to="/employer/post"><CirclePlus size={18} />Post a job</Link>
+          </div>
         </div>
       </div>
       <div className="wrap lift">
-        {stats && !['students', 'applications', 'reviews', 'reports', 'experiences'].includes(tab) && (
+        {stats && !['students', 'applications', 'reviews', 'reports', 'experiences', 'insights'].includes(tab) && (
           <div className="emp-stats five">
             <StatCard icon={GraduationCap} value={stats.students} label="Students" tone="blue" />
             <StatCard icon={Building2} value={stats.companies} label="Companies" tone="violet" />
@@ -160,7 +164,7 @@ export default function Admin() {
             </button>
           ))}
         </div>
-        {tab === 'students' ? <AdminStudents /> : tab === 'applications' ? <AdminApplications /> : tab === 'reviews' ? <AdminReviews /> : tab === 'reports' ? <AdminReports onChange={done} /> : tab === 'experiences' ? <AdminExperiences onChange={load} /> : tab === 'companies' ? <Companies /> : !jobs ? <p className="empty" role="status">Loading jobs…</p>
+        {tab === 'students' ? <AdminStudents /> : tab === 'applications' ? <AdminApplications /> : tab === 'reviews' ? <AdminReviews /> : tab === 'reports' ? <AdminReports onChange={done} /> : tab === 'experiences' ? <AdminExperiences onChange={load} /> : tab === 'insights' ? <AdminInsights /> : tab === 'companies' ? <Companies /> : !jobs ? <p className="empty" role="status">Loading jobs…</p>
           : jobs.length === 0 ? <p className="muted">{tab === 'pending' ? 'Nothing to check. All caught up.' : 'No jobs here.'}</p>
             : jobs.map((j) => <JobRow key={j.dbId} job={j} onDone={done} />)}
       </div>
