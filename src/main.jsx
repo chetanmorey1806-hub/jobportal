@@ -20,6 +20,7 @@ import './experiences.css';
 import './legal.css';
 import './motion.css';
 import './tools.css';
+import './flair.css';
 import './dark.css';
 import { installMotion } from './lib/motion';
 

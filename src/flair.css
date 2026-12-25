@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Flair (loaded after motion.css): extra polish, mostly for phones.
+   - Cards cascade in when a page opens (and when a list loads later)
+   - Light sweep on the main call-to-action buttons
+   - Section titles get a growing gradient underline
+   - Header logo pops in; active bottom tab gets a soft glow
+   - Filter pills fade at the edge so students see they scroll
+   Only animates the cards themselves, never page wrappers, so fixed bars
+   inside a page (apply bar, tour, pull to refresh) are never moved.
+   ========================================================================== */
+
+/* ---- Cards cascade in on a new page ---- */
+@keyframes fl-card {
+  from { opacity: 0; translate: 0 18px; scale: .97; }
+}
+main.page-in :is(.job-card, .int-card, .topic, .cat, .govt-card, .stat-card, .row-card, .next-int) {
+  animation: fl-card .55s var(--ui-ease, cubic-bezier(.2, .8, .2, 1)) backwards;
+}
+main.page-in :is(.job-card, .int-card, .topic, .cat, .govt-card, .stat-card, .row-card, .next-int):nth-child(2) { animation-delay: .06s; }
+main.page-in :is(.job-card, .int-card, .topic, .cat, .govt-card, .stat-card, .row-card, .next-int):nth-child(3) { animation-delay: .12s; }
+main.page-in :is(.job-card, .int-card, .topic, .cat, .govt-card, .stat-card, .row-card, .next-int):nth-child(4) { animation-delay: .18s; }
+main.page-in :is(.job-card, .int-card, .topic, .cat, .govt-card, .stat-card, .row-card, .next-int):nth-child(5) { animation-delay: .24s; }
+main.page-in :is(.job-card, .int-card, .topic, .cat, .govt-card, .stat-card, .row-card, .next-int):nth-child(n+6) { animation-delay: .3s; }
+/* Cards that glide in on scroll (useReveal) keep their own effect */
+main.page-in .rv { animation: none; }
+
+/* ---- Light sweep across the main buttons ---- */
+:is(.hero .search .btn, .hero-cta .btn, .band-in > .btn, .auth2 form button.btn.block, .apply-bar .btn:not(.ghost)) {
+  position: relative; overflow: hidden; isolation: isolate;
+}
+:is(.hero .search .btn, .hero-cta .btn, .band-in > .btn, .auth2 form button.btn.block, .apply-bar .btn:not(.ghost))::after {
+  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / .5), transparent);
+  translate: -160% 0; skew: -18deg;
+  animation: fl-sweep 4.2s 1.2s ease-in-out infinite;
+}
+@keyframes fl-sweep { 0% { translate: -160% 0; } 35%, 100% { translate: 360% 0; } }
+
+/* ---- Section titles: gradient underline grows in ---- */
+.sec-head h2::after {
+  content: ''; position: absolute; left: 14px; bottom: -7px; height: 3px; width: 34px; border-radius: 3px;
+  background: linear-gradient(90deg, #ffb52e, #ff8a3d);
+  transform-origin: left; animation: fl-line .7s .25s var(--ui-ease, ease-out) backwards;
+}
+.sec-head.rv h2::after { transform: scaleX(0); transition: transform .7s .3s var(--ui-ease, ease-out); animation: none; }
+.sec-head.rv.rv-in h2::after { transform: scaleX(1); }
+@keyframes fl-line { from { transform: scaleX(0); } }
+.sec-head h2 { margin-bottom: 6px; }
+
+/* ---- Header logo pops in when the app opens ---- */
+.top .logo-img { animation: fl-logo .8s .1s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+@keyframes fl-logo { from { opacity: 0; scale: .3; rotate: -30deg; } }
+.top .logo:hover .logo-img, .top .logo:active .logo-img { animation: fl-wiggle .6s ease-in-out; }
+@keyframes fl-wiggle { 25% { rotate: -10deg; } 60% { rotate: 8deg; } }
+
+/* ---- Phones ---- */
+@media (max-width: 767px) {
+  /* Bottom bar: the active tab's icon lifts and glows */
+  .bottom-nav a.active .tab-ic { box-shadow: 0 6px 16px -4px rgb(255 181 46 / .7); animation: fl-tab .45s cubic-bezier(.3, 1.7, .5, 1); }
+  @keyframes fl-tab { 0% { scale: .7; translate: 0 4px; } 100% { scale: 1; translate: 0 0; } }
+  .bottom-nav a { transition: color .25s ease; }
+  .bottom-nav a:active .tab-ic { scale: .88; transition: scale .12s ease; }
+
+  /* Filter pills fade at the right edge, a hint that the row scrolls */
+  .search-strip .pills { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+
+  /* Cards: a firmer press, with a softer shadow while held */
+  :is(.job-card, .int-card, .topic, .cat, .govt-card) { transition: transform .18s ease, box-shadow .25s ease; }
+  :is(.job-card, .int-card, .topic, .cat, .govt-card):active { box-shadow: 0 2px 8px rgb(13 27 76 / .12); }
+
+  /* Long words and links never push the page sideways */
+  main { overflow-wrap: anywhere; }
+}
+
+/* ---- Less motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  main.page-in :is(.job-card, .int-card, .topic, .cat, .govt-card, .stat-card, .row-card, .next-int),
+  .top .logo-img, .bottom-nav a.active .tab-ic, .sec-head h2::after { animation: none !important; }
+  :is(.hero .search .btn, .hero-cta .btn, .band-in > .btn, .auth2 form button.btn.block, .apply-bar .btn:not(.ghost))::after { display: none; }
+}
+@media print {
+  .sec-head h2::after { display: none; }
+}

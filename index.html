@@ -23,13 +23,17 @@
     <meta name="description" content="Search jobs and government exams, build your resume, and track today's and upcoming interviews." />
     <link rel="preload" as="image" href="/splash.jpg" />
     <style>
-      /* Splash: the JobNexa24 poster with a loader, shown for 3 seconds when the app opens. */
-      #splash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: #001f7c; transition: opacity .45s ease; }
-      #splash.splash-out { opacity: 0; pointer-events: none; }
-      #splash.splash-out .splash-img { scale: 1.06; transition: scale .45s ease; }
-      #splash::before { content: ''; position: absolute; inset: -40px; background: url(/splash.jpg) center / cover no-repeat; filter: blur(60px) brightness(.85) saturate(1.1); }
-      #splash .splash-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;
-        animation: splash-in 1s cubic-bezier(.2, .8, .2, 1) both; }
+      /* Splash: an animated logo intro, then the JobNexa24 poster, then the app opens through a closing circle. */
+      #splash { position: fixed; inset: 0; z-index: 9999; overflow: hidden; clip-path: circle(150% at 50% 50%);
+        background: radial-gradient(120% 80% at 50% 35%, #0b3bb8 0%, #001f7c 45%, #000f45 100%);
+        transition: clip-path .6s cubic-bezier(.7, 0, .3, 1), opacity .6s ease; }
+      #splash.splash-out { clip-path: circle(0% at 50% 50%); opacity: .4; pointer-events: none; }
+      #splash.splash-out .splash-img { scale: 1.08; transition: scale .6s ease; }
+      #splash::before { content: ''; position: absolute; inset: -40px; background: url(/splash.jpg) center / cover no-repeat; filter: blur(60px) brightness(.85) saturate(1.1);
+        opacity: 0; transition: opacity .8s ease; }
+      #splash.poster::before { opacity: 1; }
+      #splash .splash-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; opacity: 0; }
+      #splash.poster .splash-img { opacity: 1; animation: splash-in 1s cubic-bezier(.2, .8, .2, 1) both; }
       /* Phones (portrait): the poster fills the whole screen, no band on any side. It may stretch up to 5% in height
          (not noticeable); anything left over is a thin strip of plain blue at the far left and right, never the logo or name.
          Poster is 900 x 1743 (0.5164). Tablets and computers keep the whole poster in the middle with the blur behind. */
@@ -44,7 +48,8 @@
       #splash .splash-sheen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mix-blend-mode: screen; }
       #splash .splash-sheen::before { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%;
         background: linear-gradient(100deg, transparent, rgb(140 200 255 / .0) 20%, rgb(170 215 255 / .45) 50%, transparent 80%);
-        translate: -150% 0; rotate: 12deg; animation: splash-sheen 2.2s .7s ease-in-out infinite; }
+        translate: -150% 0; rotate: 12deg; }
+      #splash.poster .splash-sheen::before { animation: splash-sheen 2.2s .5s ease-in-out infinite; }
       @keyframes splash-sheen { 0% { translate: -150% 0; } 60%, 100% { translate: 330% 0; } }
       /* Soft glow behind the logo that breathes */
       #splash .splash-glow { position: absolute; left: 50%; top: 30%; width: 80vmin; height: 80vmin; translate: -50% -50%; border-radius: 50%; pointer-events: none;
@@ -61,18 +66,52 @@
       #splash .splash-dots i:nth-child(6) { left: 84%; animation-delay: 1.3s; width: 5px; height: 5px; }
       #splash .splash-dots i:nth-child(7) { left: 93%; animation-delay: .9s; width: 4px; height: 4px; }
       @keyframes splash-rise { 0% { opacity: 0; translate: 0 0; } 15% { opacity: 1; } 85% { opacity: .8; } 100% { opacity: 0; translate: 18px -75vh; } }
-      /* Loader: a white ring near the bottom */
-      #splash .splash-load { position: absolute; left: 50%; bottom: calc(3% + env(safe-area-inset-bottom)); width: 46px; height: 46px; translate: -50% 0; border-radius: 50%;
-        background: rgb(4 20 90 / .55); box-shadow: 0 6px 20px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(255 255 255 / .2);
-        animation: splash-pop .6s .6s cubic-bezier(.3, 1.6, .5, 1) both; }
-      @keyframes splash-pop { from { opacity: 0; scale: .4; } }
-      #splash .splash-load::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 4px solid rgb(255 255 255 / .25); border-top-color: #fff; border-right-color: #5fb3ff;
-        animation: splash-spin .8s linear infinite; }
-      @keyframes splash-spin { to { rotate: 360deg; } }
+      /* Logo intro: rings ripple out, the logo pops in, the name rises letter by letter */
+      #splash .splash-intro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 0; z-index: 2;
+        transition: opacity .5s ease, scale .6s ease, filter .5s ease; }
+      #splash.poster .splash-intro { opacity: 0; scale: 1.25; filter: blur(6px); pointer-events: none; }
+      #splash .si-ring { position: absolute; left: 50%; top: calc(50% - 46px); width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+        border: 2px solid rgb(120 190 255 / .55); opacity: 0; animation: si-ring 2.1s cubic-bezier(.2, .7, .3, 1) infinite; }
+      #splash .si-ring.r2 { animation-delay: .5s; border-color: rgb(255 181 46 / .5); }
+      #splash .si-ring.r3 { animation-delay: 1s; }
+      @keyframes si-ring { 0% { opacity: .9; scale: .6; } 100% { opacity: 0; scale: 3.2; } }
+      #splash .si-logo { position: relative; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 32px;
+        background: linear-gradient(145deg, #2563eb, #0a2a9a 60%, #071c6b); box-shadow: 0 20px 50px -12px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .25), 0 0 0 1px rgb(255 255 255 / .12);
+        animation: si-logo .9s cubic-bezier(.3, 1.5, .5, 1) both; overflow: hidden; }
+      #splash .si-logo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .45) 50%, transparent 70%);
+        translate: -120% 0; animation: si-shine 1.2s .8s ease-in-out both; }
+      #splash .si-logo img { width: 58px; height: auto; filter: drop-shadow(0 4px 10px rgb(0 0 0 / .35)); animation: si-float 2.4s .9s ease-in-out infinite alternate; }
+      @keyframes si-logo { 0% { opacity: 0; scale: .2; rotate: -25deg; } 100% { opacity: 1; scale: 1; rotate: 0deg; } }
+      @keyframes si-shine { to { translate: 120% 0; } }
+      @keyframes si-float { to { translate: 0 -5px; } }
+      #splash .si-name { margin-top: 22px; display: flex; font: 800 40px/1 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif; letter-spacing: -.01em; color: #fff;
+        text-shadow: 0 6px 24px rgb(0 0 0 / .35); }
+      #splash .si-name > * { display: inline-block; opacity: 0; animation: si-letter .55s cubic-bezier(.2, 1.4, .4, 1) both; }
+      #splash .si-name b { color: #ffb52e; }
+      #splash .si-name > :nth-child(1) { animation-delay: .35s; } #splash .si-name > :nth-child(2) { animation-delay: .4s; }
+      #splash .si-name > :nth-child(3) { animation-delay: .45s; } #splash .si-name > :nth-child(4) { animation-delay: .5s; }
+      #splash .si-name > :nth-child(5) { animation-delay: .55s; } #splash .si-name > :nth-child(6) { animation-delay: .6s; }
+      #splash .si-name > :nth-child(7) { animation-delay: .65s; } #splash .si-name > :nth-child(8) { animation-delay: .75s; }
+      #splash .si-name > :nth-child(9) { animation-delay: .82s; }
+      @keyframes si-letter { 0% { opacity: 0; translate: 0 26px; rotate: 8deg; } 100% { opacity: 1; translate: 0 0; rotate: 0deg; } }
+      #splash .si-tag { margin-top: 12px; display: flex; align-items: center; gap: 10px; color: #c9d6ff; font: 600 13px/1 'Noto Sans Variable', 'Segoe UI', sans-serif;
+        letter-spacing: .32em; text-transform: uppercase; animation: si-tag .7s 1s ease-out both; }
+      #splash .si-tag i { width: 5px; height: 5px; border-radius: 50%; background: #ffb52e; box-shadow: 0 0 8px #ffb52e; }
+      @keyframes si-tag { from { opacity: 0; letter-spacing: .8em; } }
+      /* Loader: a glowing bar near the bottom that fills while the app gets ready */
+      #splash .splash-load { position: absolute; z-index: 3; left: 50%; bottom: calc(5% + env(safe-area-inset-bottom)); width: min(180px, 46vw); height: 5px; translate: -50% 0;
+        border-radius: 9px; background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); overflow: hidden;
+        animation: splash-pop .5s .4s ease-out both; }
+      @keyframes splash-pop { from { opacity: 0; scale: .5 1; } }
+      #splash .splash-load i { position: absolute; inset: 0; border-radius: inherit; transform-origin: left;
+        background: linear-gradient(90deg, #5fb3ff, #ffffff, #ffb52e); box-shadow: 0 0 12px rgb(255 181 46 / .8);
+        animation: splash-fill 3s cubic-bezier(.4, .1, .2, 1) both; }
+      @keyframes splash-fill { from { transform: scaleX(0); } 70% { transform: scaleX(.82); } to { transform: scaleX(1); } }
       @media (prefers-reduced-motion: reduce) {
-        #splash .splash-img, #splash .splash-load { animation: none; }
-        #splash .splash-sheen, #splash .splash-glow, #splash .splash-dots { display: none; }
-        #splash .splash-load::before { animation-duration: 2.4s; }
+        #splash .splash-img, #splash.poster .splash-img, #splash .splash-load, #splash .si-logo, #splash .si-logo img, #splash .si-name > *, #splash .si-tag { animation: none; opacity: 1; }
+        #splash .splash-sheen, #splash .splash-glow, #splash .splash-dots, #splash .si-ring, #splash .si-logo::after { display: none; }
+        #splash, #splash .splash-intro { transition: opacity .3s ease; }
+        #splash.splash-out { clip-path: none; opacity: 0; }
       }
       html.splash-on, html.splash-on body { overflow: hidden; width: 100%; }
     </style>
@@ -84,10 +123,16 @@
       <span class="splash-glow"></span>
       <span class="splash-sheen"></span>
       <span class="splash-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="splash-load" role="progressbar" aria-label="Loading"></span>
+      <div class="splash-intro">
+        <span class="si-ring r1"></span><span class="si-ring r2"></span><span class="si-ring r3"></span>
+        <span class="si-logo"><img src="/logo-white.png" alt="" width="66" height="80" /></span>
+        <div class="si-name"><span>J</span><span>o</span><span>b</span><span>N</span><span>e</span><span>x</span><span>a</span><b>2</b><b>4</b></div>
+        <div class="si-tag">Find <i></i> Apply <i></i> Grow</div>
+      </div>
+      <span class="splash-load" role="progressbar" aria-label="Loading"><i></i></span>
     </div>
     <script>
-      // Every time the app opens: the poster shows for 3 seconds (counted once it has loaded), then the app.
+      // Every time the app opens: logo intro, then the poster (once it has loaded), then the app. About 3 seconds.
       (function () {
         var el = document.getElementById('splash');
         var img = el.querySelector('img');
@@ -97,10 +142,17 @@
           if (done) return; done = true;
           el.classList.add('splash-out');
           document.documentElement.classList.remove('splash-on');
-          setTimeout(function () { el.remove(); }, 450);
+          setTimeout(function () { el.remove(); }, 650);
         }
-        function start() { setTimeout(hide, 3000); }
-        if (img.complete && img.naturalWidth) start(); else { img.onload = start; img.onerror = hide; }
+        // Animated logo intro first (about 1.5 s), then the poster comes in, then the app opens.
+        var t0 = Date.now();
+        function start() {
+          setTimeout(function () {
+            el.classList.add('poster');
+            setTimeout(hide, 1500);
+          }, Math.max(0, 1500 - (Date.now() - t0)));
+        }
+        if (img.complete && img.naturalWidth) start(); else { img.onload = start; img.onerror = function () { setTimeout(hide, Math.max(0, 2200 - (Date.now() - t0))); }; }
         setTimeout(hide, 7000); // never keep the student waiting longer than this
       })();
     </script>
