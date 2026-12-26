@@ -55,11 +55,6 @@ main.page-in .rv { animation: none; }
 
 /* ---- Phones ---- */
 @media (max-width: 767px) {
-  /* Bottom bar: the active tab's icon lifts and glows */
-  .bottom-nav a.active .tab-ic { box-shadow: 0 6px 16px -4px rgb(255 181 46 / .7); animation: fl-tab .45s cubic-bezier(.3, 1.7, .5, 1); }
-  @keyframes fl-tab { 0% { scale: .7; translate: 0 4px; } 100% { scale: 1; translate: 0 0; } }
-  .bottom-nav a { transition: color .25s ease; }
-  .bottom-nav a:active .tab-ic { scale: .88; transition: scale .12s ease; }
 
   /* Filter pills fade at the right edge, a hint that the row scrolls */
   .search-strip .pills { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
@@ -75,7 +70,7 @@ main.page-in .rv { animation: none; }
 /* ---- Less motion ---- */
 @media (prefers-reduced-motion: reduce) {
   main.page-in :is(.job-card, .int-card, .topic, .cat, .govt-card, .stat-card, .row-card, .next-int),
-  .top .logo-img, .bottom-nav a.active .tab-ic, .sec-head h2::after { animation: none !important; }
+  .top .logo-img, .sec-head h2::after { animation: none !important; }
   :is(.hero .search .btn, .hero-cta .btn, .band-in > .btn, .auth2 form button.btn.block, .apply-bar .btn:not(.ghost))::after { display: none; }
 }
 @media print {
@@ -88,4 +83,58 @@ main.page-in .rv { animation: none; }
 @media (max-width: 767px) {
   .hero-fx, .hero-fx .orb, .band, .band::before, .band::after { animation: none !important; }
   .hero-fx .orb { filter: blur(40px); }
+}
+
+/* ==========================================================================
+   Bottom bar on phones: the active tab rises into a floating gradient bubble
+   that slides between tabs, and each icon has its own little animation.
+   Bar size and position are unchanged, so nothing that sits above it moves.
+   ========================================================================== */
+@media (max-width: 767px) and (min-height: 481px) {
+  .bottom-nav { overflow: visible; }
+  /* Hidden while scrolling down: move far enough that the raised bubble hides too */
+  html.nav-tucked .bottom-nav { transform: translateY(calc(100% + 34px)); }
+  /* Thin colour line along the top edge */
+  .bottom-nav::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(29 79 215 / .35), rgb(124 58 237 / .35), rgb(255 181 46 / .35), transparent); }
+
+  /* The bubble: a gradient circle with a white rim that cuts into the bar */
+  .tab-glider { top: -24px !important; height: 50px !important; }
+  .tab-glider::before { width: 50px !important; height: 50px; inset: 0 !important; margin: 0 auto !important; border-radius: 50% !important;
+    background: linear-gradient(140deg, #2b6bff, #6d5cf6 60%, #a855f7) !important; border: 4px solid #fff;
+    box-shadow: 0 10px 22px -6px rgb(61 80 230 / .75), inset 0 2px 0 rgb(255 255 255 / .35) !important; }
+  .tab-glider::after { top: 86% !important; width: 40px !important; background: rgb(109 92 246 / .45) !important; }
+
+  /* Active icon moves up into the bubble */
+  .bottom-nav .tab-ic { transition: transform .45s cubic-bezier(.34, 1.5, .5, 1), color .25s !important; }
+  .bottom-nav[data-active] a.active .tab-ic { transform: translateY(-21px) !important; color: #fff !important; }
+  .bottom-nav a.active .tab-ic svg { filter: drop-shadow(0 2px 3px rgb(0 0 0 / .25)); }
+  .bottom-nav a.active { color: var(--blue) !important; letter-spacing: .01em; }
+
+  /* Each tab's own animation when it becomes active */
+  .bottom-nav a.active .tab-ic svg { animation: tab-bounce .6s cubic-bezier(.3, 1.4, .5, 1) both !important; }
+  .bottom-nav a.active[href='/jobs'] .tab-ic svg { animation-name: tab-search !important; }
+  .bottom-nav a.active[href='/interviews'] .tab-ic svg { animation-name: tab-swing !important; transform-origin: 50% 0; }
+  .bottom-nav a.active[href='/govt-jobs'] .tab-ic svg { animation-name: tab-squash !important; transform-origin: 50% 100%; }
+  .bottom-nav a.active[href='/prepare'] .tab-ic svg { animation-name: tab-flip !important; }
+  @keyframes tab-bounce { 0% { transform: translateY(8px) scale(.6); } 45% { transform: translateY(-6px) scale(1.15); } 70% { transform: translateY(1px) scale(.96); } 100% { transform: none; } }
+  @keyframes tab-search { 0% { transform: scale(.6) rotate(-40deg); } 50% { transform: scale(1.15) rotate(14deg); } 75% { transform: rotate(-6deg); } 100% { transform: none; } }
+  @keyframes tab-swing { 0% { transform: scale(.7) rotate(-28deg); } 40% { transform: rotate(18deg); } 65% { transform: rotate(-9deg); } 85% { transform: rotate(4deg); } 100% { transform: none; } }
+  @keyframes tab-squash { 0% { transform: scale(.6, .6); } 40% { transform: scale(1.25, .8); } 65% { transform: scale(.9, 1.12); } 100% { transform: none; } }
+  @keyframes tab-flip { 0% { transform: scale(-.2, .7); } 45% { transform: scale(-1, 1.05); } 46% { transform: scale(.2, 1.05); } 75% { transform: scale(1.15, 1.1); } 100% { transform: none; } }
+
+  /* Tapping a tab: a ring spreads out from the icon */
+  .bottom-nav a::after { content: ''; position: absolute; left: 50%; top: 9px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%;
+    pointer-events: none; border: 2px solid rgb(29 79 215 / .45); opacity: 0; }
+  .bottom-nav a:not(.active):active::after { animation: tab-ring .45s ease-out; }
+  @keyframes tab-ring { 0% { opacity: 1; transform: scale(.5); } 100% { opacity: 0; transform: scale(1.8); } }
+  .bottom-nav a:not(.active):active .tab-ic { transform: scale(.82) !important; transition-duration: .1s !important; }
+}
+/* Dark mode: the bubble's rim matches the dark bar */
+@media (max-width: 767px) and (min-height: 481px) {
+  html[data-theme='dark'] .tab-glider::before { border-color: rgb(14 20 40) !important; }
+  html[data-theme='dark'] .bottom-nav a.active { color: #fff !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav a.active .tab-ic svg, .bottom-nav a::after { animation: none !important; }
 }
