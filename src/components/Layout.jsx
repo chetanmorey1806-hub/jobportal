@@ -9,6 +9,7 @@ import ProfileMenu from './ProfileMenu';
 import NotificationBell from './NotificationBell';
 import ScrollExtras from './ScrollExtras';
 import Skeleton from './Skeleton';
+import PageError from './PageError';
 import ThemeToggle from './ThemeToggle';
 import OfflineBanner from './OfflineBanner';
 import { buzz } from '../lib/haptic';
@@ -114,7 +115,7 @@ export default function Layout() {
       </header>
       )}
 
-      <main id="main" ref={mainRef} tabIndex={-1} className={focusPage ? 'main-focus' : undefined}><Suspense fallback={<Skeleton />}><Outlet /></Suspense></main>
+      <main id="main" ref={mainRef} tabIndex={-1} className={focusPage ? 'main-focus' : undefined}><PageError key={loc.pathname}><Suspense fallback={<Skeleton />}><Outlet /></Suspense></PageError></main>
 
       {!focusPage && <footer className="foot">
         <span>© {new Date().getFullYear()} {APP_NAME}. {TAGLINE}</span>

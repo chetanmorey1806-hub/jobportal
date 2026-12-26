@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import RealJobDetail from '../components/RealJobDetail';
 import PostedJobDetail from '../components/PostedJobDetail';
 import { useJobs } from '../context/JobsContext';
+import SimilarJobs from '../components/SimilarJobs';
 
 export default function JobPage() {
   const { id } = useParams();
@@ -17,6 +18,7 @@ export default function JobPage() {
       <button type="button" className="back" onClick={back}><ArrowLeft size={19} />Back</button>
       {posted ? <PostedJobDetail key={id} id={id} summary={jobs.find((j) => j.id === id)} remember />
         : <RealJobDetail key={id} id={id} summary={jobs.find((j) => j.id === id)} remember />}
+      <SimilarJobs job={jobs.find((j) => j.id === id)} />
     </div>
   );
 }

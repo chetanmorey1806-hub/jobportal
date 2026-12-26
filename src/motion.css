@@ -237,3 +237,31 @@ html[data-theme='dark'] .tour-dots i { background: #34427a; }
   .net-back { animation: mo-net-out .01s 2.6s forwards !important; }
   .tour-spot, .ptr { transition: none !important; }
 }
+
+/* ---- Similar jobs + company page ---- */
+.similar { margin: 32px 0 12px; }
+.similar-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.co-link { position: relative; z-index: 1; color: inherit; text-decoration: none; }
+.co-link:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.detail-company a { color: inherit; text-decoration: none; }
+.detail-company a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.co-band { padding-bottom: 34px !important; }
+.co-hero { display: flex; align-items: center; gap: 18px; margin-top: 10px; animation: ui-rise .6s var(--ui-ease, ease-out) both; }
+.co-hero .co { width: 72px; height: 72px; font-size: 26px; box-shadow: 0 10px 26px -10px rgb(0 0 0 / .5); }
+.co-hero h1 { margin: 0 0 8px; }
+.co-hero p { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.co-hero p span { display: inline-flex; align-items: center; gap: 6px; }
+.co-verified { color: #6ee7b7; font-weight: 700; }
+.co-kinds { margin: 18px 0 14px; }
+.co-jobs { margin-top: 6px; }
+.co-exp { margin: 18px 0; }
+
+/* ---- Share row: WhatsApp + image ---- */
+.share-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.share-row .wa-share { margin-top: 0; }
+.img-share { border-color: #d9cffb !important; color: #6d28d9 !important; }
+.img-share:hover { background: #f5f3ff !important; }
+html[data-theme='dark'] .img-share { color: #c4b5fd !important; border-color: #4c3d8a !important; }
+@media (max-width: 599px) { .share-row > * { flex: 1 1 100%; } }
+.co-band .band-back { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 4px; border: 0; background: none; color: #cfd7f5; font-weight: 600; cursor: pointer; }
+.co-band .band-back:hover { color: #fff; }

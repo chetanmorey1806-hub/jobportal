@@ -12,6 +12,7 @@ import SkillGap from './SkillGap';
 import CoverLetter from './CoverLetter';
 import Skeleton from './Skeleton';
 import { rememberJob } from '../lib/recent';
+import { companyPath } from '../lib/related';
 
 const SHORT = 8;
 
@@ -84,7 +85,7 @@ export default function RealJobDetail({ id, summary, as: Heading = 'h1', remembe
           <CompanyLogo name={job.company} large />
           <div>
             <Heading className="detail-title">{job.title}</Heading>
-            <p className="detail-company">{job.company}</p>
+            <p className="detail-company"><Link to={companyPath(job.company)}>{job.company}</Link></p>
           </div>
         </div>
         <p className="job-line"><MapPin size={17} />{job.place}</p>

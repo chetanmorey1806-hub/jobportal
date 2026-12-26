@@ -17,6 +17,7 @@ import WalkinRsvp from './WalkinRsvp';
 import { celebrate } from '../lib/celebrate';
 import Skeleton from './Skeleton';
 import { rememberJob } from '../lib/recent';
+import { companyPath } from '../lib/related';
 
 export const shortDate = (d) => new Date(d.length === 10 ? `${d}T00:00:00` : d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 export const expText = (n) => (n ? `${n}+ ${n === 1 ? 'year' : 'years'} experience` : 'Freshers can apply');
@@ -142,7 +143,7 @@ export default function PostedJobDetail({ id, summary, as: Heading = 'h1', remem
           <CompanyLogo name={job.company} large />
           <div>
             <Heading className="detail-title">{job.title}</Heading>
-            <p className="detail-company">{job.company}</p>
+            <p className="detail-company"><Link to={companyPath(job.company)}>{job.company}</Link></p>
             <span className="verified"><BadgeCheck size={14} />JobNexa24 Verified</span>
           </div>
         </div>

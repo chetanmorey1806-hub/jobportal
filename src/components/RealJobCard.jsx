@@ -6,6 +6,7 @@ import { interviewName, isOnline, shortDate, upcomingWalkin } from './PostedJobD
 import CompanyLogo from './CompanyLogo';
 import SaveButton from './SaveButton';
 import MatchBadge from './MatchBadge';
+import { companyPath } from '../lib/related';
 
 export default function RealJobCard({ job, to, selected, replace }) {
   const { user } = useAuth();
@@ -22,7 +23,7 @@ export default function RealJobCard({ job, to, selected, replace }) {
         <CompanyLogo name={job.company} />
         <div className="job-card-title">
           <h3><Link className="stretch" to={to || `/jobs/${job.id}`} replace={replace} preventScrollReset aria-current={selected || undefined}>{job.title}</Link></h3>
-          <p className="co-name">{job.company}</p>
+          <p className="co-name"><Link to={companyPath(job.company)} className="co-link">{job.company}</Link></p>
           <MatchBadge job={job} />
           {job.posted && <span className="verified"><BadgeCheck size={14} />JobNexa24 Verified</span>}
           {upcomingWalkin(job) && <span className={`walkin-chip${isOnline(job) ? ' online' : ''}`}>{isOnline(job) ? <Video size={13} /> : <CalendarDays size={13} />}{interviewName(job, true)} {shortDate(job.walkinDate).replace(/ \d{4}$/, '')}</span>}

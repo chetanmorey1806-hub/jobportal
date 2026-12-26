@@ -60,7 +60,7 @@ export async function jobImage(job, brand = 'JobNexa24') {
 
   // Brand row
   const logo = await loadImage('/logo.png');
-  if (logo) ctx.drawImage(logo, 90, 110, 64, 80);
+  if (logo) { ctx.filter = 'brightness(2.4) saturate(1.3)'; ctx.drawImage(logo, 90, 110, 64, 80); ctx.filter = 'none'; }
   ctx.fillStyle = '#fff';
   ctx.font = `800 54px ${FONT}`;
   ctx.textBaseline = 'middle';
@@ -120,19 +120,19 @@ export async function jobImage(job, brand = 'JobNexa24') {
   // Fact rows
   const facts = [
     ['📍', job.place || job.city],
-    ['💰', job.salary],
+    ['💰', job.salary && job.salary.replace(/([\d,.]+) – \1\b/, '$1')], // "4,50,000 – 4,50,000" → "4,50,000"
     ['💼', [job.type, job.mode && job.mode !== 'On-site' ? job.mode : ''].filter(Boolean).join(' · ')],
     ['🎓', job.entry ? 'Freshers can apply' : ''],
   ].filter(([, v]) => v);
   ctx.font = `600 42px ${BODY}`;
   for (const [icon, text] of facts.slice(0, 4)) {
-    if (y > cy + ch - 120) break;
+    if (y > cy + ch - 60) break;
     round(ctx, cx + 60, y - 44, cw - 120, 88, 22);
     ctx.fillStyle = '#f0f3fb';
     ctx.fill();
     ctx.fillStyle = '#151b33';
     ctx.fillText(`${icon}  ${wrap(ctx, text, cw - 240, 1)[0]}`, cx + 90, y);
-    y += 112;
+    y += 104;
   }
 
   // Call to action

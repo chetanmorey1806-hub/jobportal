@@ -14,7 +14,8 @@ export default function Company() {
   const navigate = useNavigate();
   const list = jobs.filter((j) => j.company?.toLowerCase() === name.toLowerCase());
   const shown = list[0]?.company || name;
-  const cities = [...new Set(list.map((j) => (j.place || '').split(',')[0].trim()).filter(Boolean))];
+  // Places can hold several cities ("Bengaluru; Gurugram"): list each once, without "India".
+  const cities = [...new Set(list.flatMap((j) => (j.place || '').split(/[,;/]/)).map((c) => c.trim()).filter((c) => c && !/^india$/i.test(c)))];
   const kinds = [...new Set(list.map((j) => j.category).filter(Boolean))];
   const verified = list.some((j) => j.posted);
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/jobs'));

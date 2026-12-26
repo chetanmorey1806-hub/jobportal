@@ -1,37 +1,39 @@
-import { lazy, useEffect } from 'react';
+import { useEffect } from 'react';
+import { lazyPage } from './lib/lazyPage';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import { useAuth } from './context/AuthContext';
 import Home from './pages/Home';
 import { SUBSCRIPTION_ENABLED } from './config';
-const Jobs = lazy(() => import('./pages/Jobs'));
-const JobPage = lazy(() => import('./pages/JobPage'));
-const Interviews = lazy(() => import('./pages/Interviews'));
-const InterviewPage = lazy(() => import('./pages/InterviewPage'));
-const Prepare = lazy(() => import('./pages/Prepare'));
-const PrepTopic = lazy(() => import('./pages/PrepTopic'));
-const DailyPractice = lazy(() => import('./pages/DailyPractice'));
-const AppliedJobs = lazy(() => import('./pages/MyJobs').then((m) => ({ default: m.AppliedJobs })));
-const SavedJobs = lazy(() => import('./pages/MyJobs').then((m) => ({ default: m.SavedJobs })));
-const Subscription = lazy(() => import('./pages/Subscription'));
-const Profile = lazy(() => import('./pages/Profile'));
-const Login = lazy(() => import('./pages/Login'));
-const Register = lazy(() => import('./pages/Register'));
-const ResetPassword = lazy(() => import('./pages/ResetPassword'));
-const GovtJobs = lazy(() => import('./pages/GovtJobs'));
-const ResumeBuilder = lazy(() => import('./pages/ResumeBuilder'));
-const EmployerHome = lazy(() => import('./pages/employer/EmployerHome'));
-const EmployerRegister = lazy(() => import('./pages/employer/EmployerRegister'));
-const JobForm = lazy(() => import('./pages/employer/JobForm'));
-const Applicants = lazy(() => import('./pages/employer/Applicants'));
-const Candidates = lazy(() => import('./pages/employer/Candidates'));
-const CompanyProfile = lazy(() => import('./pages/employer/CompanyProfile'));
-const Admin = lazy(() => import('./pages/employer/Admin'));
-const Reviews = lazy(() => import('./pages/Reviews'));
-const Experiences = lazy(() => import('./pages/Experiences'));
-const Notifications = lazy(() => import('./pages/Notifications'));
-const Privacy = lazy(() => import('./pages/Privacy'));
-const DeleteAccount = lazy(() => import('./pages/DeleteAccount'));
+const Jobs = lazyPage(() => import('./pages/Jobs'));
+const JobPage = lazyPage(() => import('./pages/JobPage'));
+const Interviews = lazyPage(() => import('./pages/Interviews'));
+const InterviewPage = lazyPage(() => import('./pages/InterviewPage'));
+const Prepare = lazyPage(() => import('./pages/Prepare'));
+const PrepTopic = lazyPage(() => import('./pages/PrepTopic'));
+const DailyPractice = lazyPage(() => import('./pages/DailyPractice'));
+const AppliedJobs = lazyPage(() => import('./pages/MyJobs').then((m) => ({ default: m.AppliedJobs })));
+const SavedJobs = lazyPage(() => import('./pages/MyJobs').then((m) => ({ default: m.SavedJobs })));
+const Subscription = lazyPage(() => import('./pages/Subscription'));
+const Profile = lazyPage(() => import('./pages/Profile'));
+const Login = lazyPage(() => import('./pages/Login'));
+const Register = lazyPage(() => import('./pages/Register'));
+const ResetPassword = lazyPage(() => import('./pages/ResetPassword'));
+const GovtJobs = lazyPage(() => import('./pages/GovtJobs'));
+const ResumeBuilder = lazyPage(() => import('./pages/ResumeBuilder'));
+const EmployerHome = lazyPage(() => import('./pages/employer/EmployerHome'));
+const EmployerRegister = lazyPage(() => import('./pages/employer/EmployerRegister'));
+const JobForm = lazyPage(() => import('./pages/employer/JobForm'));
+const Applicants = lazyPage(() => import('./pages/employer/Applicants'));
+const Candidates = lazyPage(() => import('./pages/employer/Candidates'));
+const CompanyProfile = lazyPage(() => import('./pages/employer/CompanyProfile'));
+const Admin = lazyPage(() => import('./pages/employer/Admin'));
+const Reviews = lazyPage(() => import('./pages/Reviews'));
+const Experiences = lazyPage(() => import('./pages/Experiences'));
+const Notifications = lazyPage(() => import('./pages/Notifications'));
+const Privacy = lazyPage(() => import('./pages/Privacy'));
+const Company = lazyPage(() => import('./pages/Company'));
+const DeleteAccount = lazyPage(() => import('./pages/DeleteAccount'));
 
 // Student pages. A company account is sent to its dashboard instead.
 function Private({ children }) {
@@ -91,6 +93,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="jobs" element={<Jobs />} />
         <Route path="jobs/:id" element={<JobPage />} />
+        <Route path="company/:name" element={<Company />} />
         <Route path="interviews" element={<Interviews />} />
         <Route path="interviews/:id" element={<Private><InterviewPage /></Private>} />
         <Route path="prepare" element={<Prepare />} />
