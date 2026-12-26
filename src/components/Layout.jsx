@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck2, Crown, House, Landmark, Search, BookOpen } from 'lucide-react';
 import { APP_NAME,SUBSCRIPTION_ENABLED, SUBSCRIPTION_PRICE, SUPPORT_EMAIL, TAGLINE } from '../config';
@@ -8,6 +8,7 @@ import MobileMenu from './MobileMenu';
 import ProfileMenu from './ProfileMenu';
 import NotificationBell from './NotificationBell';
 import ScrollExtras from './ScrollExtras';
+import Skeleton from './Skeleton';
 import ThemeToggle from './ThemeToggle';
 import OfflineBanner from './OfflineBanner';
 import { buzz } from '../lib/haptic';
@@ -47,6 +48,12 @@ export default function Layout() {
   // Always show the bar again when the page changes.
   useEffect(() => { document.documentElement.classList.remove('nav-tucked'); }, [loc.pathname]);
   useEffect(() => { document.documentElement.classList.toggle('nav-tucked', scroll.dir === 'down'); }, [scroll.dir]);
+  // Once the first page is up, quietly download the bottom-tab pages so tapping a tab opens at once.
+  useEffect(() => {
+    const go = () => ['Jobs', 'Interviews', 'GovtJobs', 'Prepare', 'JobPage', 'Login'].forEach((n) => import(`../pages/${n}.jsx`).catch(() => {}));
+    const id = window.requestIdleCallback ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 1500);
+    return () => (window.cancelIdleCallback ? cancelIdleCallback(id) : clearTimeout(id));
+  }, []);
   // New page: content fades in softly (restart the animation without remounting the page).
   const mainRef = useRef(null);
   useEffect(() => {
@@ -107,7 +114,7 @@ export default function Layout() {
       </header>
       )}
 
-      <main id="main" ref={mainRef} tabIndex={-1} className={focusPage ? 'main-focus' : undefined}><Outlet /></main>
+      <main id="main" ref={mainRef} tabIndex={-1} className={focusPage ? 'main-focus' : undefined}><Suspense fallback={<Skeleton />}><Outlet /></Suspense></main>
 
       {!focusPage && <footer className="foot">
         <span>© {new Date().getFullYear()} {APP_NAME}. {TAGLINE}</span>

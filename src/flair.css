@@ -81,3 +81,11 @@ main.page-in .rv { animation: none; }
 @media print {
   .sec-head h2::after { display: none; }
 }
+
+/* ---- Phones: keep scrolling smooth ----
+   Big blurred glows that move forever and backgrounds that pan repaint every frame,
+   which makes cheaper phones stutter. On phones they stay still (they still look the same). */
+@media (max-width: 767px) {
+  .hero-fx, .hero-fx .orb, .band, .band::before, .band::after { animation: none !important; }
+  .hero-fx .orb { filter: blur(40px); }
+}

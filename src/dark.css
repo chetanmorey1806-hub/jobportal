@@ -134,9 +134,8 @@ html[data-theme='dark'] .toast { background: #1c2a57 !important; }
 .theme-btn svg { animation: theme-spin .5s var(--ui-ease, ease-out); }
 html[data-theme='dark'] .theme-btn { border-color: #34427a; color: #ffd166; }
 @keyframes theme-spin { from { rotate: -120deg; scale: .4; opacity: 0; } }
-/* Smooth colour change while switching (class is added for a moment only). */
-html.theme-fade, html.theme-fade * { transition: background-color .35s, border-color .35s, color .35s !important; }
-@media (prefers-reduced-motion: reduce) { .theme-btn svg { animation: none; } html.theme-fade, html.theme-fade * { transition: none !important; } }
+/* Switching is instant (no colour transition on every element: that made phones stall on long job lists). */
+@media (prefers-reduced-motion: reduce) { .theme-btn svg { animation: none; } }
 
 /* ---- Fixes after checking screenshots ---- */
 /* Headings and labels that used navy text on white */

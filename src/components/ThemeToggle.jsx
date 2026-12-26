@@ -9,12 +9,11 @@ export default function ThemeToggle() {
   const flip = () => {
     const next = !dark;
     const root = document.documentElement;
-    root.classList.add('theme-fade');
+    // Switch at once: no fade. A fade made slower phones wait before the colours changed.
     if (next) root.dataset.theme = 'dark';
     else delete root.dataset.theme;
-    try { localStorage.setItem('jn-theme', next ? 'dark' : 'light'); } catch { /* private mode */ }
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next ? '#0a0f1f' : '#ffffff');
-    setTimeout(() => root.classList.remove('theme-fade'), 400);
+    try { localStorage.setItem('jn-theme', next ? 'dark' : 'light'); } catch { /* private mode */ }
     setDark(next);
   };
   return (
