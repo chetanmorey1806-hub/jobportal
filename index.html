@@ -21,9 +21,63 @@
     <meta property="og:description" content="Find jobs, government exams and interviews. Apply in one tap." />
     <meta property="og:image" content="https://www.jobnexa24.com/icons/icon-512.png" />
     <meta name="description" content="Search jobs and government exams, build your resume, and track today's and upcoming interviews." />
+    <link rel="preload" as="image" href="/logo-white.png" />
+    <style>
+      /* Opening screen: the JobNexa24 logo for 2 seconds, then the app. Light on purpose: no big images or blur,
+         only opacity and transform animations, so it plays smoothly on any phone. */
+      #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-content: center; justify-items: center;
+        background: radial-gradient(120% 80% at 50% 38%, #0b3bb8 0%, #001f7c 50%, #000f45 100%);
+        transition: opacity .35s ease, visibility .35s; }
+      #splash.splash-out { opacity: 0; visibility: hidden; pointer-events: none; }
+      #splash .sp-logo { position: relative; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 32px; overflow: hidden;
+        background: linear-gradient(145deg, #2563eb, #0a2a9a 60%, #071c6b);
+        box-shadow: 0 20px 50px -12px rgb(0 0 0 / .6), inset 0 1px 0 rgb(255 255 255 / .25), 0 0 0 1px rgb(255 255 255 / .12);
+        animation: sp-pop .7s cubic-bezier(.3, 1.5, .5, 1) both; }
+      #splash .sp-logo::after { content: ''; position: absolute; inset: 0; transform: translateX(-120%);
+        background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .45) 50%, transparent 70%);
+        animation: sp-shine .9s .6s ease-in-out forwards; }
+      #splash .sp-logo img { width: 58px; height: auto; }
+      #splash .sp-ring { position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; margin: -102px 0 0 -56px; border-radius: 50%;
+        border: 2px solid rgb(120 190 255 / .5); opacity: 0; animation: sp-ring 1.6s .2s ease-out infinite; }
+      #splash .sp-name { margin-top: 22px; font: 800 38px/1 'Segoe UI', system-ui, -apple-system, sans-serif; letter-spacing: -.01em; color: #fff;
+        animation: sp-up .6s .3s ease-out both; }
+      #splash .sp-name b { color: #ffb52e; }
+      #splash .sp-tag { margin-top: 10px; color: #c9d6ff; font: 600 12px/1 'Segoe UI', system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase;
+        animation: sp-up .6s .5s ease-out both; }
+      #splash .sp-bar { position: absolute; left: 50%; bottom: calc(7% + env(safe-area-inset-bottom)); width: 160px; height: 4px; margin-left: -80px;
+        border-radius: 4px; background: rgb(255 255 255 / .16); overflow: hidden; }
+      #splash .sp-bar i { position: absolute; inset: 0; border-radius: inherit; transform-origin: left; transform: scaleX(0);
+        background: linear-gradient(90deg, #5fb3ff, #fff, #ffb52e); animation: sp-fill 1.9s ease-in-out forwards; }
+      @keyframes sp-pop { from { opacity: 0; transform: scale(.3) rotate(-20deg); } }
+      @keyframes sp-shine { to { transform: translateX(120%); } }
+      @keyframes sp-ring { 0% { opacity: .8; transform: scale(.8); } 100% { opacity: 0; transform: scale(2.6); } }
+      @keyframes sp-up { from { opacity: 0; transform: translateY(16px); } }
+      @keyframes sp-fill { to { transform: scaleX(1); } }
+      @media (prefers-reduced-motion: reduce) { #splash *, #splash *::after { animation: none !important; } #splash .sp-bar i { transform: scaleX(1); } }
+      html.splash-on, html.splash-on body { overflow: hidden; }
+    </style>
     <title>JobNexa24: Find, Apply, Grow. Jobs and interviews for students</title>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <span class="sp-ring"></span>
+      <span class="sp-logo"><img src="/logo-white.png" alt="" width="58" height="70" /></span>
+      <div class="sp-name">JobNexa<b>24</b></div>
+      <div class="sp-tag">Find · Apply · Grow</div>
+      <span class="sp-bar"><i></i></span>
+    </div>
+    <script>
+      // Show the logo for 2 seconds when the app opens, then fade into the app.
+      (function () {
+        var el = document.getElementById('splash');
+        document.documentElement.classList.add('splash-on');
+        setTimeout(function () {
+          el.classList.add('splash-out');
+          document.documentElement.classList.remove('splash-on');
+          setTimeout(function () { el.remove(); }, 400);
+        }, 2000);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
